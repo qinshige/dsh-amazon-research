@@ -1,4 +1,3 @@
-import { renderTrendyolReport, renderTrendyolDashboard } from './trendyol-analysis.js';
 import { renderCategorySelectionSection } from './selection/category-advice.js';
 /**
  * dsh-amazon-research · host/report.js
@@ -628,7 +627,6 @@ function brandTableRows(view) {
 
 /** 渲染中文 Markdown 品类报告（结论先行，含五维评分表、大盘、集中度、价格带、风险与数据来源）。 */
 export function renderCategoryReport(params = {}) {
-  if (params?.market?.platform === 'trendyol') return renderTrendyolReport(params);
   const view = resolveReportMetrics(params);
   const lines = [];
   const push = (...items) => lines.push(...items);
@@ -1111,7 +1109,6 @@ export function toCsv(rows, columns) {
 
 /** 渲染纯 HTML + 内联 CSS 的数据面板（无 script / CDN / 外链，所有插值经 HTML 转义）。 */
 export function renderDashboardHtml(params = {}) {
-  if (params?.market?.platform === 'trendyol') return renderTrendyolDashboard(params);
   const view = resolveReportMetrics(params);
   const dimensionsHtml = view.dimensions.map((dimension) => {
     const width = Math.max(0, Math.min(100, num(dimension.normalized) ?? 0)).toFixed(1);

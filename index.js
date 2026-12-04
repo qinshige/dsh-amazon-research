@@ -2,10 +2,10 @@
  * dsh-amazon-research —— 亚马逊选品研究（DeepSeek Harness 插件）。
  *
  * 能力：
- *   1. 8 个模型工具：research_provider_status / research_category_select /
+ *   1. 7 个模型工具：research_provider_status / research_category_select /
  *      research_product_select（四途径 + 九策略 + 十维 + 差异化）/ research_unit_cost / research_runs /
- *      research_page（文本快照 + 编号点击 + 导航/截图，AppleScript 或 CDP 驱动）/ mcp_call / research_saudi_source；
- *   2. 3 个内嵌技能：amazon-category-selection / amazon-product-selection / trendyol-saudi-product-selection；
+ *      research_page（文本快照 + 编号点击 + 导航/截图，AppleScript 或 CDP 驱动）/ mcp_call；
+ *   2. 2 个内嵌技能：amazon-category-selection / amazon-product-selection；
  *   3. 侧栏「选品研究」面板 + 设置页的 HTTP API（host/routes.js）；
  *   4. 数据落盘：$DSH_HOME/amazon-research/（密钥、配置、缓存、运行目录）。
  *
@@ -24,7 +24,7 @@ import { registerRoutes } from './host/routes.js';
 import { resetBrowserCache } from './host/web/chrome.js';
 
 export const name = 'dsh-amazon-research';
-export const version = '0.10.0';
+export const version = '0.11.0';
 
 /** 工具是硬依赖；缺了它插件没有意义。 */
 export const inject = ['tools'];
@@ -37,29 +37,19 @@ const BUNDLED_SKILL_RANK = 600;
 const bt = String.fromCharCode(96);
 
 const GUIDANCE_TEXT = [
-  '## 多平台选品研究（插件 dsh-amazon-research）',
-  '先确认市场与平台：美国站保留原 Amazon US 选品功能；沙特站销售平台固定是 Trendyol.sa（SA/SAR），可用 research_saudi_discovery 在沙特亚马逊找品，但 Amazon.sa 只做需求交叉验证，不产生候选、不参与利润与评分。Temu/AliExpress 不参与沙特选品。美国与沙特模型不可混用。调用工具明确传 platform 与 marketplace，避免沿用上次市场。',
-  '### Amazon 美国及原有非沙特站点',
-  '先加载 amazon-category-selection（类目）或 amazon-product-selection（单品）技能。research_provider_status 确认 Sellersprite 配置；密钥未配置时到「选品研究→设置」填写 Secret Key。',
-  'research_category_select(platform=amazon, marketplace=US, category或nodeIdPath, limit, 可选unitCost)保留原类目研究；调用前说明预计9–11次数据服务额度。原92分制：normalized=total/92*100，评级≥80优秀/≥60良好/≥40一般/<40较差；同时报告score/max及归一化值。',
-  'research_product_select(platform=amazon, marketplace=US, action=plan)保留四途径、九策略、十维及差异化；screen使用候选ASIN原模板、profile和targetMonthlyUnits，不使用沙特candidates模板。screen同时执行老运营采购闸门：需求验证→样品验证→小批量测试→可补货；任一明确失败进入停止/淘汰。未知不批准采购。原collect与research_unit_cost供应链/FBA测算仅用于Amazon，不套用沙特公式。',
-  'Amazon成本使用用户指定costProfile/freightMode/freightPerKgCNY；缺失真实报价写未取到，汇率记录来源日期。未显式传佣金时从渠道默认值取（Amazon 15%、TikTok 6%）；广告10%、退货5%、其他0为用户假设而非官方统一费率。竞品变体与我方计划SKU必须分开，只有后者影响库存复杂度。',
-  'research_runs读取产物；research_page操作已登录页面，不绕过验证码；mcp_call仅用于Amazon尚未封装的数据能力，优先高层工具。所有商品数字来自实际数据，记录来源时间，不编造ASIN、销量或排名。',
-  '### Trendyol.sa 沙特严格选品（以下规则仅适用于沙特）',
-  '先加载 trendyol-saudi-product-selection 技能，再 research_product_select(action=plan) 读取完整输入模板。用户提供的工作流 v1 为执行依据；不得静默修改核心规则。',
-  '先 research_provider_status(provider=trendyol-web)。research_category_select 只建立需求池，调用前说明 pages+detailTopN 页面请求上限；国家/币种必须核验，验证码/限流立即停止。旧92分代理不得用于定品。',
-  '严格顺序：需求池→需求门槛→BB/LD路线→商品身份→合规→物流→1688寻源核价→贡献利润→退货损失→质量→100分评分→样品→小批量测试→扩货/终止→标准输出。未知暂停，不跳步。',
-  '需求四项至少两项，且至少一项必须来自 Trendyol.sa（Amazon.sa 观测只能交叉验证，不能凑数替代）；BB同一目录身份必须一致，类似或改良转LD独立页面，不借用评分和Buybox。合规未知先暂停，不算利润。',
-  '找品用 research_saudi_discovery：plan取入口与观测模板→collect读 Amazon.sa 前台（调用前说明最多pages个页面请求，遇验证码/登录/限流停止）→prepare校验合并观测。观测填进候选 demand.observations，用 observationIds 被信号引用；Amazon.sa 独有商品只进「找品待匹配池」，不进候选池；必须在 Trendyol.sa 找到同款才能成为候选。',
-  '沙特候选使用research_saudi_source：plan取selection模板→collect查1688→人工同款/SKU/数量核价与计费重证据→prepare回填→research_product_select screen。collect前说明最多1搜索页+detailLimit详情页，占网页查询次数；遇验证/登录/限流停止。缺报价/费用证据暂停，不用最低卡片价或净重；类似款先明确LD。国内运费/包装按每销售单位独立披露，未扣于固定公式，不称完整净利润；旧候选重跑也需补寻源与观测。仅准备测算，不下单。',
-  '固定工作流口径：含税售价/1.15 - 售价*(10%+8%+4%) - ((采购人民币+计费重kg*68)/1.8+10+5)。利润≤0淘汰；利润率<10%淘汰或谈价，10–15%有条件，≥15%优先测试。',
-  '标准件预估退回15 SAR；仓库等未知不填0；退货损失>40 SAR或>售价60%高风险。预期退货成本单列，不与4%售后准备重复扣减。',
-  '仅通过门槛后BB人工有证据评分30/30/15/15/10，总分100；70以上样品，60–69观察，60以下淘汰；LD单列不排名。',
-  'research_product_select(action=screen,candidates=[按plan模板填数据])生成最终对标品.md、淘汰候选.md、利润测算.xlsx、找品待匹配池.md、evidence索引。证据索引不代表截图已采集；缺失来源/日期/费用必须如实标记。',
-  '样品2–3件，首批20–30件；1000展示、50–100有效点击、20–30单为内部测试观察阈值，每7–14天竞品快照。未真实满足扩货条件不得推荐扩货。',
+  '## Amazon 选品研究（插件 dsh-amazon-research）',
+  '本插件只做 Amazon：platform 固定 amazon，站点 US / UK / DE / FR / IT / ES / CA / JP / MX / AU / IN / AE / BR（13 个，卖家精灵 v2 全部支持）。默认站点取插件配置，调用前显式传 marketplace，避免沿用上次站点。',
+  '### 类目研究',
+  '先加载 amazon-category-selection 技能。research_provider_status 确认 Sellersprite 配置（顺带返回工具数与剩余额度）；未配置 key 时到「选品研究→设置」填写 Secret Key。',
+  'research_category_select(platform=amazon, marketplace=US, category 或 nodeIdPath, limit, 可选 unitCost)：v2 链路 6 次调用（category_search → 大盘/分布/品牌榜/需求/头部商品），调用前说明次数。92 分制：normalized=total/92*100，≥80 优秀 / ≥60 良好 / ≥40 一般 / <40 较差，同时报告 score/max 与归一化值。',
+  '### 单品研究',
+  '先加载 amazon-product-selection 技能。research_product_select(action=plan) 出四途径、九策略、十维与差异化路线；collect 走卖家精灵网页抓 Top 商品生成采集表；screen 做十维体检 + 采购闸门（需求验证→样品验证→小批量测试→可补货），任一明确失败进入停止/淘汰，未知不批准采购。',
+  '成本必须自己算清，别抄竞品的毛利率：净利率 = 售价 − 采购 − 头程 − FBA − 关税 − 佣金 − 广告 − 退货 − 其它。用用户指定 costProfile / freightMode / freightPerKgCNY；缺失真实报价写「未取到」，不补零。佣金未显式给时取渠道默认（Amazon 15%、TikTok 6%）；广告 10%、退货 5%、其它 0 是用户假设，不是平台费率。关税按 HTS 申报价计征，税率未知时主表标「未计关税」并给 7.5%/25% 敏感性；FBA 先按包装尺寸判分段，大件/超大件不给费率、净利率记「未知」；退货率给 5%/8%/10.1%/15% 敏感性。竞品变体数只描述竞争结构，我方计划 SKU 数才影响库存复杂度；销售单位（套/对/副）与采购单位不一致时必须给包装对齐件数。',
+  '市场证据进闸门：竞品清单（≥5）、关键词结构（月搜索量 + CPC + 首页评论中位数）、差评挖掘（≥10 条 1–3 星）、多周期趋势（≥3 个月）、FTO 检索；缺任一项只停在样品验证。',
+  '### 取数纪律',
+  'research_runs 读产物；research_page 操作已登录页面，不绕过验证码、登录、限流或付费墙；mcp_call 走卖家精灵 MCP v2（32 工具，参数平铺、无需 request 包裹），优先用高层工具。所有商品数字来自实际数据并记录来源与时间，不编造 ASIN、销量、排名或 HTS 税率。1688/Alibaba 只用于供应链，Google/TikTok/Instagram 只用于解释需求。',
   '读页面用 research_page：先 snapshot 拿编号控件（ref 如 e12，跨快照稳定），再 click/type 传 ref；长页面用 delta=true。navigate/back/forward/reload 做导航，screenshot 只在 CDP 驱动下可用。',
-  '浏览器驱动默认 auto：Chrome 开了 --remote-debugging-port 就走 CDP（真实输入、可截图），否则 macOS 回落 AppleScript（需「允许 Apple Events 执行 JavaScript」）；Windows/Linux 只支持 CDP，未开调试端口会直接提示启动命令（插件不会自行启动浏览器）。action=backend 可查看当前驱动与端口，不绕过验证码/登录/付费墙。',
-  '1688/Alibaba只用于供应链，Google/TikTok/Instagram仅解释需求，其他国家Trendyol只辅助。不得凭记忆补商品数字或伪造证据。',
+  '浏览器驱动默认 auto：Chrome 开了 --remote-debugging-port 就走 CDP（真实输入、可截图），否则 macOS 回落 AppleScript（需「允许 Apple Events 执行 JavaScript」）；Windows/Linux 只支持 CDP，未开调试端口会直接提示启动命令（插件不会自行启动浏览器）。action=backend 可查看当前驱动与端口。',
 ].join('\n');
 
 /** 去掉 YAML frontmatter，模型只需要正文（name/description 由技能目录提供）。 */
@@ -96,7 +86,7 @@ async function discoverSkills() {
   }
   const skills = [];
   for (const entry of entries) {
-    if (!entry.isDirectory() || !['amazon-category-selection', 'amazon-product-selection', 'trendyol-saudi-product-selection'].includes(entry.name)) continue;
+    if (!entry.isDirectory() || !['amazon-category-selection', 'amazon-product-selection'].includes(entry.name)) continue;
     const dir = join(SKILLS_DIR, entry.name);
     const file = join(dir, 'SKILL.md');
     try {

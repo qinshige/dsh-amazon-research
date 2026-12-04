@@ -61,7 +61,7 @@ export async function writeConfig(dataDir, patch) {
   if (!platform) invalid('未知平台');
   const changedPlatform = platform.id !== current.platform;
   const site = Object.hasOwn(changes, 'marketplace') ? resolveSite(platform.id, changes.marketplace) : changedPlatform ? platform.defaultSite : current.marketplace;
-  if (!site) invalid('该平台不支持此站点；沙特只支持 Trendyol.sa');
+  if (!site) invalid('Amazon 站点不在支持列表内');
   const provider = Object.hasOwn(changes, 'provider') ? changes.provider.trim() : changedPlatform ? platform.providers[0] : current.provider;
   if (!providerSupportsPlatform(provider, platform.id)) invalid('数据源不支持所选平台');
   let browser = current.browser && typeof current.browser === 'object' ? { ...current.browser } : { driver: 'auto', cdpPort: 9222 };

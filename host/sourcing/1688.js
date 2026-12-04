@@ -801,7 +801,7 @@ export async function searchOffers({ keyword, limit = 20, log = () => {}, stopOn
  */
 /** 详情页共用的标签页（复用，避免每个 offer 都开新标签 → 触发滑块验证）。 */
 let detailTabId = null;
-// Saudi leaves its tab intact for manual verification; never reuses a legacy closed tab.
+// 验证码/人工核验场景保留当前标签页，不复用已关闭的历史标签页。
 let strictDetailTabId = null;
 
 /** 详情页最小间隔（毫秒）：1688 对高频访问会弹滑块验证。 */
@@ -849,9 +849,9 @@ export async function fetchOfferDetail({ url, log = () => {}, stopOnWall = false
     try {
       await assertNoWall(tabId, '1688 详情页', stopOnWall);
     } catch (wallError) {
-      // Saudi strict collection stops immediately and leaves the page for human review.
+      // 人工核验场景立即停止采集，把页面留给人工确认。
       if (stopOnWall) throw wallError;
-      // 历史 Amazon 路径保留原行为；沙特严格路径不进入重试分支。
+      // 仅保留 Amazon 原路径行为。
       livePush({ phase: 'sourcing', level: 'warn', message: '1688 出现滑块验证，换标签页重试一次' });
       await resetDetailTab();
       tabId = await openTab(cleanUrl);

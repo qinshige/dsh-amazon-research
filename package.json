@@ -1,7 +1,7 @@
 {
   "name": "dsh-amazon-research",
-  "version": "0.10.0",
-  "description": "Amazon 美国及原有非沙特站选品 + Trendyol.sa 沙特严格工作流：独立市场模型、合规、利润及证据报告",
+  "version": "0.11.0",
+  "description": "Amazon 选品研究：品类五维评分、单品十维体检、全成本净利（关税/FBA 尺寸/退货敏感性）、证据与采购闸门",
   "keywords": [
     "dsh",
     "dsh-plugin",

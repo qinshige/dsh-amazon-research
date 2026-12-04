@@ -424,30 +424,29 @@ test('category-web：没有 costs 时不产出 sourcing / profitBySubMarket，�
 /* research_unit_cost 工具                                              */
 /* ------------------------------------------------------------------ */
 
-test('Amazon成本工具保留；Saudi候选使用独立严格工作流', async () => {
+test('成本工具与单品工具只保留 Amazon 口径，沙特模板参数已移除', async () => {
   const { createTools } = await import('../host/tools.js');
   const tools = createTools({ ctx: {}, dataDir: '/tmp', secrets: null, providers: null, version: 'test' });
   const cost = tools.find((item) => item.name === 'research_unit_cost');
   assert.ok(cost);
-  assert.equal((await cost.execute({ platform: 'trendyol', marketplace: 'SA' })).ok, false);
+  assert.equal((await cost.execute({ platform: 'trendyol', marketplace: 'SA' })).ok, false, '平台参数应被拒绝');
+  assert.equal((await cost.execute({ marketplace: 'SA' })).ok, false, 'SA 站点应被拒绝');
   const tool = tools.find((item) => item.name === 'research_product_select');
   assert.ok(tool);
-  assert.match(tool.description, /100分/);
-  assert.ok(tool.parameters.properties.candidates);
-  for (const key of ['fx', 'costProfile', 'channel']) assert.ok(tool.parameters.properties[key], `保留Amazon参数${key}`);
+  assert.equal(tool.parameters.properties.candidates, undefined, '沙特 candidates 模板应移除');
+  assert.equal(tool.parameters.properties.platform, undefined);
+  for (const key of ['fx', 'costProfile', 'channel']) assert.ok(tool.parameters.properties[key], `保留 Amazon 参数 ${key}`);
 });
 
-test('Saudi工作流：screen缺候选或误传旧subMarkets时拒绝，不发网络请求', async () => {
+test('单品 screen 缺少采集表时直接拒绝，不发网络请求', async () => {
   const { createTools } = await import('../host/tools.js');
   const tools = createTools({ ctx: {}, dataDir: '/tmp', secrets: null, providers: null, version: 'test' });
   const tool = tools.find((item) => item.name === 'research_product_select');
   for (const args of [{}, { action: 'screen' }, { action: 'screen', subMarkets: [{ keyword: 'mock' }] }]) {
-    const result = await tool.execute({ ...args, platform: 'trendyol', marketplace: 'SA' });
+    const result = await tool.execute(args);
     assert.equal(result.ok, false);
-    assert.equal(result.error.code, 'MARKET_ROUTE_INVALID');
   }
 });
-
 
 test('maxPurchaseCNYForNetMargin：按 25% 红线倒推采购价上限', () => {
   const result = maxPurchaseCNYForNetMargin({ priceUSD: 23.99, weightG: 67, fbaFeeUSD: 3.22, returnRate: 0.05 });

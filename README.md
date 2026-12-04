@@ -1,5 +1,14 @@
 # dsh-amazon-research
 
+## v0.11.0：只保留 Amazon，移除 Trendyol.sa 沙特工作流
+
+- 删除全部 Trendyol 能力：`platform=trendyol`、TR/SA 站点抓取、`trendyol-web` 数据源、Trendyol 报告与面板切换、`trendyol-saudi-product-selection` 技能。
+- 删除沙特专用工具：`research_saudi_discovery`（Amazon.sa 找品）、`research_saudi_source`（1688 沙特寻源）、`research_market_macro`（沙特四平台宏观）。工具面收敛为 7 个：`research_provider_status` / `research_category_select` / `research_product_select` / `research_unit_cost` / `research_runs` / `research_page` / `mcp_call`。
+- 平台固定 `amazon`，站点收敛为 13 个 Amazon 站点；传 `platform=trendyol`、`marketplace=SA/TR` 或沙特模板参数会被直接拒绝。
+- 设置页去掉平台切换，只保留数据源（sellersprite / sellersprite-web）与 Amazon 站点；历史里旧的沙特运行仍可查看，但不再有平台筛选器。
+- 系统引导、技能目录、README 与测试同步；测试 248 个（247 通过、1 跳过）。
+- 迁移：如需沙特站，请用独立的 Trendyol 插件分支；本插件不再维护该模型。
+
 ## v0.10.0：卖家精灵 MCP 迁移到 v2（v1 于 2026-12-08 下线）
 
 v2 不是「只换 URL」：工具集从 49 个重构成 32 个，类目链路的工具名、参数与返回结构全部变了。插件已整体切到 `https://mcp.sellersprite.com/v2/mcp`。
@@ -24,28 +33,6 @@ v2 不是「只换 URL」：工具集从 49 个重构成 32 个，类目链路�
 4. **退货率口径**：来源改成选品指南针 365 天，报告与 warning 都写明「非 30 天」，避免与月销数据混比。
 5. **月份回退**：指定 `month` 未归档时自动回退 `LAST_30_DAYS` 并留 warning，不静默换月。
 
-## v0.9.0：沙特可到 Amazon.sa 找品（销售仍在 Trendyol.sa）
-
-沙特站新增找品通道 `research_saudi_discovery`：在 **沙特亚马逊（amazon.sa）** 前台找品，但销售平台仍然只有 **Trendyol.sa**。Amazon.sa 只做需求交叉验证，不产生候选、不参与利润、退货或评分。
-
-| 关注点 | 规则 |
-| --- | --- |
-| 销售平台 | 固定 `trendyol-sa`；候选 `pool.url` 必须是 Trendyol.sa 商品链接 |
-| 找品来源 | `amazon.sa` 前台；`research_saudi_discovery` 的 `plan / collect / prepare` |
-| 需求门槛 | 4 项至少 2 项通过，**且至少 1 项必须来自 Trendyol.sa**；Amazon.sa 只能交叉验证 |
-| 证据结构 | `candidate.demand.observations[]` + 信号用 `observationIds` 引用；引擎自行判定，不接受直接给 `passed` |
-| 待匹配池 | Amazon.sa 找到但 Trendyol.sa 无对应商品 → 只进「找品待匹配池」，不进候选池 |
-| 1688 | 逻辑不变：`research_saudi_source` 的 SKU/数量档/报价/计费重/额外费用校验原样保留 |
-| 美国站 | 完全不动：92 分模型、FBA、`research_unit_cost`、MCP 采集、`{platform:'amazon',marketplace:'SA'}` 仍被拒绝 |
-
-```json
-{"action":"plan","platform":"amazon-sa","marketplace":"SA"}
-{"action":"collect","platform":"amazon-sa","marketplace":"SA","mode":"search","keyword":"cup holder","pages":1}
-{"action":"prepare","platform":"amazon-sa","marketplace":"SA","observations":[...]}
-```
-
-`collect` 会真实打开网页：调用前需说明最多 `pages`（1–3）个页面请求；遇验证码、登录、限流、拒绝访问立即停止，不换标签、不重试。抓不到就写「未取到」，不估算价格、不换算销量。
-
 ## v0.8.0：支持 Windows / Linux（CDP 驱动），macOS 保持全功能
 
 浏览器层按平台分流：**插件自己从不启动 Chrome**，只驱动你已经开着的浏览器或连接你开的调试端口。
@@ -62,11 +49,11 @@ Windows 启动示例（自己执行，插件不代跑）：
 "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="%LOCALAPPDATA%\dsh-chrome"
 ```
 
-平台差异只影响浏览器层，选品计算、Sellersprite/Trendyol 数据入口、报告与 xlsx 落盘在三个平台一致。实时画面（`record:true`）在 macOS 默认截 Chrome 窗口，在 CDP 下改用 `Page.captureScreenshot`（跨平台、不再需要「屏幕录制」权限，面板仍读 `live/frame.jpg`，服务端自动回退到 `live/frame.png`）。
+站点差异只影响浏览器层与币种，选品计算、Sellersprite 数据入口、报告与 xlsx 落盘在各站点一致。实时画面（`record:true`）在 macOS 默认截 Chrome 窗口，在 CDP 下改用 `Page.captureScreenshot`（跨平台、不再需要「屏幕录制」权限，面板仍读 `live/frame.jpg`，服务端自动回退到 `live/frame.png`）。
 
 ## v0.7.0：内建 dsh-browser 风格能力（安全快照 + 固定后端句柄 + CDP）
 
-`research_page` 在插件内部提供浏览器读取与受控交互；不安装、不调用外部 Lum1104 插件或 Chrome 扩展。Amazon 非沙特与 Trendyol.sa 的业务规则保持不变，高层采集器仍优先使用确定性选择器。
+`research_page` 在插件内部提供浏览器读取与受控交互；不安装、不调用外部 Lum1104 插件或 Chrome 扩展。Amazon 业务规则保持不变，高层采集器仍优先使用确定性选择器。
 
 | 能力 | 说明 |
 | --- | --- |
@@ -77,7 +64,7 @@ Windows 启动示例（自己执行，插件不代跑）：
 | 页面等待 | 支持 `waitForSelector`、`waitForUrl`、`waitUntil=dom-settled`，避免仅靠固定 sleep 判断页面完成 |
 | 风险守卫 | 快照识别 CAPTCHA、登录墙、限流、拒绝访问与付费墙；写操作命中后停止，不绕过风控 |
 | 截图 | 仅 CDP；只允许写入插件数据目录的 `screenshots/*.png`，拒绝路径穿越、非 PNG 和覆盖现有文件 |
-| 证据 | 快照返回 URL、标题、时间、后端、方法、置信度与页面风险；Trendyol/1688 结构化结果增加 `pageContract` 与字段级 `fieldEvidence`，证据索引不会冒充截图 |
+| 证据 | 快照返回 URL、标题、时间、后端、方法、置信度与页面风险；1688 结构化结果增加 `pageContract` 与字段级 `fieldEvidence`，证据索引不会冒充截图 |
 | 驱动自检 | `action=backend` 返回驱动、端口、可用性、错误与句柄格式；插件卸载或端口变化会关闭连接池 |
 
 ### 两种驱动
@@ -93,42 +80,9 @@ Windows 启动示例（自己执行，插件不代跑）：
 - 真实 Chrome/CDP：`DSH_BROWSER_INTEGRATION=1 node --test test/browser-integration.test.mjs`。测试启动本地 fixture HTTP 服务和临时 Chrome profile，验证快照、Shadow DOM、同源/跨域 frame、单次点击、原生输入与安全截图，结束后清理全部临时资源。
 
 
-## v0.5.2：沙特候选 → 1688同产品寻源 → 核价回填 → 沙特利润
+## 版本历史（Amazon）
 
-新增独立工具 `research_saudi_source`，不复用Amazon FBA利润模型、不修改美国功能：
-
-1. `plan` 免费返回完整选定SKU/采购数量/报价/计费重/额外费用模板。
-2. `collect` 用1688中文关键词搜索并读详情；默认上限1个搜索页+3个详情页。调用前必须说明会占网页查询次数，验证码/登录/限流立即停止，不换标签绕行。页面资源加载请求另计。
-3. 人工确认同款与BB/LD路线、所选SKU、销售单位、MOQ和采购数量档位、供应商报价日期及真实计费重证据。搜索卡片价、区间价、最低净重不直接进测算。
-4. `prepare` 校验并回填candidate，返回按前置关卡执行的沙特评估；不得自动批准身份或合规。国内运费/包装按每销售单位CNY、来源日期和包含关系单列，缺失不补0。
-5. 将返回candidate交沙特 `research_product_select(action=screen)` 生成标准报告；新增工作簿“1688寻源追溯”，保留原始offer/selection及SHA-256输入追溯。
-
-**迁移：** 旧沙特候选重跑须补齐寻源证据，缺失或成本与报价不一致暂停在sourcing，不使用旧成本绕过。原历史报告不重写。固定贡献利润公式不改，额外费用独立披露、未在固定公式中扣除，不能称完整净利润；ready不等于可以囤货，仍须样品/测试。工具不下单。
-
-## v0.5.1：美国 Amazon 保留；仅沙特站限定 Trendyol.sa
-
-**“仅 Trendyol.sa”指的是沙特市场的销售平台。** 美国站 Amazon US 的原类目研究、单品筛选、成本测算、技能、密钥设置与历史记录均保留；原有 Amazon 非沙特站点继续保留。沙特市场销售平台只有 **Trendyol.sa / SA / SAR / trendyol-web**；从 v0.9.0 起可以用 `research_saudi_discovery` 在沙特亚马逊（amazon.sa）找品，但 Amazon.sa 不是销售平台、不产生候选、不参与利润与评分。Temu、AliExpress 仍不参与。工具调用建议明确 `platform` 与 `marketplace`，不混用市场模型。
-
-- `research_provider_status`：保留 Amazon 数据源及 Trendyol 浏览器状态检查；Trendyol 无需密钥。
-- `research_category_select(platform=amazon, marketplace=US)`：原美国类目研究及92分口径；`platform=trendyol, marketplace=SA`：仅沙特关键词需求池，旧92分代理不用于定品。
-- `research_product_select`：美国分支保留原 plan/screen/collect 与 ASIN 数据模板；沙特分支 plan 返回严格嵌套模板，screen 接受 candidates，按需求→路线→身份→合规→物流→经济→退货→质量→100分→样品→测试→扩货执行。未知暂停，不跳步，不伪造证据。
-- `research_unit_cost`：恢复原 Amazon 供应链/FBA 测算，不套用到沙特。`mcp_call`：恢复 Amazon 数据能力，不用于沙特研究。
-- `research_runs` / `research_page`：保留原历史产物/页面核验能力。
-- 沙特多平台 `research_market_macro` 不注册。
-
-### 以下利润和输出规则只适用于 Trendyol.sa
-
-固定贡献利润：`售价SAR/1.15 - 售价SAR*0.22 - ((采购CNY+计费重kg*68)/1.8+10+5)`。利润≤0或利润率<10%淘汰/谈价，标准件暂估退回15SAR，未知仓库费用不置0。BB评分30/30/15/15/10，仅接受有依据人工分；LD独立页面、独立机会池、不共用排名。样品和实际小批量数据不可能由工具自动替代。
-
-输出：`最终对标品.md`、`淘汰候选.md`、`利润测算.xlsx`、`evidence/`索引、原始输入及SHA-256。三档场景必须提供真实输入，缺失写待确认；工作簿为计算结果快照，手改不自动重算。证据索引不代表已取得截图。
-
-依据用户指定工作流正文实现；其引用的`references/output-templates.md`读取被拒绝，尚未核对该附件。包内沙特技能为标明来源的执行摘要，不冒充原文副本。
-
----
-
-## 以下为原 Amazon 能力与版本历史（平台范围以 v0.5.1 说明为准）
-
-**历史 DeepSeek Harness 插件 · 多平台选品研究（Amazon + Trendyol P0/P1）**
+**DeepSeek Harness 插件 · Amazon 选品研究（品类 / 单品 / 成本 / 报告）**
 
 把「这个美国站类目能不能进」从经验判断变成可复核的数据结论：类目节点解析 → 市场大盘与分布数据 → 五维评分 → 全成本净利测算 → 中文选品报告 → 侧栏面板查看。
 
@@ -324,52 +278,14 @@ Windows 启动示例（自己执行，插件不代跑）：
 - 内置技能新增 `amazon-product-selection`（选品全流程），与 `amazon-category-selection`（类目五维）分工：单品级 vs 类目级。
 - 修复：1688 成本行此前丢失 `smallVolume`，导致「小体量净利率 > 30%」红线不触发；报告里对「外观专利结构差异」的表述改为「需专业检索，不作免责结论」。
 
-## v0.2.1：平台抽象、官网国家目录与 Trendyol 沙特优先
+## v0.2.1：平台抽象与站点目录
 
 - 保留原插件 ID、工具名及 Amazon 路径；历史无 platform 的记录按 Amazon 展示。
-- 设置页联动选择平台 → 数据源 → 站点，面板可切换默认平台、过滤历史平台。
+- 设置页联动选择数据源 → 站点（v0.11.0 起平台固定 Amazon，不再有平台切换）。
 - Amazon：Sellersprite MCP / Sellersprite 网页；Sorftime 仍是预留能力，不能设为品类报告默认源。
-- Trendyol：土耳其 TR（www.trendyol.com，TRY/TL）与沙特阿拉伯 SA（www.trendyol.sa/en，SAR），数据源 trendyol-web，无需密钥。当前驱动依赖 Google Chrome（macOS 可 AppleScript，Windows/Linux 需 CDP 调试端口），并在目标官网确认国家；不会自动切国或悄悄退回 TR。
-- 国家目录来自官网公开 storefrontList：2026-11-13 快照中 47 项、启用 39 项，全部用中文展示。按 ISO 国家代码区分（storefrontId 可重复），只展示 enabled=true；8 个禁用国家不展示。币种遵循官网而非当地法币推测。来源快照在 host/platforms/trendyol-countries.snapshot.json。
-- 39 个国家不等于 39 个抓取器：当前仅 TR / SA 接通，其余显示“抓取待接通”，调用在访问浏览器前返回 UNSUPPORTED_SITE。官网后续增减需更新快照及中文映射。
-- 轻量状态探测只列标签页，不打开数据页；它不是登录、国家或页面可抓取的验证结果。
+- 站点表来自 `host/platforms/index.js`：US / UK / DE / FR / IT / ES / CA / JP / MX / AU / IN / AE / BR（共 13 个，卖家精灵 v2 全部支持）。
+- 轻量状态探测只列标签页，不打开数据页；它不是登录或页面可抓取的验证结果。
 - 主机插件代码、工具 schema、系统引导更新需要**完全退出并重新打开 DSH**，之后刷新原 GUI。未运行同 checkout 的 dev:web watcher 时不要依赖客户端 HMR；不要另起服务器替代当前 GUI。
-
-### Trendyol 工具调用
-
-```json
-{"platform":"trendyol","provider":"trendyol-web","marketplace":"TR","category":"tencere","pages":2,"limit":60,"detailTopN":3}
-```
-
-沙特示例：
-
-```json
-{"platform":"trendyol","provider":"trendyol-web","marketplace":"SA","category":"cup holder","pages":1,"limit":30,"detailTopN":1}
-```
-
-将以上参数传给 research_category_select。pages 为 1–5（默认 2），limit 为 10–100 个去重商品（默认取配置，初始 50），detailTopN 为 0–5（默认 5）。达到 limit 可提前停止翻页。
-
-调用前告知最多 pages 个搜索页 + detailTopN 个详情页读取，不消耗 MCP 额度；国家选择/加载另有浏览器请求。验证码、限流、拒绝访问或国家/域名/币种与目标不符时停止并提示人工处理，不绕过风控。普通详情字段缺失可保留部分结果并警告。nodeIdPath、month、unitCost、costs 是 Amazon 参数，Trendyol P1 拒绝使用。
-
-### 数据与评分边界
-
-关键词搜索结果是样本，非全类目；抓取顺序不是畅销排名。月销量、月销额、平台自营占比、卖家集中度及利润未取到，不补零、不推算。
-
-实验模型 trendyol-review-proxy-v1：市场活跃度用样本累计计数（TR 评论数；SA 评价数，含仅评分、非文字评论）；增长/机会用计数 <100 的商品数占比（仅以有计数字段的样本为分母）；CR3/HHI 用已知品牌计数权重并披露覆盖率。自营缺数占位 3/10，利润缺数 0/12，不代表真实利润为零。总分仍为92，归一化 total/92×100；**与 Amazon 以及不同国家样本不可横比，评级不构成进入建议**。价格随目标国家使用 TRY/TL 或 SAR，不套用美元利润档位。沙特搜索卡片展示价可能附带结算折扣；会员专享价不混入普通价格统计，缺失保持未取到。具体阈值见独立报告说明。
-
-报告输出：Markdown、HTML 表格看板、market/manifest/scores JSON、商品及品牌 CSV。保存原始抓取时间、生成时间、来源链接、样本覆盖和缺失说明。
-
-### 离线重建与回归
-
-```sh
-node scripts/regenerate-trendyol.mjs /绝对路径/market.json /绝对路径/选品研究
-node --test test/*.test.mjs
-node --check index.js && node --check client.js
-```
-
-重建脚本不调用浏览器/数据服务，保留原始 fetchedAt，新增带 Trendyol 前缀的运行，不覆盖原始快照；原始字段未重新在线验证会明确标注。第三个可选参数为插件数据目录，用于登记到面板历史。
-
-以下方法论与成本模型适用于 **Amazon**；Trendyol 当前不支持全成本利润测算。
 
 ## 这个插件解决什么问题
 

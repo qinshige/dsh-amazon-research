@@ -23,7 +23,6 @@ export const AMAZON_DOMAINS = Object.freeze({
   IN: 'amazon.in',
   AE: 'amazon.ae',
   BR: 'amazon.com.br',
-  SA: 'amazon.sa',
 });
 
 export function amazonDomain(marketplace = 'US') {
@@ -157,13 +156,13 @@ export const STRATEGIES = Object.freeze([
     steps: [
       '把中国供应链成熟、美国已验证的品搬到目标站点',
       '核对目的国习俗、专利、配送覆盖',
-      '用同 nodeIdPath 在目标 Amazon 站点重跑类目数据；沙特销售平台固定走 Trendyol.sa 独立流程',
+      '用同 nodeIdPath 在目标 Amazon 站点重跑类目数据',
     ],
     dataNeeded: ['源站点类目', '目标站点类目', '合规差异'],
     tool: 'research_category_select（marketplace 切换）',
     applicable: (signals) => (signals.marketplace && signals.marketplace !== 'US'
       ? { status: '推荐', why: '当前就在非美站点，可直接比对美国站数据' }
-      : { status: '可选', why: '美国站跑通后可复制到 CA/AE 等 Amazon 站点；沙特不沿用 Amazon 模型' }),
+      : { status: '可选', why: '美国站跑通后可复制到 CA/UK/DE 等站点，但类目结构与合规要求要重查' }),
   },
   {
     id: 'related',

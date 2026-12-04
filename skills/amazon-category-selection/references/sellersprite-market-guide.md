@@ -48,7 +48,7 @@
 
 | 参数 | 类型/取值 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `marketplace` | `US/UK/DE/FR/IT/ES/CA/JP/MX/AU/IN/AE/BR/SA` | US | 站点；不同站点类目树不同，不能跨站拼数 |
+| `marketplace` | `US/UK/DE/FR/IT/ES/CA/JP/MX/AU/IN/AE/BR` | US | 站点；不同站点类目树不同，不能跨站拼数 |
 | `categoryId` | 冒号分隔**完整路径**，如 `228013:511228:2380871011:511238` | 无 | v2 必填；只给末段 ID 会报 `CATEGORY_NOT_FOUND` |
 | `keyword` | 英文类目/商品词 | 无 | 只有 `category_search` 与 `asin_list` 支持关键词入口 |
 | `dataMonth` | 字符串 `"202610"` | 最近可分析月 | 分布/品牌/商品明细分月 |
@@ -166,7 +166,7 @@
 | `asin_competitor` | 无独立工具 | `asin_related_list` 的相似/看了又看关系 |
 | `product_node` / `market_research` / 6 个 `market_*_distribution` | 已改名 | 见第 2 节调用链 |
 
-**站点支持（实测 `category_search` 逐个试）**：接受 `US JP UK DE FR IT ES CA IN MX AU AE BR` 共 13 个；拒绝 `SA`、`NL`（报 `INVALID_ARGUMENT: marketplace 必须且必须属于支持站点`，`chargedUnits:0`）。官网只写 10 个站点，实测多出 `AU / AE / BR` 三个；插件 `host/platforms/index.js` 的 Amazon 站点表正好也是这 13 个，无需映射。**沙特不要走 sellersprite**（走 Trendyol 专用流程）。
+**站点支持（实测 `category_search` 逐个试）**：接受 `US JP UK DE FR IT ES CA IN MX AU AE BR` 共 13 个；拒绝 `SA`、`NL`（报 `INVALID_ARGUMENT: marketplace 必须且必须属于支持站点`，`chargedUnits:0`）。官网只写 10 个站点，实测多出 `AU / AE / BR` 三个；插件 `host/platforms/index.js` 的 Amazon 站点表正好也是这 13 个，无需映射。**`SA` 不在插件站点内**（v0.11.0 起插件只做 13 个站点，不含沙特）。
 
 > 计费实测：参数错误、站点不支持、查到 0 条结果都返回 `chargedUnits:0`；只有真的取到数据才扣 1 次。v1 时代失败也计费，v2 不要沿用旧假设。
 

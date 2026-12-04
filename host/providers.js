@@ -1,6 +1,5 @@
 import { McpHttpClient } from './mcp/client.js';
 import { sellerspriteWebProvider } from './providers/sellersprite-web.js';
-import { trendyolWebProvider } from './providers/trendyol-web.js';
 import { platformsOfProvider, providersForPlatform } from './platforms/index.js';
 
 /** 数据源定义：端点、鉴权形态、能力矩阵、支持平台 */
@@ -29,14 +28,13 @@ export const PROVIDER_DEFS = {
 };
 
 /** 网页登录态 provider（不需要 key，但需要用户在 Chrome 里已登录） */
-export const WEB_PROVIDER_IDS = ['sellersprite-web', 'trendyol-web'];
+export const WEB_PROVIDER_IDS = ['sellersprite-web'];
 
 /** 全部 provider（含网页链路） */
 function allProviders() {
   return [
     ...Object.values(PROVIDER_DEFS),
     sellerspriteWebProvider,
-    trendyolWebProvider,
   ];
 }
 
@@ -89,7 +87,7 @@ export class Providers {
 
   /** 数据源健康状态（未配置 key 时不发请求） */
   async status(id) {
-    const web = [sellerspriteWebProvider, trendyolWebProvider].find((p) => p.id === id);
+    const web = [sellerspriteWebProvider].find((p) => p.id === id);
     if (web) {
       let timer;
       const health = await Promise.race([

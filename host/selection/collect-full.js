@@ -23,7 +23,7 @@ const AMAZON_DOMAINS = {
   US: 'amazon.com', UK: 'amazon.co.uk', DE: 'amazon.de', FR: 'amazon.fr',
   IT: 'amazon.it', ES: 'amazon.es', CA: 'amazon.ca', JP: 'amazon.co.jp',
   MX: 'amazon.com.mx', AU: 'amazon.com.au', IN: 'amazon.in', AE: 'amazon.ae',
-  BR: 'amazon.com.br', SA: 'amazon.sa',
+  BR: 'amazon.com.br',
 };
 
 function num(value) {

@@ -3,11 +3,10 @@
  *
  * 设计原则：
  *   - 这里只放**描述性元数据**（各叫法、币种、站点、可用数据源），不放业务逻辑；
- *   - 平台特有计算（比如 Trendyol 没有销额用什么代理）放在 scoring.js 的平台分支里；
+ *   - 新增站点 = 这里加一条；新增平台才需要动 scoring / report。
  *   - 新增平台 = 这里加一条 + providers 里声明 + 一个取数适配器。
  */
 
-import { TRENDYOL_SITES } from './trendyol-sites.js';
 
 /** @typedef {{value:string, label:string}} PlatformSite */
 
@@ -38,32 +37,10 @@ export const PLATFORMS = Object.freeze({
     ]),
     /** 该平台可用的数据源（provider id） */
     providers: Object.freeze(['sellersprite', 'sellersprite-web', 'sorftime']),
-    /**
-     * 市场规模维度的取数口径：
-     *   revenue     — 有月销额（Amazon 卖家精灵能给）
-     *   review_mass — 没有销额，用样本累计评论数当市场活跃度代理（Trendyol）
-     */
+    /** 市场规模维度的取数口径：revenue = 有月销额（卖家精灵能给） */
     marketSizeBasis: 'revenue',
     /** 进入壁垒维度里「平台自营占比」这一项的来源 */
     selfOperatedAvailable: true,
-  }),
-
-  trendyol: Object.freeze({
-    id: 'trendyol',
-    label: 'Trendyol.sa',
-    productIdLabel: 'productId',
-    categoryPathLabel: 'categoryId',
-    rankLabel: '类目畅销排名',
-    fulfillmentLabel: 'Trendyol Express',
-    selfOperatedLabel: 'Trendyol 自营',
-    currency: 'SAR',
-    currencySymbol: 'SAR',
-    defaultSite: 'SA',
-    sites: Object.freeze(TRENDYOL_SITES.filter(site => site.value === 'SA')),
-    providers: Object.freeze(['trendyol-web']),
-    /** Trendyol 页面不公布销量/销额 → 只能用评论总量做代理 */
-    marketSizeBasis: 'review_mass',
-    selfOperatedAvailable: false,
   }),
 });
 

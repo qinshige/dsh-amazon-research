@@ -2,22 +2,45 @@ import { readConfig, resolveOutputRoot } from './paths.js';
 import { listRuns, readRun } from './runs.js';
 import { selectCategory } from './category.js';
 import { selectCategoryWeb } from './category-web.js';
-import { selectCategoryTrendyol } from './category-trendyol.js';
 import { getPlatform, providerSupportsPlatform, providersForPlatform, resolveSite } from './platforms/index.js';
 import { judgeProfit, landedCost, pickTierPrice } from './sourcing/cost-model.js';
 import { getFx } from './fx.js';
 import { getFreight } from './sourcing/freight.js';
 import { resolveCostProfile } from './sourcing/cost-profile.js';
 import { buildSelectionPlan } from './selection/channels.js';
-import { buildMacroPlan, runMacroAnalysis } from './market/macro.js';
 import { parseCsv, screenCandidates } from './selection/pipeline.js';
 import { productsToSelectionRows } from './selection/from-products.js';
 import { attachToRun, beginSession, endSession, push as livePush } from './live.js';
 import { join } from 'node:path';
-import { saOnlyTools } from './market/sa-tools.js';
 
 export function createTools(deps) {
-  return saOnlyTools(createLegacyTools(deps), deps);
+  return createLegacyTools(deps) ;
+}
+
+/** 插件只做 Amazon：入口处显式拦截 Trendyol / 沙特参数（schema 只做提示，运行时也要挡）。 */
+const AMAZON_ONLY_SITES = getPlatform('amazon').sites.map((site) => site.value);
+
+const SAUDI_MARKERS = /("marketplace"\s*:\s*"SA")|("marketplaceId"\s*:\s*"A17E79C6D8DWNP")|amazon\.sa|saudi arabia|沙特/i;
+
+function amazonOnlyGuard(args, { marketplace = true } = {}) {
+  const platform = asString(args?.platform).toLowerCase();
+  if (platform && platform !== 'amazon') {
+    return err('UNSUPPORTED_PLATFORM', '本插件只做 Amazon，不支持 platform=' + platform, '去掉 platform 参数（固定 amazon），或换用对应平台的插件');
+  }
+  if (marketplace && args?.marketplace !== undefined) {
+    const site = asString(args.marketplace).toUpperCase();
+    if (!AMAZON_ONLY_SITES.includes(site)) {
+      return err('INVALID_SITE', 'Amazon 不支持站点 ' + (site || '(空)'), '可用站点：' + AMAZON_ONLY_SITES.join(' / '));
+    }
+  }
+  return null;
+}
+
+function saudiPayloadGuard(args) {
+  if (SAUDI_MARKERS.test(JSON.stringify(args ?? {}))) {
+    return err('UNSUPPORTED_MARKET', '请求里带有沙特 / SA 标记，本插件只做基础 Amazon 站点', '去掉沙特站点或 amazon.sa 链接后重试');
+  }
+  return null;
 }
 
 const OUTPUT_SCHEMA = {
@@ -169,14 +192,14 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
     {
       name: 'research_provider_status',
       description: [
-        '查询 Amazon / Trendyol 数据源的密钥配置或浏览器状态，并返回插件默认配置（站点/样本上限/输出目录）。',
+        '查询 Amazon 数据源的密钥配置或浏览器状态，并返回插件默认配置（站点/样本上限/输出目录）。',
         '调用时机：用户第一次做选品、报告失败提示鉴权、或想知道 key 是否配好时先调用。',
         '本工具不产生数据服务额度消耗（未配置 key 时不会发网络请求）。',
       ].join('\n'),
       parameters: {
         type: 'object',
         properties: {
-          provider: { type: 'string', enum: ['sellersprite', 'sellersprite-web', 'sorftime', 'trendyol-web', 'all'], description: '要检查的数据源，默认 all' },
+          provider: { type: 'string', enum: ['sellersprite', 'sellersprite-web', 'sorftime', 'all'], description: '要检查的数据源，默认 all' },
         },
         additionalProperties: false,
       },
@@ -188,11 +211,11 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         const ids = requested === 'all' ? Object.keys(providers.list().reduce((acc, p) => ({ ...acc, [p.id]: true }), {})) : [requested];
         const known = providers.list().map((p) => p.id);
         const targets = ids.filter((id) => known.includes(id));
-        if (!targets.length) return err('INVALID_ARGS', '未知数据源: ' + requested, '可选值：sellersprite / sellersprite-web / sorftime / trendyol-web / all');
+        if (!targets.length) return err('INVALID_ARGS', '未知数据源: ' + requested, '可选值：sellersprite / sellersprite-web / sorftime / all');
         const statuses = await Promise.all(targets.map((id) => providers.status(id).catch((error) => ({ id, ok: false, configured: false, lastError: String(error?.message ?? error) }))));
         // 浏览器驱动状态：只在真正会用到浏览器时查，避免拖慢纯 API 场景。
         let browser = null;
-        if (requested === 'all' || requested === 'sellersprite-web' || requested === 'trendyol-web') {
+        if (requested === 'all' || requested === 'sellersprite-web') {
           try {
             const { browserBackendInfo } = await import('./web/chrome.js');
             browser = await browserBackendInfo();
@@ -218,29 +241,20 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
     {
       name: 'research_category_select',
       description: [
-        '品类选品（支持 Amazon / Trendyol）：取市场大盘与分布/商品数据 → 五维评分（92 分制归一化）→ 落盘 Markdown/CSV/HTML 报告。',
+        '品类选品（Amazon）：取市场大盘与分布/商品数据 → 五维评分（92 分制归一化）→ 落盘 Markdown/CSV/HTML 报告。',
         '调用时机：用户说「分析 XX 品类 / 做品类选品 / 看看这个类目能不能进 / 蓝海选品」。',
-        'platform=amazon（默认）｜provider=sellersprite：走卖家精灵 MCP，约 6 次调用（v2：category_search + 大盘/分布/品牌/需求/商品，计费次数以返回 billing 为准），调用前先向用户说明次数。',
-        'platform=amazon ｜provider=sellersprite-web：走用户 Chrome 里已登录的卖家精灵网页版，不消耗 MCP 额度但会占用网页端查询次数。',
-        'platform=trendyol：走 Trendyol 网页抓取（provider=trendyol-web），无需密钥；支持 TR（土耳其，www.trendyol.com，TRY）与 SA（沙特阿拉伯，www.trendyol.sa/en，SAR），抓取前核验国家/币种；其余官网国家仅展示、尚未接通抓取；每次 pages（默认2，最多5）次搜索页 + detailTopN（默认5，最多5）次商品页，另可能打开国家选择页。',
-        'Trendyol 不公布销量/销额：市场规模用「样本累计计数」代理（土耳其评论数，沙特评价数含仅评分、非文字评论）、增长潜力用「低计数商品数占比」，报告会显式标注口径差异。',
+        'provider=sellersprite（默认）：走卖家精灵 MCP（v2），约 6 次调用（category_search + 大盘/分布/品牌/需求/商品，计费次数以返回 billing 为准），调用前先向用户说明次数。',
+        'provider=sellersprite-web：走用户 Chrome 里已登录的卖家精灵网页版，不消耗 MCP 额度但会占用网页端查询次数。',
         '结果只返回摘要与产物路径；细节用 research_runs get 读取，不要把整表塞回上下文。',
       ].join('\n'),
       parameters: {
         type: 'object',
         properties: {
-          platform: {
-            type: 'string',
-            enum: ['amazon', 'trendyol'],
-            description: '平台，默认 amazon。trendyol 只支持 provider=trendyol-web（网页抓取），不需要密钥',
-
-          },
-          category: { type: 'string', description: '类目关键词（英文更准），如 "Cell Phones"、"Sofas"；Trendyol TR 用土耳其语如 "tencere"；SA 用英文如 "cup holder"' },
+          platform: { type: 'string', enum: ['amazon'], description: '平台，固定 amazon（插件只做 Amazon）' },
+          category: { type: 'string', description: '类目关键词（英文更准），如 "Cell Phones"、"Sofas"' },
           nodeIdPath: { type: 'string', description: '类目节点路径，如 "11091801:11974521:8882489011"；知道节点时优先传，能避免类目搜错' },
-          marketplace: { type: 'string', description: '国家代码；默认取当前平台配置。Trendyol 官网国家均可识别，当前抓取只接通 TR / SA，其他返回 UNSUPPORTED_SITE', enum: [...new Set(['amazon','trendyol'].flatMap(id => (getPlatform(id)?.sites || []).map(s => s.value)))] },
-          limit: { type: 'integer', minimum: 10, maximum: 100, description: '样本商品数上限，默认 50；Trendyol 不是页数' },
-          pages: { type: 'integer', minimum: 1, maximum: 5, description: 'Trendyol 搜索页数，默认2；Amazon 不使用' },
-          detailTopN: { type: 'integer', minimum: 0, maximum: 5, description: 'Trendyol 商品详情请求上限，默认5，可设0' },
+          marketplace: { type: 'string', description: 'Amazon 站点代码；默认取插件配置', enum: getPlatform('amazon').sites.map((s) => s.value) },
+          limit: { type: 'integer', minimum: 10, maximum: 100, description: '样本商品数上限，默认 50' },
           month: { type: 'string', description: '数据月份 yyyyMM，默认最近自然月' },
           unitCost: { type: 'number', description: '单位采购+头程成本（USD/件），用于利润维度；不传则按价格带估算并标注「仅供初筛」' },
           costs: {
@@ -268,10 +282,8 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
           recordFps: { type: 'number', description: '实时画面刷新帧率，默认 2 fps（只保留最新一张，不落帧序列）' },
           provider: {
             type: 'string',
-            enum: ['sellersprite', 'sellersprite-web', 'trendyol-web'],
-            description:
-              '数据源：sellersprite = 官方 MCP（消耗额度）；sellersprite-web = 用户 Chrome 里已登录的卖家精灵网页版（MCP 未开通时用）',
-
+            enum: ['sellersprite', 'sellersprite-web'],
+            description: '数据源：sellersprite = 官方 MCP（消耗额度）；sellersprite-web = 用户 Chrome 里已登录的卖家精灵网页版（MCP 未开通时用）',
           },
         },
         additionalProperties: false,
@@ -280,51 +292,19 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       isConcurrencySafe: () => false,
       async execute(args, exec) {
         const config = await readConfig(dataDir);
-        // 平台优先：不传默认 amazon（保持既有调用完全不变）
-        const platformId = ((asString(args?.platform) || config.platform || 'amazon').toLowerCase()).toLowerCase();
-        const platform = getPlatform(platformId);
-        if (!platform) {
-          return err('UNKNOWN_PLATFORM', '未知平台: ' + platformId, '可选值：' + ['amazon', 'trendyol'].join(' / '));
+        // 插件只做 Amazon：平台固定，不做路由分支。
+        const guard = amazonOnlyGuard(args);
+        if (guard) return guard;
+        const provider = asString(args?.provider) || (providerSupportsPlatform(config.provider, 'amazon') ? config.provider : 'sellersprite');
+        if (!providerSupportsPlatform(provider, 'amazon')) {
+          return err('PROVIDER_PLATFORM_MISMATCH', '数据源 ' + provider + ' 不支持 Amazon', '可用数据源：' + providersForPlatform('amazon').join(' / '));
         }
-        const provider = asString(args?.provider) || (providerSupportsPlatform(config.provider, platformId) ? config.provider : (platformId === 'trendyol' ? 'trendyol-web' : 'sellersprite'));
-        if (!providerSupportsPlatform(provider, platformId)) {
-          return err(
-            'PROVIDER_PLATFORM_MISMATCH',
-            '数据源 ' + provider + ' 不支持平台 ' + platform.label,
-            '该平台可用数据源：' + providersForPlatform(platformId).join(' / '),
-          );
+        const marketplace = (asString(args?.marketplace) || config.marketplace || 'US').toUpperCase();
+        if (!resolveSite('amazon', marketplace)) {
+          return err('INVALID_SITE', 'Amazon 不支持站点 ' + marketplace, '可用站点：' + getPlatform('amazon').sites.map((s) => s.value).join(' / '));
         }
-        const marketplace = (asString(args?.marketplace) || (platformId === (config.platform || 'amazon') ? config.marketplace : platform.defaultSite) || platform.defaultSite).toUpperCase();
-        if (!resolveSite(platformId, marketplace)) return err('INVALID_SITE', platform.label + ' 不支持站点 ' + marketplace);
         const outputRoot = resolveOutputRoot(config, asString(args?.outDir));
 
-        // Trendyol 走独立链路（网页抓取，无 MCP、无密钥）
-        if (platformId === 'trendyol') {
-          if (args?.nodeIdPath || args?.month || args?.unitCost != null || args?.costs != null) return err('INVALID_ARGS', 'Trendyol P1 不支持 Amazon 节点、月份或美元成本参数；请只传 category 搜索词');
-          try {
-            const result = await selectCategoryTrendyol({
-              keyword: asString(args?.category),
-              pages: args?.pages ?? 2,
-              detailTopN: args?.detailTopN ?? 5,
-              limit: args?.limit ?? config.defaultLimit ?? 50,
-              outputRoot,
-              dataDir,
-              marketplace,
-            });
-            return jsonSafe({ ...result, outputRoot });
-          } catch (error) {
-            const code = typeof error?.code === 'string' ? error.code : 'SELECT_FAILED';
-            const message = String(error?.message ?? error);
-            const hint = code === 'CAPTCHA'
-              ? 'Trendyol 触发了人机验证。请先在 Chrome 手动打开目标国家的 Trendyol 官网通过验证，再重试（插件不会绕过验证码）。'
-              : code === 'COUNTRY_NO_ENTRY' || code === 'SESSION_NOT_READY'
-                ? '土耳其请在 Chrome 打开 www.trendyol.com 并选择 Türkiye；沙特阿拉伯请打开 www.trendyol.sa/en 并选择 Saudi Arabia。不会自动抓取其他国家。'
-                : code === 'EMPTY_RESULT'
-                  ? '换一个土耳其语关键词重试（如 tencere / mutfak gereçleri / aydınlatma）。'
-                  : undefined;
-            return err(code, message, hint);
-          }
-        }
         const costRows = Array.isArray(args?.costs)
           ? args.costs
             .filter((item) => item && typeof item === 'object')
@@ -496,6 +476,9 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       output: { schema: OUTPUT_SCHEMA, render: renderJson },
       isConcurrencySafe: () => false,
       async execute(args) {
+        const guard = amazonOnlyGuard(args);
+        if (guard) return guard;
+
         const config = await readConfig(dataDir);
         const limit = asInt(args?.limit, 5, 1, 20);
         const detailLimit = asInt(args?.detailLimit, 3, 0, 10);
@@ -759,6 +742,8 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       async execute(args) {
         const config = await readConfig(dataDir);
         const outputRoot = resolveOutputRoot(config, asString(args?.outDir));
+        const guard = amazonOnlyGuard(args);
+        if (guard) return guard;
         const marketplace = (asString(args?.marketplace) || config.marketplace || 'US').toUpperCase();
         const action = asString(args?.action) || 'plan';
         const category = asString(args?.category);
@@ -878,92 +863,10 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       },
     },
     {
-      name: 'research_market_macro',
-      description: [
-        '沙特四平台宏观研究与差异化选品（不依赖卖家精灵）：Temu / AliExpress / Amazon.sa / Trendyol.sa 的平台体量与近两年 GMV 可得性、地区消费占比、人群画像与消费习惯，输出类目差异化矩阵与 做/小批量测/先补数/不做 决策单。',
-        'action=plan：返回四平台口径（谁公开沙特 GMV、谁用什么需求代理）、公开来源清单、四层采集动作、各平台可攻击面、以及可直接填空的输入模板。免费、不联网。',
-        'action=analyze：接收已采集的 gmv / regions / consumer / categories，做口径校验 → 可比性判定 → 差异化矩阵 → 决策单，落盘 report.md / macro.json / provenance.json 与三张 CSV。免费、不联网。',
-        '⚠️ 关键事实：四家平台均不公开「沙特口径 GMV」（母公司只在区域/集团层面披露）。工具不会把区域数字改写成沙特 GMV，也不会把评价数/已售数换算成销量或 GMV；取不到一律写「未取到」。',
-        '⚠️ 只有四个平台同指标、同期间、同口径、同币种齐全时才计算平台份额；不齐全只并列展示。',
-        '采集用 research_page 读前台页面，或人工填表；规格未对齐的样本不参与价差倍数计算。结论不含采购与物流成本，确认可做后接 research_unit_cost 做全成本测算。',
-      ].join('\n'),
-      parameters: {
-        type: 'object',
-        properties: {
-          action: { type: 'string', enum: ['plan', 'analyze'], description: 'plan=口径与采集路线图（免费）；analyze=用已采集数据出报告（免费）' },
-          market: { type: 'string', enum: ['SA'], description: '市场，目前只有 SA（沙特阿拉伯）' },
-          category: { type: 'string', description: '类目/品类关键词，用于拼各平台搜索链接与报告标题' },
-          platform: { type: 'string', enum: ['amazon-sa', 'temu', 'aliexpress', 'trendyol-sa'], description: 'plan 用：只看某个平台；不传看四个' },
-          gmv: {
-            type: 'array',
-            description: 'analyze 用：规模观测数组。字段 platform/metric/value/period/scope/basis/source/sourceUrl/observedAt/note。scope 必须写明 saudi-total 还是 mena/platform-global',
-            items: { type: 'object', additionalProperties: true },
-          },
-          regions: {
-            type: 'array',
-            description: 'analyze 用：地区占比观测。{platform, region, share(0~1 或百分数), basis, source, observedAt}',
-            items: { type: 'object', additionalProperties: true },
-          },
-          consumer: {
-            type: 'object',
-            description: 'analyze 用：按平台 id 给人群画像。{age:[{band,share}], gender:[...], income:[...], device:[...], payment:[...], habit, delivery, season, language, source, observedAt, sample}',
-            additionalProperties: true,
-          },
-          categories: {
-            type: 'array',
-            description: 'analyze 用：类目样本。{name, useCase, platforms: {<platformId>: {priceSAR, ratingCount|soldLowerBound, rating, spec, sponsored, url}}}；spec 相同的样本才参与价差计算',
-            items: { type: 'object', additionalProperties: true },
-          },
-          title: { type: 'string', description: '报告标题' },
-          source: { type: 'string', description: '数据来源标注，如「浏览器前台采集 + 财报区域口径」' },
-          outDir: { type: 'string', description: '报告输出根目录；不传用插件配置' },
-        },
-        required: ['action'],
-        additionalProperties: false,
-      },
-      output: { schema: OUTPUT_SCHEMA, render: renderJson },
-      isConcurrencySafe: () => false,
-      async execute(args) {
-        const config = await readConfig(dataDir);
-        const outputRoot = resolveOutputRoot(config, asString(args?.outDir));
-        const action = asString(args?.action) || 'plan';
-        const market = (asString(args?.market) || 'SA').toUpperCase();
-        if (market !== 'SA') return err('INVALID_ARGS', '目前只支持 SA（沙特阿拉伯）', 'market 传 SA');
-        if (action === 'plan') {
-          return {
-            ok: true,
-            action,
-            outputRoot,
-            ...buildMacroPlan({ market, category: asString(args?.category), platform: asString(args?.platform) }),
-          };
-        }
-        if (action !== 'analyze') {
-          return err('INVALID_ARGS', '未知 action：' + action, '可选值：plan / analyze');
-        }
-        try {
-          const result = await runMacroAnalysis({
-            market,
-            gmv: Array.isArray(args?.gmv) ? args.gmv : [],
-            regions: Array.isArray(args?.regions) ? args.regions : [],
-            consumer: args?.consumer && typeof args.consumer === 'object' ? args.consumer : {},
-            categories: Array.isArray(args?.categories) ? args.categories : [],
-            title: asString(args?.title),
-            source: asString(args?.source),
-            outputRoot,
-            dataDir,
-            registryDir: dataDir,
-          });
-          return jsonSafe({ ok: true, action, outputRoot, ...result });
-        } catch (error) {
-          return err(typeof error?.code === 'string' ? error.code : 'MACRO_FAILED', String(error?.message ?? error));
-        }
-      },
-    },
-    {
       name: 'research_page',
       description: [
         '直接操作你已经登录的 Chrome 页面：文本快照 → 按编号点击/输入 → 导航/截图，用来把「只渲染首屏」的页面数据翻出来。',
-        '调用时机：卖家精灵扩展面板、卖家精灵网页版、Amazon 搜索页、1688 详情页、Trendyol 等需要点击「加载更多」、翻页、选筛选、滚动虚拟列表才能看到全部数据时。',
+        '调用时机：卖家精灵扩展面板、卖家精灵网页版、Amazon 搜索页、1688 详情页等需要点击「加载更多」、翻页、选筛选、滚动虚拟列表才能看到全部数据时。',
         '推荐顺序：先 snapshot 拿页面结构与控件编号（ref 形如 e12，跨快照稳定），再用 click/type 的 ref 操作；没有 ref 时才退回 selector / text / xpath。',
         'action：tabs 列标签页 ｜ state 页面概况 ｜ backend 浏览器驱动状态 ｜ snapshot 文本快照（含编号控件、正文、表单值脱敏；delta=true 只看变化）｜ click ｜ type ｜ press ｜ scroll ｜ drag ｜ read ｜ wait ｜ scrollAll ｜ navigate 导航到 URL ｜ back/forward/reload ｜ screenshot 截图（需 CDP）｜ follow 跟随标签页。',
         'target：tabId（精确）｜url（按 URL 片段匹配已打开标签页）。写操作必须传精确 tabId，或让 url 只匹配一个标签页；多匹配会拒绝，避免误操作。元素定位：ref ｜ selector ｜ text ｜ xpath，四选一。',
@@ -1192,6 +1095,9 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       output: { schema: OUTPUT_SCHEMA, render: renderJson },
       isConcurrencySafe: () => false,
       async execute(args, exec) {
+        const guard = amazonOnlyGuard(args, { marketplace: false }) || saudiPayloadGuard(args);
+        if (guard) return guard;
+
         const provider = asString(args?.provider);
         const tool = asString(args?.tool);
         if (!provider || !tool) return err('INVALID_ARGS', 'provider 与 tool 必填');

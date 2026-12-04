@@ -27,25 +27,17 @@ async function loadClient() {
 function nodes(tree){return tree && typeof tree==='object'?[tree,...(tree.children||[]).flatMap(nodes)]:[];}
 const byId=(tree,id)=>nodes(tree).find(n=>n.props.id===id);
 
-test('client settings retain Amazon US keys and non-SA sites; Trendyol exposes only SA without key',async()=>{
+test('client settings 只暴露 Amazon 站点与卖家精灵数据源，没有平台切换',async()=>{
   const {api,getState}=await loadClient();
-  let view=api.SettingsPage();
+  const view=api.SettingsPage();
   assert.ok(byId(view,'amz-key'));
   assert.equal(getState().platform,'amazon');assert.equal(getState().marketplace,'US');
-  assert.deepEqual(Array.from(byId(view,'research-platform').props.options,o=>o.value),['amazon','trendyol']);
+  assert.equal(byId(view,'research-platform'),undefined,'插件只做 Amazon，设置页不再有平台切换');
   assert.deepEqual(Array.from(byId(view,'amz-marketplace').props.options,o=>o.value),['US','UK','DE','FR','IT','ES','CA','JP','MX','AU','IN','AE','BR']);
   assert.deepEqual(Array.from(byId(view,'research-provider').props.options,o=>o.value),['sellersprite','sellersprite-web']);
-  byId(view,'research-platform').props.onChange({target:{value:'trendyol'}});
-  assert.equal(getState().provider,'trendyol-web');assert.equal(getState().marketplace,'SA');
-  view=api.SettingsPage();
-  assert.equal(byId(view,'amz-key'),undefined);
-  assert.deepEqual(Array.from(byId(view,'research-provider').props.options,o=>o.value),['trendyol-web']);
-  const sites = Array.from(byId(view,'amz-marketplace').props.options);
-  assert.equal(sites.length,1);
-  assert.equal(sites[0].value,'SA');assert.equal(sites[0].label,'沙特阿拉伯');
-  byId(view,'research-platform').props.onChange({target:{value:'amazon'}});
-  assert.equal(getState().platform,'amazon');assert.equal(getState().marketplace,'US');
-  assert.equal(getState().provider,'sellersprite');assert.ok(byId(api.SettingsPage(),'amz-key'));
+  byId(view,'research-provider').props.onChange({target:{value:'sellersprite-web'}});
+  assert.equal(getState().provider,'sellersprite-web');
+  assert.equal(byId(api.SettingsPage(),'amz-key'),undefined,'网页链路不需要密钥');
 });
 
 test('client groups runs into collapsible first- and second-level categories',async()=>{
@@ -66,19 +58,16 @@ test('client groups runs into collapsible first- and second-level categories',as
   assert.equal(groups[2].children[0].label,'tiktok-shop');
 });
 
-test('client history preserves legacy Amazon and all historical runs with platform filtering',async()=>{
+test('client history 不再做平台筛选，历史运行全部保留并按 Amazon 展示',async()=>{
   const {api,setOverview}=await loadClient();
-  const overview={config:{platform:'trendyol',provider:'trendyol-web'},platforms:listPlatforms(),providers:[{id:'sellersprite'},{id:'trendyol-web',label:'Trendyol.sa'}],runs:[{runId:'old'},{runId:'tr',platform:'trendyol',site:'TR'},{runId:'sa',platform:'trendyol',site:'SA'},{runId:'workflow',platform:'trendyol-sa'}]};
+  const overview={config:{platform:'amazon',provider:'sellersprite'},platforms:listPlatforms(),providers:[{id:'sellersprite',label:'卖家精灵'},{id:'sellersprite-web',label:'Amazon Web'}],runs:[{runId:'old'},{runId:'us',platform:'amazon',site:'US'},{runId:'uk',platform:'amazon',site:'UK'}]};
   setOverview(overview);
-  assert.equal(api.findProvider(overview).id,'trendyol-web');
+  assert.equal(api.findProvider(overview).id,'sellersprite');
   const view=api.Panel();
   const list=nodes(view).find(n=>n.type?.name==='RunList').props.runs;
-  assert.deepEqual(Array.from(list,r=>r.runId),['old','tr','sa','workflow']);
-  const filter=byId(view,'research-history-platform');assert.ok(filter);
-  filter.props.onChange({target:{value:'amazon'}});
-  assert.deepEqual(Array.from(nodes(api.Panel()).find(n=>n.type?.name==='RunList').props.runs,r=>r.runId),['old']);
-  filter.props.onChange({target:{value:'trendyol'}});
-  assert.deepEqual(Array.from(nodes(api.Panel()).find(n=>n.type?.name==='RunList').props.runs,r=>r.runId),['tr','sa','workflow']);
-  const sa=api.RunRow({run:{runId:'sa',platform:'trendyol',site:'SA'},platforms:listPlatforms()});
-  assert.ok(JSON.stringify(sa).includes('沙特阿拉伯'));
+  assert.deepEqual(Array.from(list,r=>r.runId),['old','us','uk']);
+  assert.equal(byId(view,'research-history-platform'),undefined,'单平台下不应再有平台筛选器');
+  assert.equal(list.length,3);
+  const row=api.RunRow({run:{runId:'uk',platform:'amazon',site:'UK'},platforms:listPlatforms()});
+  assert.ok(JSON.stringify(row).includes('Amazon · '));
 });

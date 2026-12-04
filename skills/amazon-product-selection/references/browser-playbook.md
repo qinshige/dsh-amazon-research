@@ -15,7 +15,7 @@
 
 域名随站点：US=amazon.com、UK=amazon.co.uk、DE=amazon.de、FR=amazon.fr、IT=amazon.it、ES=amazon.es、
 CA=amazon.ca、JP=amazon.co.jp、MX=amazon.com.mx、AU=amazon.com.au、IN=amazon.in、AE=amazon.ae、BR=amazon.com.br。
-`amazon.sa` 只用于沙特找品（`research_saudi_discovery`），不作为 Amazon 选品站点：沙特销售平台固定 Trendyol.sa。
+`amazon.sa` 已不在本插件站点范围内（v0.11.0 起只做 13 个 Amazon 站点，不含 SA）；需要沙特站请用独立插件。
 
 榜单路径（node 取 nodeIdPath 末段）：
 

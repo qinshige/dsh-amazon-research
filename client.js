@@ -94,7 +94,7 @@ window.__ModuleLoader__.load({
     const ZH = {
       'panel.entryLabel': '选品研究',
       'panel.title': '多平台选品研究',
-      'panel.subtitle': 'Amazon / Trendyol · 平台独立口径 · 可复核报告',
+      'panel.subtitle': 'Amazon · 证据可追溯的选品报告',
       'panel.refresh': '刷新',
       'panel.refreshAria': '刷新运行记录',
       'panel.loading': '正在读取运行记录…',
@@ -114,8 +114,8 @@ window.__ModuleLoader__.load({
 
       'runs.title': '运行记录',
       'runs.emptyTitle': '还没有运行记录',
-      'runs.emptyBody': '在对话中指定平台与站点：Amazon 使用原品类/单品研究；沙特只使用 Trendyol.sa，先 research_product_select plan 获取模板，再补证据并 screen。',
-      'runs.emptyHint': 'Amazon 保留原报告与评分；Trendyol.sa 严格工作流输出对标品、淘汰候选、利润工作簿与证据索引，资料不全时暂停。',
+      'runs.emptyBody': '在对话中指定站点后开跑：品类用 research_category_select，单品用 research_product_select plan → collect → screen。',
+      'runs.emptyHint': '报告含十维评分、利润敏感性、竞品/关键词/差评证据与采购闸门；资料不全时停在「样品验证候选」。',
       'runs.total': '{total} / {max} 分',
       'runs.createdAt': '时间 {time}',
       'runs.site': '站点 {site}',
@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
     const EN = {
       'panel.entryLabel': 'Product Research',
       'panel.title': 'Multi-platform Product Research',
-      'panel.subtitle': 'Amazon / Trendyol · platform-specific metrics · research reports',
+      'panel.subtitle': 'Amazon · platform-specific metrics · research reports',
       'panel.refresh': 'Refresh',
       'panel.refreshAria': 'Refresh run list',
       'panel.loading': 'Loading runs…',
@@ -1440,9 +1440,6 @@ window.__ModuleLoader__.load({
       if (/^clips$/i.test(title)) {
         return ['Arts, Crafts & Sewing', 'Sewing'];
       }
-      if ((run.platform || '') === 'trendyol') {
-        return ['Trendyol', pickString(run.category, title, t('runs.searchSample'))];
-      }
       if ((run.kind || '') === 'selection') {
         const channel = pickString(run.channel, (/tiktok-shop/i.test(title) ? 'tiktok-shop' : ''), (/amazon-fba/i.test(title) ? 'amazon-fba' : ''));
         return [t('runs.productSelection'), pickString(run.category, channel, t('runs.uncategorized'))];
@@ -1593,13 +1590,13 @@ window.__ModuleLoader__.load({
               'span',
               { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 11, lineHeight: 1.6, color: T.labelTertiary } },
               h('span', null, t('runs.createdAt', { time: formatTime(createdAt) })),
-              site === '' ? null : h('span', null, (run.platform === 'trendyol' ? 'Trendyol · ' : 'Amazon · ') + t('runs.site', { site: site }))
+              site === '' ? null : h('span', null, 'Amazon · ' + t('runs.site', { site: site }))
             )
           ),
           total === null
             ? null
             : h('span', { style: { ...S.mono, color: T.labelSecondary, flex: '0 0 auto' } }, t('runs.total', { total: formatNumber(total), max: formatNumber(max) })),
-          ['trendyol', 'trendyol-sa'].includes(run.platform) && max === 92 ? h(Badge, null, '需求池 · 非推荐') : grade === '' ? null : h(Badge, { tone: gradeTone(grade) }, grade),
+          grade === '' ? null : h(Badge, { tone: gradeTone(grade) }, grade),
           h('span', { style: { display: 'inline-flex', color: T.labelTertiary, flex: '0 0 auto' } }, h(IconChevron, { size: 14 }))
         )
       );
@@ -1876,9 +1873,7 @@ window.__ModuleLoader__.load({
       if (provider === null) return null;
       if (provider.id?.endsWith('-web')) return h(Card, null,
         h('strong', null, provider.label + ' · 无需 API Key'),
-        h('p', { style: S.muted }, provider.id === 'trendyol-web'
-          ? '请在 Chrome 打开 www.trendyol.sa/en 并确认沙特阿拉伯与 SAR。遇验证码/限流停止；采集仅建立需求池，旧92分不代表推荐。'
-          : '请在 Chrome 登录卖家精灵。网页查询次数与 MCP 额度分开计算。'),
+        h('p', { style: S.muted }, '请在 Chrome 登录卖家精灵。网页查询次数与 MCP 额度分开计算。'),
         provider.lastError ? h('p', { style: S.muted }, provider.lastError) : null);
       const failed = provider.configured === true && provider.ok === false;
       const webUsable = web !== null && web.ok === true;
@@ -1966,7 +1961,7 @@ window.__ModuleLoader__.load({
           }
         },
         h(Badge, { tone: providerTone, dot: true }, providerName + ' · ' + providerLabel),
-        marketplace === '' ? null : h(Badge, null, (overview.defaultPlatform === 'trendyol' ? 'Trendyol · ' : 'Amazon · ') + t('status.marketplace') + '：' + marketplaceLabel(marketplace, overview.platforms || [], overview.defaultPlatform || overview.config?.platform || 'amazon')),
+        marketplace === '' ? null : h(Badge, null, 'Amazon · ' + t('status.marketplace') + '：' + marketplaceLabel(marketplace, overview.platforms || [], overview.defaultPlatform || overview.config?.platform || 'amazon')),
         outputRoot === ''
           ? null
           : h('span', {
@@ -2080,11 +2075,7 @@ window.__ModuleLoader__.load({
             fetchedAt === undefined || fetchedAt === null ? null : h('span', { style: S.tiny }, t('detail.fetchedAt', { time: formatTime(fetchedAt) }))
           )
         ),
-        pickString(manifest.kind) === 'saudi-discovery'
-          ? h(Card, null, h('p', { style: S.muted }, '找品运行：只做 Amazon.sa 找品与需求交叉验证，不产生候选、不做评分。需求证据与下一步见下方报告。'))
-          : ['trendyol', 'trendyol-sa'].includes(manifest.platform || detail.platform)
-            ? h(Card, null, h('p', { style: S.muted }, '需求池旧92分仅为样本描述，不是推荐；工作流BB评分为100分，须通过全部前置关卡，详见报告。'))
-            : h(ScoreCard, { score: scores }),
+        h(ScoreCard, { score: scores }),
         h(LiveCard, { runId: pickString(detail.runId, runId) }),
         h(ReportCard, { reportMd: reportMd }),
         h(ArtifactsCard, { artifacts: artifacts, runId: pickString(detail.runId, runId) }),
@@ -2099,7 +2090,6 @@ window.__ModuleLoader__.load({
       useLocaleTick();
       const [overview, setOverview] = React.useState({ phase: 'loading', data: null, error: null });
       const [selected, setSelected] = React.useState(null);
-      const [platformFilter, setPlatformFilter] = React.useState('all');
       const [switching, setSwitching] = React.useState(false);
       const [revision, setRevision] = React.useState(0);
 
@@ -2191,14 +2181,9 @@ window.__ModuleLoader__.load({
                 retryLabel: t('panel.retry')
               }),
           h(ProviderNotice, { provider: provider, webProvider: findWebProvider(data), onRefresh: refresh }),
-          h(Field, { label: '历史平台筛选', controlId: 'research-history-platform' }, h(Select, {
-            id: 'research-history-platform', value: platformFilter,
-            options: [{ value: 'all', label: '全部平台' }, ...(data.platforms || []).map((p) => ({ value: p.id, label: p.label }))],
-            onChange: (event) => setPlatformFilter(event.target.value)
-          })),
           h(RunList, {
             platforms: data.platforms || [],
-            runs: runs.filter((run) => platformFilter === 'all' || (run.platform === 'trendyol-sa' ? 'trendyol' : run.platform || 'amazon') === platformFilter),
+            runs,
             onOpen: (runId) => {
               if (isString(runId) && runId !== '') setSelected(runId);
             }
@@ -2372,11 +2357,10 @@ window.__ModuleLoader__.load({
 
       const busy = state.busy !== '';
       const platform = state.platforms.find((p) => p.id === state.platform);
-      const platformOptions = state.platforms.length ? state.platforms.map((p) => ({ value: p.id, label: p.label })) : [{ value: 'amazon', label: 'Amazon（重启宿主后可切换平台）' }];
       const providerOptions = state.providers.filter((p) => p.id !== 'sorftime' && (!platform || platform.providers.includes(p.id))).map((p) => ({ value: p.id, label: p.label }));
       const sites = platform?.sites || MARKETPLACES;
       const selectedSite = sites.find(s => s.value === state.marketplace);
-      const siteDescription = state.platform === 'trendyol' ? '仅沙特阿拉伯 SA；计价与利润币种 SAR。' : t('settings.marketplaceDesc');
+      const siteDescription = t('settings.marketplaceDesc');
       const configuredTone = state.providerFailed ? T.error : state.configured ? T.success : T.warn;
       const configuredLabel = state.providerFailed
         ? t('status.failed')
@@ -2457,10 +2441,6 @@ window.__ModuleLoader__.load({
         Card,
         null,
         h(SectionHead, { title: t('settings.defaultsSection'), icon: h(IconSliders, { size: 14 }) }),
-        h(Field, { label: '平台', controlId: 'research-platform' }, h(Select, {
-          id: 'research-platform', value: state.platform, options: platformOptions, disabled: busy,
-          onChange: (event) => { const p = state.platforms.find((p) => p.id === event.target.value); if (p) patch({ platform: p.id, provider: p.providers[0], marketplace: p.defaultSite || p.sites[0].value, defaultsMessage: null }); }
-        })),
         h(Field, { label: '数据源', controlId: 'research-provider' }, h(Select, {
           id: 'research-provider', value: state.provider, options: providerOptions, disabled: busy,
           onChange: (event) => patch({ provider: event.target.value, defaultsMessage: null })
@@ -2554,7 +2534,7 @@ window.__ModuleLoader__.load({
         defaultsCard,
         state.platform === 'amazon' && state.provider === 'sellersprite' ? keyCard : h(Card, null,
           h('strong', null, '网页数据源 · 无需密钥'),
-          h('p', { style: S.muted }, state.platform === 'trendyol' ? 'Chrome 打开 www.trendyol.sa/en（SAR）。抓取前核验沙特国家与币种；评价数含仅评分，不冒充文字评论、月销量、销额或净利润。' : 'Chrome 登录卖家精灵后使用；不会消耗 MCP 额度，但会使用网页查询次数。'))
+          h('p', { style: S.muted }, 'Chrome 登录卖家精灵后使用；不会消耗 MCP 额度，但会使用网页查询次数。'))
       );
     }
 
