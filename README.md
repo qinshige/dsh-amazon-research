@@ -1,5 +1,48 @@
 # dsh-amazon-research
 
+DeepSeek Harness 插件 · Amazon 选品研究：品类五维评分、单品十维体检、全成本净利（关税 / FBA 尺寸分段 / 退货敏感性）、证据与采购闸门。
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+> **一句话价值**：装完这个插件，DSH 里直接多出 7 个选品工具——跑一次类目就是「大盘 + 价格带 + 集中度 + 需求趋势」评分报告，跑一次单品就是「净利率 + 亏损风险 + 采购闸门」的定品结论，所有数字带来源与抓取时间。
+
+## 安装
+
+```bash
+# 源码安装（当前）
+dsh plugin --profile web add github:qinshige/dsh-amazon-research
+
+# 发布 NPM 后（进 DSH 插件中心）
+dsh plugin --profile web add dsh-amazon-research
+```
+
+装完重启 DeepSeek Harness：Host 半必须重启，Client 半刷新页面即可。
+
+## 收录信息
+
+| 项 | 值 |
+| --- | --- |
+| 能力分类 | 工具与能力（`tools`） |
+| 二级分类 | 数据处理（网络与 API 取数 + 报告落盘） |
+| 许可证 | MIT |
+| 兼容性 | DSH `>=0.2.0-rc.2 <0.3.0`，Node.js `>=22.19.0` |
+| 运行平台 | macOS 全功能；Windows / Linux 走 CDP（Chrome 需 `--remote-debugging-port`） |
+| 外部服务 | 卖家精灵 MCP v2（需 Secret Key）、1688 与 Amazon 前台（用你已登录的 Chrome） |
+| 权限 | 读写插件数据目录、写报告文件、驱动本机 Chrome、访问上述外部站点；不收集上传任何个人数据 |
+
+## 真实输出（一次类目研究）
+
+```text
+research_category_select(platform=amazon, marketplace=US, category="drawer slides")
+
+调用 6 次 / 2.0s   数据月 2026-10   样本 2090 个商品
+五维 74 / 92 分（归一化 80.4，优秀）
+大盘 需求 63,980 件/月   销售额 $2,278,227   均价 $33.86   平均评分 4.4（449 条评价）
+结构 FBA 85% / FBM 5% / 自营 6%   新品(半年内) 7%   退货率 9.68%（365 天口径）
+集中度 头部 3 父体 12.31%   品牌 Top3 35.48%   Top10 54.60%
+产物 report.md / market.csv / market.json
+```
+
 ## v0.11.0：只保留 Amazon，移除 Trendyol.sa 沙特工作流
 
 - 删除全部 Trendyol 能力：`platform=trendyol`、TR/SA 站点抓取、`trendyol-web` 数据源、Trendyol 报告与面板切换、`trendyol-saudi-product-selection` 技能。
