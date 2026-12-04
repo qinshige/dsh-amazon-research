@@ -1,0 +1,4750 @@
+{
+  "runId": "20261204_选品体检_US",
+  "generatedAt": "2026-12-03T16:29:05.954Z",
+  "engine": "selection-v2-operator",
+  "profile": "beginner",
+  "channel": "amazon-fba",
+  "title": "选品体检",
+  "marketplace": "US",
+  "source": "五金蓝海类目大盘扫描（卖家精灵 market_research + product_research，2026-12-04）",
+  "fx": 6.6587,
+  "costFx": 6.6587,
+  "settleFx": 6.6587,
+  "fxInfo": {
+    "costFx": 6.6587,
+    "settleFx": 6.6587,
+    "costFxSource": "live",
+    "settleFxSource": "live",
+    "fetchedAt": "2026-12-03T16:29:05.946Z",
+    "dataDate": "2026-12-03",
+    "endpoint": "https://api.frankfurter.app/latest?from=USD&to=CNY"
+  },
+  "costProfile": {
+    "referralRate": 0.15,
+    "adRate": 0.1,
+    "returnRate": 0.05,
+    "otherUSD": 0,
+    "freightMode": "sea",
+    "source": "partial",
+    "provided": [
+      "referralRate"
+    ]
+  },
+  "freight": {
+    "mode": "sea",
+    "label": "海运",
+    "perKgCNY": null,
+    "source": "missing",
+    "transitDays": "未取到",
+    "note": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+    "fetchedAt": null,
+    "quotedAt": null,
+    "endpoint": null,
+    "rates": null
+  },
+  "inputHash": "sha256:a3df0b20f056b93e5d35c09790af793c5791eb9c52264c01aa6d0b7440dea89d",
+  "inputCount": 5,
+  "inputs": [
+    {
+      "asin": "B0DM21XN15",
+      "title": "LONTAN 22寸5对装抽屉滑轨（对标：我方计划18寸软关6对装）",
+      "brand": "LONTAN",
+      "category": "Tools & Home Improvement:Hardware:Drawer Slides",
+      "nodeIdPath": "228013:511228:2380871011:511238",
+      "price": 63.99,
+      "rating": 4.6,
+      "reviews": 2100,
+      "monthlySales": 3278,
+      "bsrTopCategory": "Tools & Home Improvement",
+      "bsrRank": 916,
+      "fbaFee": 6.2,
+      "weightG": 2450,
+      "lengthCm": 56,
+      "widthCm": 10,
+      "heightCm": 8,
+      "purchasePriceCNY": 4.49,
+      "offerUrl": "https://detail.1688.com/offer/581569494946.html",
+      "quoteDate": "2026-12-03",
+      "skuSpec": "18寸缓冲阻尼三节轨 6对装",
+      "quoteVerified": true,
+      "supplierCount": 3,
+      "plannedSkuCount": 3,
+      "competitorVariations": 97,
+      "returnRate": 0.101,
+      "categoryReturnRate": 0.101,
+      "adRate": 0.1,
+      "referralRate": 0.15,
+      "freightQuoteStatus": "未取到",
+      "brandCr": 0.2,
+      "newRatio": 0.15,
+      "top10Reviews": 2600,
+      "top100MonthlySales": 63821,
+      "material": "冷轧钢",
+      "salesUnit": "套(6对)",
+      "purchaseUnit": "套(6对)",
+      "packageAlignment": 1,
+      "remark": "1688实测¥4.25-4.79/套(缓冲阻尼软关款,2套起批)；LONTAN变体矩阵97-99个霸榜，我方错位软关+18/22寸双规格"
+    },
+    {
+      "asin": "B0D5BF3FVV",
+      "title": "Powools 28寸哑光黑毛巾杆（对标：我方计划24寸单杆+2件套）",
+      "brand": "Powools",
+      "category": "Tools & Home Improvement:Hardware:Bathroom Hardware:Towel Bars",
+      "nodeIdPath": "228013:511228:3755001:335107011",
+      "price": 15.99,
+      "rating": 4.6,
+      "reviews": 2964,
+      "monthlySales": 6683,
+      "bsrTopCategory": "Tools & Home Improvement",
+      "bsrRank": 2390,
+      "fbaFee": 4.64,
+      "weightG": 320,
+      "lengthCm": 71,
+      "widthCm": 8,
+      "heightCm": 5,
+      "brandCr": 0.206,
+      "newRatio": 0.09,
+      "top10Reviews": 2769,
+      "top100MonthlySales": 139325,
+      "returnRate": 0.102,
+      "categoryReturnRate": 0.102,
+      "adRate": 0.1,
+      "referralRate": 0.15,
+      "freightQuoteStatus": "未取到",
+      "material": "不锈钢201",
+      "salesUnit": "根",
+      "purchaseUnit": "根",
+      "packageAlignment": 1,
+      "plannedSkuCount": 4,
+      "competitorVariations": 9,
+      "remark": "类目CR3仅20.6%蓝海；头部KLJKPA靠4件套$22.99月销1万；单杆$15.99轻小件0.71lb运费友好；差异化=黄铜/拉丝镍新色系+2件套"
+    },
+    {
+      "asin": "B0932NJKWJ",
+      "title": "OLADOT 5寸不锈钢浮空门牌号（对标：我方计划6寸黄铜+背光款）",
+      "brand": "OLADOT",
+      "category": "Tools & Home Improvement:Hardware:House Numbers, Plaques & Signs:House Numbers",
+      "nodeIdPath": "228013:511228:21579610011:511360",
+      "price": 7.4,
+      "rating": 4.6,
+      "reviews": 3014,
+      "monthlySales": 12260,
+      "bsrTopCategory": "Tools & Home Improvement",
+      "bsrRank": 1542,
+      "fbaFee": 2.86,
+      "weightG": 120,
+      "lengthCm": 13,
+      "widthCm": 8,
+      "heightCm": 2,
+      "brandCr": 0.234,
+      "newRatio": 0.33,
+      "top10Reviews": 3014,
+      "top100MonthlySales": 141219,
+      "returnRate": 0.067,
+      "categoryReturnRate": 0.067,
+      "adRate": 0.1,
+      "referralRate": 0.15,
+      "freightQuoteStatus": "未取到",
+      "material": "不锈钢",
+      "salesUnit": "个(含钉)",
+      "purchaseUnit": "个",
+      "packageAlignment": 1,
+      "plannedSkuCount": 4,
+      "competitorVariations": 23,
+      "remark": "12月新品占比33%说明持续有新玩家进；SS小件FBA$2.86；差异化=6寸黄铜/黑钛+911背光高可见款"
+    },
+    {
+      "asin": "B0CH8MNMQG",
+      "title": "MHMYDZ 16寸8件装隐藏L型托架（对标：我方计划12寸8件装黑白双款）",
+      "brand": "MHMYDZ",
+      "category": "Tools & Home Improvement:Hardware:Shelf Brackets & Supports:Brackets",
+      "nodeIdPath": "228013:511228:517826:9628891011",
+      "price": 37.95,
+      "rating": 4.6,
+      "reviews": 1229,
+      "monthlySales": 12666,
+      "bsrTopCategory": "Tools & Home Improvement",
+      "bsrRank": 1016,
+      "fbaFee": 11.42,
+      "weightG": 6270,
+      "lengthCm": 40,
+      "widthCm": 32,
+      "heightCm": 9,
+      "brandCr": 0.366,
+      "newRatio": 0.07,
+      "top10Reviews": 1229,
+      "top100MonthlySales": 134026,
+      "returnRate": 0.074,
+      "categoryReturnRate": 0.074,
+      "adRate": 0.1,
+      "referralRate": 0.15,
+      "freightQuoteStatus": "未取到",
+      "material": "铸铁/钢",
+      "salesUnit": "件装8件",
+      "purchaseUnit": "件装8件",
+      "packageAlignment": 1,
+      "plannedSkuCount": 2,
+      "competitorVariations": 168,
+      "remark": "头部168变体矩阵但评论墙仅1229；8件装$37.95客单高；铸铁重货FBA$11.42需控重；差异化=12寸轻量款+免打孔安装说明"
+    },
+    {
+      "asin": "B0GWZMTPR9",
+      "title": "Rainspire 10寸2件SUS304钩眼门闩（对标：我方计划10寸2件+6寸3件装）",
+      "brand": "Rainspire",
+      "category": "Tools & Home Improvement:Hardware:Gate Hardware:Gate Latches",
+      "nodeIdPath": "228013:511228:511364:9628865011",
+      "price": 12.99,
+      "rating": 4.6,
+      "reviews": 1530,
+      "monthlySales": 3766,
+      "bsrTopCategory": "Tools & Home Improvement",
+      "bsrRank": 6651,
+      "fbaFee": 4.13,
+      "weightG": 290,
+      "lengthCm": 25,
+      "widthCm": 10,
+      "heightCm": 2,
+      "brandCr": 0.269,
+      "newRatio": 0.1,
+      "top10Reviews": 17539,
+      "top100MonthlySales": 63280,
+      "returnRate": 0.076,
+      "categoryReturnRate": 0.076,
+      "adRate": 0.1,
+      "referralRate": 0.15,
+      "freightQuoteStatus": "未取到",
+      "material": "SUS304不锈钢",
+      "salesUnit": "2件装",
+      "purchaseUnit": "2件装",
+      "packageAlignment": 1,
+      "plannedSkuCount": 3,
+      "competitorVariations": 12,
+      "remark": "头部Raswik评论墙17539(4.8分)但仅3变体；SUS304材质差异化+多件装组合；轻小件0.65lb"
+    }
+  ],
+  "evidenceIndex": [
+    {
+      "asin": "B0DM21XN15",
+      "sourceIndex": 0,
+      "resultIndex": 0,
+      "rawInputRef": "inputs[0]",
+      "resultRef": "results[0]",
+      "listingUrl": null,
+      "offerUrl": "https://detail.1688.com/offer/581569494946.html",
+      "collectedAt": null,
+      "gateStatus": {
+        "demand": "pass",
+        "entry": "unknown",
+        "source": "unknown",
+        "supplier": "unknown",
+        "sample": "unknown",
+        "logistics": "unknown",
+        "compliance": "unknown",
+        "structure": "unknown",
+        "market": "unknown",
+        "economics": "unknown",
+        "market-test": "unknown"
+      }
+    },
+    {
+      "asin": "B0D5BF3FVV",
+      "sourceIndex": 1,
+      "resultIndex": 1,
+      "rawInputRef": "inputs[1]",
+      "resultRef": "results[1]",
+      "listingUrl": null,
+      "offerUrl": null,
+      "collectedAt": null,
+      "gateStatus": {
+        "demand": "pass",
+        "entry": "unknown",
+        "source": "unknown",
+        "supplier": "unknown",
+        "sample": "unknown",
+        "logistics": "unknown",
+        "compliance": "unknown",
+        "structure": "unknown",
+        "market": "unknown",
+        "economics": "unknown",
+        "market-test": "unknown"
+      }
+    },
+    {
+      "asin": "B0932NJKWJ",
+      "sourceIndex": 2,
+      "resultIndex": 2,
+      "rawInputRef": "inputs[2]",
+      "resultRef": "results[2]",
+      "listingUrl": null,
+      "offerUrl": null,
+      "collectedAt": null,
+      "gateStatus": {
+        "demand": "pass",
+        "entry": "unknown",
+        "source": "unknown",
+        "supplier": "unknown",
+        "sample": "unknown",
+        "logistics": "unknown",
+        "compliance": "unknown",
+        "structure": "unknown",
+        "market": "unknown",
+        "economics": "unknown",
+        "market-test": "unknown"
+      }
+    },
+    {
+      "asin": "B0CH8MNMQG",
+      "sourceIndex": 3,
+      "resultIndex": 3,
+      "rawInputRef": "inputs[3]",
+      "resultRef": "results[3]",
+      "listingUrl": null,
+      "offerUrl": null,
+      "collectedAt": null,
+      "gateStatus": {
+        "demand": "pass",
+        "entry": "unknown",
+        "source": "unknown",
+        "supplier": "unknown",
+        "sample": "unknown",
+        "logistics": "unknown",
+        "compliance": "unknown",
+        "structure": "unknown",
+        "market": "unknown",
+        "economics": "unknown",
+        "market-test": "unknown"
+      }
+    },
+    {
+      "asin": "B0GWZMTPR9",
+      "sourceIndex": 4,
+      "resultIndex": 4,
+      "rawInputRef": "inputs[4]",
+      "resultRef": "results[4]",
+      "listingUrl": null,
+      "offerUrl": null,
+      "collectedAt": null,
+      "gateStatus": {
+        "demand": "pass",
+        "entry": "unknown",
+        "source": "unknown",
+        "supplier": "unknown",
+        "sample": "unknown",
+        "logistics": "unknown",
+        "compliance": "unknown",
+        "structure": "unknown",
+        "market": "unknown",
+        "economics": "unknown",
+        "market-test": "unknown"
+      }
+    }
+  ],
+  "results": [
+    {
+      "asin": "B0DM21XN15",
+      "sourceIndex": 0,
+      "tier": "淘汰",
+      "margin": null,
+      "hitRate": 0.4444444444444444,
+      "judgedCount": 9,
+      "checks": [
+        {
+          "key": "capacity",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目市场容量（Top100 月销）",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "concentration",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目品牌集中度",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "reviewBarrier",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "类目前十评价数",
+          "status": "警戒",
+          "value": "2600",
+          "note": "类目级评价壁垒"
+        },
+        {
+          "key": "competitorTable",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "竞品 Top N 拆解",
+          "status": "未知",
+          "value": "0 条",
+          "note": "需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法"
+        },
+        {
+          "key": "newShare",
+          "dimension": 5,
+          "dimensionLabel": "新品占有率",
+          "label": "类目新品占比",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "trend",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "产品趋势",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "aba",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "ABA 排名",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "keywordStructure",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "关键词结构（搜索量/CPC）",
+          "status": "未知",
+          "value": "—",
+          "note": "补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据"
+        },
+        {
+          "key": "trendSeries",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "多周期趋势",
+          "status": "未知",
+          "value": "—",
+          "note": "补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势"
+        },
+        {
+          "key": "priceBand",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "售价区间",
+          "status": "警戒",
+          "value": "$63.99",
+          "note": "偏离 15–45 美元"
+        },
+        {
+          "key": "purchaseRatio",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "采购成本占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "unitBasis",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "销售单位口径",
+          "status": "未知",
+          "value": "—",
+          "note": "写明销售单位（套/对/副）与采购单位（只/件）"
+        },
+        {
+          "key": "rating",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "评分星级",
+          "status": "达标",
+          "value": "4.6",
+          "note": ""
+        },
+        {
+          "key": "reviewPain",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "差评可解决性",
+          "status": "未知",
+          "value": "—",
+          "note": "未抓取差评，需补 1–3 星评论并按主题归类"
+        },
+        {
+          "key": "seasonality",
+          "dimension": 6,
+          "dimensionLabel": "季节性 / 节日性",
+          "label": "季节性",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "returns",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "退货率",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "material",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "材质与使用环境",
+          "status": "警戒",
+          "value": "冷轧钢",
+          "note": "非不锈钢：需确认镀层、盐雾与承重测试"
+        },
+        {
+          "key": "competitorVariants",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "竞品 Listing 变体数",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "plannedSkuCount",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "我方计划 SKU 数",
+          "status": "达标",
+          "value": "3",
+          "note": ""
+        },
+        {
+          "key": "logistics",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "物流占售价",
+          "status": "未知",
+          "value": "—",
+          "note": "缺 FBA / 头程 / 售价"
+        },
+        {
+          "key": "fbaSizeTier",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "FBA 尺寸分段",
+          "status": "未知",
+          "value": "尺寸未取到",
+          "note": "补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同"
+        },
+        {
+          "key": "fragile",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "易碎 / 抛货",
+          "status": "未知",
+          "value": "—",
+          "note": "未确认包装形态"
+        },
+        {
+          "key": "oversize",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "大件抛货",
+          "status": "不达标",
+          "value": "2450g",
+          "note": "> 2kg 头程/FBA 费用高"
+        },
+        {
+          "key": "dimensionIntegrity",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "包装尺寸证据",
+          "status": "达标",
+          "value": "56×10×8cm",
+          "note": "按 cm 原样使用；不做二次单位换算"
+        },
+        {
+          "key": "supplyChain",
+          "dimension": 9,
+          "dimensionLabel": "供应链优势",
+          "label": "供应商数量",
+          "status": "达标",
+          "value": "3",
+          "note": ""
+        },
+        {
+          "key": "fto",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "FTO 逐项检索",
+          "status": "未知",
+          "value": "未检索",
+          "note": "缺 检索日期、检索数据库、外观/实用新型/商标/图片版权逐项结论；未完成检索不能按「无风险」计"
+        },
+        {
+          "key": "patent",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "专利/商标风险",
+          "status": "未知",
+          "value": "—",
+          "note": "必须人工查 WIPO / 商标"
+        },
+        {
+          "key": "certification",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "认证要求",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "duty",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "关税 / HTS",
+          "status": "未知",
+          "value": "—",
+          "note": "补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率"
+        },
+        {
+          "key": "netMargin",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "净利率",
+          "status": "未知",
+          "value": "—",
+          "note": "缺售价/采购价/配送费"
+        },
+        {
+          "key": "adRatio",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "广告占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "categoryDepth",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目层级",
+          "status": "不达标",
+          "value": "1 级",
+          "note": "必须下钻到三、四级"
+        }
+      ],
+      "vetoes": [
+        {
+          "code": "OVERSIZE",
+          "label": "大件抛货",
+          "detail": "单件 2450g > 2000g",
+          "evidence": {
+            "value": "2450g",
+            "unit": "",
+            "threshold": "≤ 2000g",
+            "source": "Amazon 详情页包装重量",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        },
+        {
+          "code": "CATEGORY_DEPTH",
+          "label": "大类目不做",
+          "detail": "只到 1 级类目，必须下钻到三、四级细分类目",
+          "evidence": {
+            "value": "1 级",
+            "unit": "",
+            "threshold": "≥ 3 级细分类目",
+            "source": "Amazon 详情页面包屑",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        }
+      ],
+      "unknown": [
+        "类目市场容量（Top100 月销）",
+        "类目品牌集中度",
+        "竞品 Top N 拆解",
+        "类目新品占比",
+        "产品趋势",
+        "ABA 排名",
+        "关键词结构（搜索量/CPC）",
+        "多周期趋势",
+        "采购成本占售价",
+        "销售单位口径",
+        "差评可解决性",
+        "季节性",
+        "退货率",
+        "竞品 Listing 变体数",
+        "物流占售价",
+        "FBA 尺寸分段",
+        "易碎 / 抛货",
+        "FTO 逐项检索",
+        "专利/商标风险",
+        "认证要求",
+        "关税 / HTS",
+        "净利率",
+        "广告占售价"
+      ],
+      "provenance": {
+        "source": "",
+        "collectedAt": "",
+        "listingUrl": "",
+        "offerUrl": "https://detail.1688.com/offer/581569494946.html",
+        "categoryPath": "Tools & Home Improvement:Hardware:Drawer Slides",
+        "pageContract": null,
+        "fieldEvidence": {}
+      },
+      "inputs": {
+        "priceUSD": 63.99,
+        "purchaseCNY": null,
+        "unitPriceCNY": null,
+        "packUnits": null,
+        "packAligned": false,
+        "weightG": 2450,
+        "dims": {
+          "lengthCm": 56,
+          "widthCm": 10,
+          "heightCm": 8
+        },
+        "htsCode": null,
+        "dutyRatePct": null,
+        "section301Pct": null,
+        "dutyPerUnitUSD": null,
+        "returnFeePerUnitUSD": null,
+        "returnRecoveryRate": null,
+        "saleUnit": null,
+        "purchaseUnit": "套(6对)",
+        "material": "冷轧钢",
+        "plannedSkuCount": 3,
+        "competitorVariants": null,
+        "fbaFeeUSD": null,
+        "adPct": null,
+        "returnPct": null,
+        "returnPctInput": null,
+        "categoryReturnPct": null,
+        "returnFromCategoryOnly": false,
+        "commissionPct": null,
+        "firstMileUSD": null,
+        "otherUSD": null,
+        "fbaExtraUSD": null,
+        "brandConcentrationPct": null,
+        "top10Reviews": 2600,
+        "newProductPct": null,
+        "top100Units": null,
+        "abaRank": null
+      },
+      "profit": null,
+      "operatorDecision": {
+        "version": "operator-v2",
+        "stage": "停止/淘汰",
+        "action": "先解决一票否决；未解决前不打样、不备货。",
+        "gates": [
+          {
+            "id": "demand",
+            "label": "真实需求",
+            "status": "pass",
+            "checks": [
+              {
+                "label": "至少 2 个需求信号",
+                "status": "pass",
+                "evidence": "竞品月销、BSR 排名、评论存量",
+                "action": "优先补关键词/ABA/趋势等跨来源证据，不能只看一个竞品销量"
+              }
+            ],
+            "missing": [],
+            "failures": []
+          },
+          {
+            "id": "entry",
+            "label": "可执行切入口",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "核心关键词",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 1–3 个高相关关键词"
+              },
+              {
+                "label": "关键词月搜索量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补关键词月搜索量与数据月份"
+              },
+              {
+                "label": "CPC/建议竞价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "用实际 CPC 重算广告盈亏平衡"
+              },
+              {
+                "label": "关键词首页评论分布",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "采集关键词首页评论中位数和最低评论数"
+              },
+              {
+                "label": "类目评论壁垒",
+                "status": "pass",
+                "evidence": "2600",
+                "action": "补前十评价数"
+              },
+              {
+                "label": "目标排名路线",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "明确先打哪个广告位、自然位和长尾词"
+              }
+            ],
+            "missing": [
+              "核心关键词",
+              "关键词月搜索量",
+              "CPC/建议竞价",
+              "关键词首页评论分布",
+              "目标排名路线"
+            ],
+            "failures": []
+          },
+          {
+            "id": "source",
+            "label": "精确 SKU 与核价",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "1688 详情报价",
+                "status": "unknown",
+                "evidence": "https://detail.1688.com/offer/581569494946.html",
+                "action": "必须进详情页核验数量阶梯价"
+              },
+              {
+                "label": "报价日期",
+                "status": "pass",
+                "evidence": "2026-12-03",
+                "action": "记录报价日期与采购数量"
+              },
+              {
+                "label": "精确 SKU/包装数量",
+                "status": "pass",
+                "evidence": "18寸缓冲阻尼三节轨 6对装",
+                "action": "锁定与销售单位一致的规格"
+              },
+              {
+                "label": "至少 2 家可替代供应商",
+                "status": "pass",
+                "evidence": "3",
+                "action": "避免单一供应风险"
+              }
+            ],
+            "missing": [
+              "1688 详情报价"
+            ],
+            "failures": []
+          },
+          {
+            "id": "supplier",
+            "label": "供应商尽调",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "承重/盐雾/耐久测试报告",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "向工厂要盖章的第三方或自测报告，不接受口头承诺"
+              },
+              {
+                "label": "包装抗压/跌落测试",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "长条件必须做，包装是退货与差评的主要来源"
+              },
+              {
+                "label": "MOQ 与交期已确认",
+                "status": "unknown",
+                "evidence": "MOQ 未取到｜交期 未取到 天",
+                "action": "写进采购合同，交期按旺季上浮"
+              },
+              {
+                "label": "账期/验厂",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "确认付款方式、验厂结论与质保责任"
+              }
+            ],
+            "missing": [
+              "承重/盐雾/耐久测试报告",
+              "包装抗压/跌落测试",
+              "MOQ 与交期已确认",
+              "账期/验厂"
+            ],
+            "failures": []
+          },
+          {
+            "id": "sample",
+            "label": "样品与 QC",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "3 家供应商打样",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "每家 2–3 件，执行同一测试表"
+              },
+              {
+                "label": "QC 测试通过",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "按差评痛点做负载/温度/耐久/破损测试"
+              }
+            ],
+            "missing": [
+              "3 家供应商打样",
+              "QC 测试通过"
+            ],
+            "failures": []
+          },
+          {
+            "id": "logistics",
+            "label": "包装与费用复测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "实测包装尺寸和重量",
+                "status": "unknown",
+                "evidence": "56×10×8cm",
+                "action": "实测装箱后的长宽高和计费重"
+              },
+              {
+                "label": "尺寸数据无异常",
+                "status": "pass",
+                "evidence": "按 cm 原样使用；不做二次单位换算",
+                "action": "异常数据先按未知暂停采购，复测后再判断；不自动改 inch/cm"
+              },
+              {
+                "label": "Amazon 费用复算",
+                "status": "unknown",
+                "evidence": "当前 FBA 为输入值",
+                "action": "用实测包装在费用预览器复算"
+              },
+              {
+                "label": "头程运价有来源",
+                "status": "unknown",
+                "evidence": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+                "action": "¥/kg 估算不能当确认报价"
+              }
+            ],
+            "missing": [
+              "实测包装尺寸和重量",
+              "Amazon 费用复算",
+              "头程运价有来源"
+            ],
+            "failures": []
+          },
+          {
+            "id": "compliance",
+            "label": "知识产权与合规",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FTO/商标检索完成且无阻断",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录检索人、日期、数据库与结论"
+              },
+              {
+                "label": "类目/材料/标签合规复核",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "未知时暂停，不把“无需认证”当法律结论"
+              }
+            ],
+            "missing": [
+              "FTO/商标检索完成且无阻断",
+              "类目/材料/标签合规复核"
+            ],
+            "failures": []
+          },
+          {
+            "id": "structure",
+            "label": "尺寸、关税与单位口径",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FBA 尺寸分段与配送费",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "实测包装长宽高后用费用预览器复算；长边 >18in 按大件/超大件计，另加仓储与入库配置费"
+              },
+              {
+                "label": "关税/HTS 税率",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 HTS 编码与基础税率、301 加征；未取到税率时报告只算「未计关税」口径"
+              },
+              {
+                "label": "销售单位口径一致",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "1688 按「只/件」、Amazon 按「套/对/副」时，必须填「包装对齐」件数，否则成本差整倍数"
+              }
+            ],
+            "missing": [
+              "FBA 尺寸分段与配送费",
+              "关税/HTS 税率",
+              "销售单位口径一致"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market",
+            "label": "竞品、关键词、差评与趋势",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "竞品 Top N 拆解",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "取 Top 5–20 竞品的售价/评论/评分/上架时间/A+/视频/优惠券/品牌备案"
+              },
+              {
+                "label": "关键词结构与 CPC",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补主关键词月搜索量、CPC、首页评论中位数；广告占比必须能被 CPC 与转化率解释"
+              },
+              {
+                "label": "差评挖掘与改进入口",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "抓 1–3 星差评 ≥10 条并按主题归类，写明可验证的改进动作"
+              },
+              {
+                "label": "多周期趋势",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 ≥3 个月的月销/均价/新上架数；单月截面不能当趋势"
+              },
+              {
+                "label": "FTO 逐项检索",
+                "status": "unknown",
+                "evidence": "未检索",
+                "action": "软关等结构是专利重灾区：逐项检索并记录日期、数据库与结论"
+              }
+            ],
+            "missing": [
+              "竞品 Top N 拆解",
+              "关键词结构与 CPC",
+              "差评挖掘与改进入口",
+              "多周期趋势",
+              "FTO 逐项检索"
+            ],
+            "failures": []
+          },
+          {
+            "id": "economics",
+            "label": "压力利润",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "基准净利为正",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补齐采购、头程、FBA、佣金、广告、退货和其它费用"
+              },
+              {
+                "label": "压力净利率 ≥ 15%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "谈价、减重、提价或降低获客成本"
+              }
+            ],
+            "missing": [
+              "基准净利为正",
+              "压力净利率 ≥ 15%"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market-test",
+            "label": "小批量实测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "展示 ≥ 1000",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "样本不足不扩货"
+              },
+              {
+                "label": "有效点击 ≥ 50",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 50–100 个有效点击"
+              },
+              {
+                "label": "订单 ≥ 20",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 20–30 单"
+              },
+              {
+                "label": "转化率 ≥ 8%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "低于门槛先改主图/价格/产品，不扩货"
+              },
+              {
+                "label": "实测退货率 ≤ 10%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "退货/缺陷超门槛立即停投"
+              }
+            ],
+            "missing": [
+              "展示 ≥ 1000",
+              "有效点击 ≥ 50",
+              "订单 ≥ 20",
+              "转化率 ≥ 8%",
+              "实测退货率 ≤ 10%"
+            ],
+            "failures": []
+          }
+        ],
+        "missingEvidence": [
+          "可执行切入口：核心关键词",
+          "可执行切入口：关键词月搜索量",
+          "可执行切入口：CPC/建议竞价",
+          "可执行切入口：关键词首页评论分布",
+          "可执行切入口：目标排名路线",
+          "精确 SKU 与核价：1688 详情报价",
+          "供应商尽调：承重/盐雾/耐久测试报告",
+          "供应商尽调：包装抗压/跌落测试",
+          "供应商尽调：MOQ 与交期已确认",
+          "供应商尽调：账期/验厂",
+          "样品与 QC：3 家供应商打样",
+          "样品与 QC：QC 测试通过",
+          "包装与费用复测：实测包装尺寸和重量",
+          "包装与费用复测：Amazon 费用复算",
+          "包装与费用复测：头程运价有来源",
+          "知识产权与合规：FTO/商标检索完成且无阻断",
+          "知识产权与合规：类目/材料/标签合规复核",
+          "尺寸、关税与单位口径：FBA 尺寸分段与配送费",
+          "尺寸、关税与单位口径：关税/HTS 税率",
+          "尺寸、关税与单位口径：销售单位口径一致",
+          "竞品、关键词、差评与趋势：竞品 Top N 拆解",
+          "竞品、关键词、差评与趋势：关键词结构与 CPC",
+          "竞品、关键词、差评与趋势：差评挖掘与改进入口",
+          "竞品、关键词、差评与趋势：多周期趋势",
+          "竞品、关键词、差评与趋势：FTO 逐项检索",
+          "压力利润：基准净利为正",
+          "压力利润：压力净利率 ≥ 15%",
+          "小批量实测：展示 ≥ 1000",
+          "小批量实测：有效点击 ≥ 50",
+          "小批量实测：订单 ≥ 20",
+          "小批量实测：转化率 ≥ 8%",
+          "小批量实测：实测退货率 ≤ 10%"
+        ],
+        "failedEvidence": [],
+        "stress": [],
+        "cashFlow": null,
+        "testProtocol": {
+          "samples": "3 家供应商，每家 2–3 件；统一记录规格、材料、包装、缺陷与破坏性测试结果",
+          "qcChecks": [
+            "规格一致性：销售单位数量、尺寸、重量、材料与包装逐项核对",
+            "抽样外观与功能：记录缺陷数、照片、供应商批次和可追溯标签",
+            "包装运输：1 m 多面跌落后复检破损、散件、刮花和功能",
+            "长条件：1 m 多面跌落与横向受力，确认滑轨不弯、两端不塌",
+            "闭门机构：阻尼回弹/闭合一致性抽检 30 次，记录异响与关不严比例"
+          ],
+          "returnReduction": [
+            "规格矩阵：长度 × 安装方式 × 承重 × 孔距，一屏可查",
+            "打孔模板（纸质/贴纸）+ 3 分钟测量视频，随包装附",
+            "配件分袋编号 + 核对卡，减少缺件与装错",
+            "标题/SKU 写明「1 套 = 几件」，避免按只/副误购"
+          ],
+          "launchPlan": [
+            "包装阶梯（假设，按竞品价格带验证）：2 对装做低价入口 / 6 对装做主推 / 10 对装做客单提升，先只上 1 个",
+            "冷启动（假设）：Vine 先到 10–15 条评论，再开精准长尾；Coupon 控制在 5% 以内，不靠折扣拉排名",
+            "广告结构（假设）：1 个自动 + 2 个精准手动（核心词 + 长尾），按盈亏平衡 CPC 设上限，7 天看一次搜索词"
+          ],
+          "firstBatch": "样品门槛通过后，1 个主 SKU，50–100 件总量",
+          "observe": "至少 1000 展示、50–100 有效点击、20–30 单；样本不足不扩货",
+          "kill": [
+            "样品关键功能/QC 任一失败：换供应商或终止",
+            "尺寸/重量复测使压力净利率 < 15%：谈价或终止",
+            "有效点击 ≥ 50 且转化率 < 8%：暂停投放，先改产品/价格/页面",
+            "订单 ≥ 20 且退货/缺陷率 > 10%：停止补货",
+            "压力场景单件利润 ≤ 0：不下单"
+          ],
+          "replenish": "仅当门槛样本全部满足、压力利润仍达标、无合规阻断，才进入补货候选"
+        },
+        "attackSurface": {
+          "keyword": "",
+          "searchVolume": null,
+          "abaRank": null,
+          "cpcUSD": null,
+          "keywordPageMedianReviews": null,
+          "keywordPageMinReviews": null,
+          "categoryReviewBarrier": "2600",
+          "targetRankRoute": "",
+          "targetConversion": 0.08,
+          "preAdContributionUSD": null,
+          "breakEvenCpcAt8Pct": null,
+          "cpcHeadroomUSD": null,
+          "competitorCount": 0,
+          "competitorPriceMedian": null,
+          "competitorPriceP25": null,
+          "competitorPriceP75": null,
+          "competitorReviewMedian": null,
+          "competitorNewEntrants6m": null,
+          "aPlusShare": null,
+          "videoShare": null,
+          "couponShare": null,
+          "keywordCount": 0,
+          "reviewThemes": []
+        },
+        "metrics": {
+          "keyword": "",
+          "searchVolume": null,
+          "cpcUSD": null,
+          "demandSignals": [
+            "竞品月销",
+            "BSR 排名",
+            "评论存量"
+          ],
+          "testImpressions": null,
+          "testClicks": null,
+          "testOrders": null,
+          "ctr": null,
+          "conversion": null,
+          "returnRate": null
+        }
+      }
+    },
+    {
+      "asin": "B0D5BF3FVV",
+      "sourceIndex": 1,
+      "tier": "淘汰",
+      "margin": null,
+      "hitRate": 0.42857142857142855,
+      "judgedCount": 7,
+      "checks": [
+        {
+          "key": "capacity",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目市场容量（Top100 月销）",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "concentration",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目品牌集中度",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "reviewBarrier",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "类目前十评价数",
+          "status": "警戒",
+          "value": "2769",
+          "note": "类目级评价壁垒"
+        },
+        {
+          "key": "competitorTable",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "竞品 Top N 拆解",
+          "status": "未知",
+          "value": "0 条",
+          "note": "需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法"
+        },
+        {
+          "key": "newShare",
+          "dimension": 5,
+          "dimensionLabel": "新品占有率",
+          "label": "类目新品占比",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "trend",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "产品趋势",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "aba",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "ABA 排名",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "keywordStructure",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "关键词结构（搜索量/CPC）",
+          "status": "未知",
+          "value": "—",
+          "note": "补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据"
+        },
+        {
+          "key": "trendSeries",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "多周期趋势",
+          "status": "未知",
+          "value": "—",
+          "note": "补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势"
+        },
+        {
+          "key": "priceBand",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "售价区间",
+          "status": "达标",
+          "value": "$15.99",
+          "note": "稳健价带"
+        },
+        {
+          "key": "purchaseRatio",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "采购成本占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "unitBasis",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "销售单位口径",
+          "status": "未知",
+          "value": "—",
+          "note": "写明销售单位（套/对/副）与采购单位（只/件）"
+        },
+        {
+          "key": "rating",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "评分星级",
+          "status": "达标",
+          "value": "4.6",
+          "note": ""
+        },
+        {
+          "key": "reviewPain",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "差评可解决性",
+          "status": "未知",
+          "value": "—",
+          "note": "未抓取差评，需补 1–3 星评论并按主题归类"
+        },
+        {
+          "key": "seasonality",
+          "dimension": 6,
+          "dimensionLabel": "季节性 / 节日性",
+          "label": "季节性",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "returns",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "退货率",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "material",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "材质与使用环境",
+          "status": "警戒",
+          "value": "不锈钢201",
+          "note": "201 不锈钢耐蚀性弱：潮湿/厨房/卫浴场景易起锈；改 304 或明确标注使用环境"
+        },
+        {
+          "key": "competitorVariants",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "竞品 Listing 变体数",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "plannedSkuCount",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "我方计划 SKU 数",
+          "status": "不达标",
+          "value": "4",
+          "note": "新卖家首发不建议 > 3"
+        },
+        {
+          "key": "logistics",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "物流占售价",
+          "status": "未知",
+          "value": "—",
+          "note": "缺 FBA / 头程 / 售价"
+        },
+        {
+          "key": "fbaSizeTier",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "FBA 尺寸分段",
+          "status": "未知",
+          "value": "尺寸未取到",
+          "note": "补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同"
+        },
+        {
+          "key": "fragile",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "易碎 / 抛货",
+          "status": "未知",
+          "value": "—",
+          "note": "未确认包装形态"
+        },
+        {
+          "key": "dimensionIntegrity",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "包装尺寸证据",
+          "status": "达标",
+          "value": "71×8×5cm",
+          "note": "按 cm 原样使用；不做二次单位换算"
+        },
+        {
+          "key": "supplyChain",
+          "dimension": 9,
+          "dimensionLabel": "供应链优势",
+          "label": "供应商数量",
+          "status": "未知",
+          "value": "—",
+          "note": "需人工确认工厂资源"
+        },
+        {
+          "key": "fto",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "FTO 逐项检索",
+          "status": "未知",
+          "value": "未检索",
+          "note": "缺 检索日期、检索数据库、外观/实用新型/商标/图片版权逐项结论；未完成检索不能按「无风险」计"
+        },
+        {
+          "key": "patent",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "专利/商标风险",
+          "status": "未知",
+          "value": "—",
+          "note": "必须人工查 WIPO / 商标"
+        },
+        {
+          "key": "certification",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "认证要求",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "duty",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "关税 / HTS",
+          "status": "未知",
+          "value": "—",
+          "note": "补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率"
+        },
+        {
+          "key": "netMargin",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "净利率",
+          "status": "未知",
+          "value": "—",
+          "note": "缺售价/采购价/配送费"
+        },
+        {
+          "key": "adRatio",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "广告占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "categoryDepth",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目层级",
+          "status": "不达标",
+          "value": "1 级",
+          "note": "必须下钻到三、四级"
+        }
+      ],
+      "vetoes": [
+        {
+          "code": "PLANNED_SKUS",
+          "label": "首发 SKU 过多",
+          "detail": "我方计划 SKU 数 4 > 3",
+          "evidence": {
+            "value": "4",
+            "unit": "",
+            "threshold": "我方首批计划 SKU ≤ 3",
+            "source": "我方采购/库存计划",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        },
+        {
+          "code": "CATEGORY_DEPTH",
+          "label": "大类目不做",
+          "detail": "只到 1 级类目，必须下钻到三、四级细分类目",
+          "evidence": {
+            "value": "1 级",
+            "unit": "",
+            "threshold": "≥ 3 级细分类目",
+            "source": "Amazon 详情页面包屑",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        }
+      ],
+      "unknown": [
+        "类目市场容量（Top100 月销）",
+        "类目品牌集中度",
+        "竞品 Top N 拆解",
+        "类目新品占比",
+        "产品趋势",
+        "ABA 排名",
+        "关键词结构（搜索量/CPC）",
+        "多周期趋势",
+        "采购成本占售价",
+        "销售单位口径",
+        "差评可解决性",
+        "季节性",
+        "退货率",
+        "竞品 Listing 变体数",
+        "物流占售价",
+        "FBA 尺寸分段",
+        "易碎 / 抛货",
+        "供应商数量",
+        "FTO 逐项检索",
+        "专利/商标风险",
+        "认证要求",
+        "关税 / HTS",
+        "净利率",
+        "广告占售价"
+      ],
+      "provenance": {
+        "source": "",
+        "collectedAt": "",
+        "listingUrl": "",
+        "offerUrl": "",
+        "categoryPath": "Tools & Home Improvement:Hardware:Bathroom Hardware:Towel Bars",
+        "pageContract": null,
+        "fieldEvidence": {}
+      },
+      "inputs": {
+        "priceUSD": 15.99,
+        "purchaseCNY": null,
+        "unitPriceCNY": null,
+        "packUnits": null,
+        "packAligned": false,
+        "weightG": 320,
+        "dims": {
+          "lengthCm": 71,
+          "widthCm": 8,
+          "heightCm": 5
+        },
+        "htsCode": null,
+        "dutyRatePct": null,
+        "section301Pct": null,
+        "dutyPerUnitUSD": null,
+        "returnFeePerUnitUSD": null,
+        "returnRecoveryRate": null,
+        "saleUnit": null,
+        "purchaseUnit": "根",
+        "material": "不锈钢201",
+        "plannedSkuCount": 4,
+        "competitorVariants": null,
+        "fbaFeeUSD": null,
+        "adPct": null,
+        "returnPct": null,
+        "returnPctInput": null,
+        "categoryReturnPct": null,
+        "returnFromCategoryOnly": false,
+        "commissionPct": null,
+        "firstMileUSD": null,
+        "otherUSD": null,
+        "fbaExtraUSD": null,
+        "brandConcentrationPct": null,
+        "top10Reviews": 2769,
+        "newProductPct": null,
+        "top100Units": null,
+        "abaRank": null
+      },
+      "profit": null,
+      "operatorDecision": {
+        "version": "operator-v2",
+        "stage": "停止/淘汰",
+        "action": "先解决一票否决；未解决前不打样、不备货。",
+        "gates": [
+          {
+            "id": "demand",
+            "label": "真实需求",
+            "status": "pass",
+            "checks": [
+              {
+                "label": "至少 2 个需求信号",
+                "status": "pass",
+                "evidence": "竞品月销、BSR 排名、评论存量",
+                "action": "优先补关键词/ABA/趋势等跨来源证据，不能只看一个竞品销量"
+              }
+            ],
+            "missing": [],
+            "failures": []
+          },
+          {
+            "id": "entry",
+            "label": "可执行切入口",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "核心关键词",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 1–3 个高相关关键词"
+              },
+              {
+                "label": "关键词月搜索量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补关键词月搜索量与数据月份"
+              },
+              {
+                "label": "CPC/建议竞价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "用实际 CPC 重算广告盈亏平衡"
+              },
+              {
+                "label": "关键词首页评论分布",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "采集关键词首页评论中位数和最低评论数"
+              },
+              {
+                "label": "类目评论壁垒",
+                "status": "pass",
+                "evidence": "2769",
+                "action": "补前十评价数"
+              },
+              {
+                "label": "目标排名路线",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "明确先打哪个广告位、自然位和长尾词"
+              }
+            ],
+            "missing": [
+              "核心关键词",
+              "关键词月搜索量",
+              "CPC/建议竞价",
+              "关键词首页评论分布",
+              "目标排名路线"
+            ],
+            "failures": []
+          },
+          {
+            "id": "source",
+            "label": "精确 SKU 与核价",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "1688 详情报价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "必须进详情页核验数量阶梯价"
+              },
+              {
+                "label": "报价日期",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录报价日期与采购数量"
+              },
+              {
+                "label": "精确 SKU/包装数量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "锁定与销售单位一致的规格"
+              },
+              {
+                "label": "至少 2 家可替代供应商",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "避免单一供应风险"
+              }
+            ],
+            "missing": [
+              "1688 详情报价",
+              "报价日期",
+              "精确 SKU/包装数量",
+              "至少 2 家可替代供应商"
+            ],
+            "failures": []
+          },
+          {
+            "id": "supplier",
+            "label": "供应商尽调",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "承重/盐雾/耐久测试报告",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "向工厂要盖章的第三方或自测报告，不接受口头承诺"
+              },
+              {
+                "label": "包装抗压/跌落测试",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "长条件必须做，包装是退货与差评的主要来源"
+              },
+              {
+                "label": "MOQ 与交期已确认",
+                "status": "unknown",
+                "evidence": "MOQ 未取到｜交期 未取到 天",
+                "action": "写进采购合同，交期按旺季上浮"
+              },
+              {
+                "label": "账期/验厂",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "确认付款方式、验厂结论与质保责任"
+              }
+            ],
+            "missing": [
+              "承重/盐雾/耐久测试报告",
+              "包装抗压/跌落测试",
+              "MOQ 与交期已确认",
+              "账期/验厂"
+            ],
+            "failures": []
+          },
+          {
+            "id": "sample",
+            "label": "样品与 QC",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "3 家供应商打样",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "每家 2–3 件，执行同一测试表"
+              },
+              {
+                "label": "QC 测试通过",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "按差评痛点做负载/温度/耐久/破损测试"
+              }
+            ],
+            "missing": [
+              "3 家供应商打样",
+              "QC 测试通过"
+            ],
+            "failures": []
+          },
+          {
+            "id": "logistics",
+            "label": "包装与费用复测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "实测包装尺寸和重量",
+                "status": "unknown",
+                "evidence": "71×8×5cm",
+                "action": "实测装箱后的长宽高和计费重"
+              },
+              {
+                "label": "尺寸数据无异常",
+                "status": "pass",
+                "evidence": "按 cm 原样使用；不做二次单位换算",
+                "action": "异常数据先按未知暂停采购，复测后再判断；不自动改 inch/cm"
+              },
+              {
+                "label": "Amazon 费用复算",
+                "status": "unknown",
+                "evidence": "当前 FBA 为输入值",
+                "action": "用实测包装在费用预览器复算"
+              },
+              {
+                "label": "头程运价有来源",
+                "status": "unknown",
+                "evidence": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+                "action": "¥/kg 估算不能当确认报价"
+              }
+            ],
+            "missing": [
+              "实测包装尺寸和重量",
+              "Amazon 费用复算",
+              "头程运价有来源"
+            ],
+            "failures": []
+          },
+          {
+            "id": "compliance",
+            "label": "知识产权与合规",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FTO/商标检索完成且无阻断",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录检索人、日期、数据库与结论"
+              },
+              {
+                "label": "类目/材料/标签合规复核",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "未知时暂停，不把“无需认证”当法律结论"
+              }
+            ],
+            "missing": [
+              "FTO/商标检索完成且无阻断",
+              "类目/材料/标签合规复核"
+            ],
+            "failures": []
+          },
+          {
+            "id": "structure",
+            "label": "尺寸、关税与单位口径",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FBA 尺寸分段与配送费",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "实测包装长宽高后用费用预览器复算；长边 >18in 按大件/超大件计，另加仓储与入库配置费"
+              },
+              {
+                "label": "关税/HTS 税率",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 HTS 编码与基础税率、301 加征；未取到税率时报告只算「未计关税」口径"
+              },
+              {
+                "label": "销售单位口径一致",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "1688 按「只/件」、Amazon 按「套/对/副」时，必须填「包装对齐」件数，否则成本差整倍数"
+              }
+            ],
+            "missing": [
+              "FBA 尺寸分段与配送费",
+              "关税/HTS 税率",
+              "销售单位口径一致"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market",
+            "label": "竞品、关键词、差评与趋势",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "竞品 Top N 拆解",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "取 Top 5–20 竞品的售价/评论/评分/上架时间/A+/视频/优惠券/品牌备案"
+              },
+              {
+                "label": "关键词结构与 CPC",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补主关键词月搜索量、CPC、首页评论中位数；广告占比必须能被 CPC 与转化率解释"
+              },
+              {
+                "label": "差评挖掘与改进入口",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "抓 1–3 星差评 ≥10 条并按主题归类，写明可验证的改进动作"
+              },
+              {
+                "label": "多周期趋势",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 ≥3 个月的月销/均价/新上架数；单月截面不能当趋势"
+              },
+              {
+                "label": "FTO 逐项检索",
+                "status": "unknown",
+                "evidence": "未检索",
+                "action": "软关等结构是专利重灾区：逐项检索并记录日期、数据库与结论"
+              }
+            ],
+            "missing": [
+              "竞品 Top N 拆解",
+              "关键词结构与 CPC",
+              "差评挖掘与改进入口",
+              "多周期趋势",
+              "FTO 逐项检索"
+            ],
+            "failures": []
+          },
+          {
+            "id": "economics",
+            "label": "压力利润",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "基准净利为正",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补齐采购、头程、FBA、佣金、广告、退货和其它费用"
+              },
+              {
+                "label": "压力净利率 ≥ 15%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "谈价、减重、提价或降低获客成本"
+              }
+            ],
+            "missing": [
+              "基准净利为正",
+              "压力净利率 ≥ 15%"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market-test",
+            "label": "小批量实测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "展示 ≥ 1000",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "样本不足不扩货"
+              },
+              {
+                "label": "有效点击 ≥ 50",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 50–100 个有效点击"
+              },
+              {
+                "label": "订单 ≥ 20",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 20–30 单"
+              },
+              {
+                "label": "转化率 ≥ 8%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "低于门槛先改主图/价格/产品，不扩货"
+              },
+              {
+                "label": "实测退货率 ≤ 10%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "退货/缺陷超门槛立即停投"
+              }
+            ],
+            "missing": [
+              "展示 ≥ 1000",
+              "有效点击 ≥ 50",
+              "订单 ≥ 20",
+              "转化率 ≥ 8%",
+              "实测退货率 ≤ 10%"
+            ],
+            "failures": []
+          }
+        ],
+        "missingEvidence": [
+          "可执行切入口：核心关键词",
+          "可执行切入口：关键词月搜索量",
+          "可执行切入口：CPC/建议竞价",
+          "可执行切入口：关键词首页评论分布",
+          "可执行切入口：目标排名路线",
+          "精确 SKU 与核价：1688 详情报价",
+          "精确 SKU 与核价：报价日期",
+          "精确 SKU 与核价：精确 SKU/包装数量",
+          "精确 SKU 与核价：至少 2 家可替代供应商",
+          "供应商尽调：承重/盐雾/耐久测试报告",
+          "供应商尽调：包装抗压/跌落测试",
+          "供应商尽调：MOQ 与交期已确认",
+          "供应商尽调：账期/验厂",
+          "样品与 QC：3 家供应商打样",
+          "样品与 QC：QC 测试通过",
+          "包装与费用复测：实测包装尺寸和重量",
+          "包装与费用复测：Amazon 费用复算",
+          "包装与费用复测：头程运价有来源",
+          "知识产权与合规：FTO/商标检索完成且无阻断",
+          "知识产权与合规：类目/材料/标签合规复核",
+          "尺寸、关税与单位口径：FBA 尺寸分段与配送费",
+          "尺寸、关税与单位口径：关税/HTS 税率",
+          "尺寸、关税与单位口径：销售单位口径一致",
+          "竞品、关键词、差评与趋势：竞品 Top N 拆解",
+          "竞品、关键词、差评与趋势：关键词结构与 CPC",
+          "竞品、关键词、差评与趋势：差评挖掘与改进入口",
+          "竞品、关键词、差评与趋势：多周期趋势",
+          "竞品、关键词、差评与趋势：FTO 逐项检索",
+          "压力利润：基准净利为正",
+          "压力利润：压力净利率 ≥ 15%",
+          "小批量实测：展示 ≥ 1000",
+          "小批量实测：有效点击 ≥ 50",
+          "小批量实测：订单 ≥ 20",
+          "小批量实测：转化率 ≥ 8%",
+          "小批量实测：实测退货率 ≤ 10%"
+        ],
+        "failedEvidence": [],
+        "stress": [],
+        "cashFlow": null,
+        "testProtocol": {
+          "samples": "3 家供应商，每家 2–3 件；统一记录规格、材料、包装、缺陷与破坏性测试结果",
+          "qcChecks": [
+            "规格一致性：销售单位数量、尺寸、重量、材料与包装逐项核对",
+            "抽样外观与功能：记录缺陷数、照片、供应商批次和可追溯标签",
+            "包装运输：1 m 多面跌落后复检破损、散件、刮花和功能"
+          ],
+          "returnReduction": [
+            "规格矩阵：长度 × 安装方式 × 承重 × 孔距，一屏可查",
+            "打孔模板（纸质/贴纸）+ 3 分钟测量视频，随包装附",
+            "配件分袋编号 + 核对卡，减少缺件与装错",
+            "标题/SKU 写明「1 套 = 几件」，避免按只/副误购"
+          ],
+          "launchPlan": [
+            "包装阶梯（假设，按竞品价格带验证）：2 对装做低价入口 / 6 对装做主推 / 10 对装做客单提升，先只上 1 个",
+            "冷启动（假设）：Vine 先到 10–15 条评论，再开精准长尾；Coupon 控制在 5% 以内，不靠折扣拉排名",
+            "广告结构（假设）：1 个自动 + 2 个精准手动（核心词 + 长尾），按盈亏平衡 CPC 设上限，7 天看一次搜索词"
+          ],
+          "firstBatch": "样品门槛通过后，1 个主 SKU，50–100 件总量",
+          "observe": "至少 1000 展示、50–100 有效点击、20–30 单；样本不足不扩货",
+          "kill": [
+            "样品关键功能/QC 任一失败：换供应商或终止",
+            "尺寸/重量复测使压力净利率 < 15%：谈价或终止",
+            "有效点击 ≥ 50 且转化率 < 8%：暂停投放，先改产品/价格/页面",
+            "订单 ≥ 20 且退货/缺陷率 > 10%：停止补货",
+            "压力场景单件利润 ≤ 0：不下单"
+          ],
+          "replenish": "仅当门槛样本全部满足、压力利润仍达标、无合规阻断，才进入补货候选"
+        },
+        "attackSurface": {
+          "keyword": "",
+          "searchVolume": null,
+          "abaRank": null,
+          "cpcUSD": null,
+          "keywordPageMedianReviews": null,
+          "keywordPageMinReviews": null,
+          "categoryReviewBarrier": "2769",
+          "targetRankRoute": "",
+          "targetConversion": 0.08,
+          "preAdContributionUSD": null,
+          "breakEvenCpcAt8Pct": null,
+          "cpcHeadroomUSD": null,
+          "competitorCount": 0,
+          "competitorPriceMedian": null,
+          "competitorPriceP25": null,
+          "competitorPriceP75": null,
+          "competitorReviewMedian": null,
+          "competitorNewEntrants6m": null,
+          "aPlusShare": null,
+          "videoShare": null,
+          "couponShare": null,
+          "keywordCount": 0,
+          "reviewThemes": []
+        },
+        "metrics": {
+          "keyword": "",
+          "searchVolume": null,
+          "cpcUSD": null,
+          "demandSignals": [
+            "竞品月销",
+            "BSR 排名",
+            "评论存量"
+          ],
+          "testImpressions": null,
+          "testClicks": null,
+          "testOrders": null,
+          "ctr": null,
+          "conversion": null,
+          "returnRate": null
+        }
+      }
+    },
+    {
+      "asin": "B0932NJKWJ",
+      "sourceIndex": 2,
+      "tier": "淘汰",
+      "margin": null,
+      "hitRate": 0.2857142857142857,
+      "judgedCount": 7,
+      "checks": [
+        {
+          "key": "capacity",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目市场容量（Top100 月销）",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "concentration",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目品牌集中度",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "reviewBarrier",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "类目前十评价数",
+          "status": "警戒",
+          "value": "3014",
+          "note": "类目级评价壁垒"
+        },
+        {
+          "key": "competitorTable",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "竞品 Top N 拆解",
+          "status": "未知",
+          "value": "0 条",
+          "note": "需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法"
+        },
+        {
+          "key": "newShare",
+          "dimension": 5,
+          "dimensionLabel": "新品占有率",
+          "label": "类目新品占比",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "trend",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "产品趋势",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "aba",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "ABA 排名",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "keywordStructure",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "关键词结构（搜索量/CPC）",
+          "status": "未知",
+          "value": "—",
+          "note": "补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据"
+        },
+        {
+          "key": "trendSeries",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "多周期趋势",
+          "status": "未知",
+          "value": "—",
+          "note": "补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势"
+        },
+        {
+          "key": "priceBand",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "售价区间",
+          "status": "不达标",
+          "value": "$7.40",
+          "note": "利润被物流吃掉"
+        },
+        {
+          "key": "purchaseRatio",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "采购成本占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "unitBasis",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "销售单位口径",
+          "status": "未知",
+          "value": "—",
+          "note": "写明销售单位（套/对/副）与采购单位（只/件）"
+        },
+        {
+          "key": "rating",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "评分星级",
+          "status": "达标",
+          "value": "4.6",
+          "note": ""
+        },
+        {
+          "key": "reviewPain",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "差评可解决性",
+          "status": "未知",
+          "value": "—",
+          "note": "未抓取差评，需补 1–3 星评论并按主题归类"
+        },
+        {
+          "key": "seasonality",
+          "dimension": 6,
+          "dimensionLabel": "季节性 / 节日性",
+          "label": "季节性",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "returns",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "退货率",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "material",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "材质与使用环境",
+          "status": "警戒",
+          "value": "不锈钢",
+          "note": "非不锈钢：需确认镀层、盐雾与承重测试"
+        },
+        {
+          "key": "competitorVariants",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "竞品 Listing 变体数",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "plannedSkuCount",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "我方计划 SKU 数",
+          "status": "不达标",
+          "value": "4",
+          "note": "新卖家首发不建议 > 3"
+        },
+        {
+          "key": "logistics",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "物流占售价",
+          "status": "未知",
+          "value": "—",
+          "note": "缺 FBA / 头程 / 售价"
+        },
+        {
+          "key": "fbaSizeTier",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "FBA 尺寸分段",
+          "status": "未知",
+          "value": "尺寸未取到",
+          "note": "补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同"
+        },
+        {
+          "key": "fragile",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "易碎 / 抛货",
+          "status": "未知",
+          "value": "—",
+          "note": "未确认包装形态"
+        },
+        {
+          "key": "dimensionIntegrity",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "包装尺寸证据",
+          "status": "达标",
+          "value": "13×8×2cm",
+          "note": "按 cm 原样使用；不做二次单位换算"
+        },
+        {
+          "key": "supplyChain",
+          "dimension": 9,
+          "dimensionLabel": "供应链优势",
+          "label": "供应商数量",
+          "status": "未知",
+          "value": "—",
+          "note": "需人工确认工厂资源"
+        },
+        {
+          "key": "fto",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "FTO 逐项检索",
+          "status": "未知",
+          "value": "未检索",
+          "note": "缺 检索日期、检索数据库、外观/实用新型/商标/图片版权逐项结论；未完成检索不能按「无风险」计"
+        },
+        {
+          "key": "patent",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "专利/商标风险",
+          "status": "未知",
+          "value": "—",
+          "note": "必须人工查 WIPO / 商标"
+        },
+        {
+          "key": "certification",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "认证要求",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "duty",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "关税 / HTS",
+          "status": "未知",
+          "value": "—",
+          "note": "补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率"
+        },
+        {
+          "key": "netMargin",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "净利率",
+          "status": "未知",
+          "value": "—",
+          "note": "缺售价/采购价/配送费"
+        },
+        {
+          "key": "adRatio",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "广告占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "categoryDepth",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目层级",
+          "status": "不达标",
+          "value": "1 级",
+          "note": "必须下钻到三、四级"
+        }
+      ],
+      "vetoes": [
+        {
+          "code": "PLANNED_SKUS",
+          "label": "首发 SKU 过多",
+          "detail": "我方计划 SKU 数 4 > 3",
+          "evidence": {
+            "value": "4",
+            "unit": "",
+            "threshold": "我方首批计划 SKU ≤ 3",
+            "source": "我方采购/库存计划",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        },
+        {
+          "code": "CATEGORY_DEPTH",
+          "label": "大类目不做",
+          "detail": "只到 1 级类目，必须下钻到三、四级细分类目",
+          "evidence": {
+            "value": "1 级",
+            "unit": "",
+            "threshold": "≥ 3 级细分类目",
+            "source": "Amazon 详情页面包屑",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        }
+      ],
+      "unknown": [
+        "类目市场容量（Top100 月销）",
+        "类目品牌集中度",
+        "竞品 Top N 拆解",
+        "类目新品占比",
+        "产品趋势",
+        "ABA 排名",
+        "关键词结构（搜索量/CPC）",
+        "多周期趋势",
+        "采购成本占售价",
+        "销售单位口径",
+        "差评可解决性",
+        "季节性",
+        "退货率",
+        "竞品 Listing 变体数",
+        "物流占售价",
+        "FBA 尺寸分段",
+        "易碎 / 抛货",
+        "供应商数量",
+        "FTO 逐项检索",
+        "专利/商标风险",
+        "认证要求",
+        "关税 / HTS",
+        "净利率",
+        "广告占售价"
+      ],
+      "provenance": {
+        "source": "",
+        "collectedAt": "",
+        "listingUrl": "",
+        "offerUrl": "",
+        "categoryPath": "Tools & Home Improvement:Hardware:House Numbers, Plaques & Signs:House Numbers",
+        "pageContract": null,
+        "fieldEvidence": {}
+      },
+      "inputs": {
+        "priceUSD": 7.4,
+        "purchaseCNY": null,
+        "unitPriceCNY": null,
+        "packUnits": null,
+        "packAligned": false,
+        "weightG": 120,
+        "dims": {
+          "lengthCm": 13,
+          "widthCm": 8,
+          "heightCm": 2
+        },
+        "htsCode": null,
+        "dutyRatePct": null,
+        "section301Pct": null,
+        "dutyPerUnitUSD": null,
+        "returnFeePerUnitUSD": null,
+        "returnRecoveryRate": null,
+        "saleUnit": null,
+        "purchaseUnit": "个",
+        "material": "不锈钢",
+        "plannedSkuCount": 4,
+        "competitorVariants": null,
+        "fbaFeeUSD": null,
+        "adPct": null,
+        "returnPct": null,
+        "returnPctInput": null,
+        "categoryReturnPct": null,
+        "returnFromCategoryOnly": false,
+        "commissionPct": null,
+        "firstMileUSD": null,
+        "otherUSD": null,
+        "fbaExtraUSD": null,
+        "brandConcentrationPct": null,
+        "top10Reviews": 3014,
+        "newProductPct": null,
+        "top100Units": null,
+        "abaRank": null
+      },
+      "profit": null,
+      "operatorDecision": {
+        "version": "operator-v2",
+        "stage": "停止/淘汰",
+        "action": "先解决一票否决；未解决前不打样、不备货。",
+        "gates": [
+          {
+            "id": "demand",
+            "label": "真实需求",
+            "status": "pass",
+            "checks": [
+              {
+                "label": "至少 2 个需求信号",
+                "status": "pass",
+                "evidence": "竞品月销、BSR 排名、评论存量",
+                "action": "优先补关键词/ABA/趋势等跨来源证据，不能只看一个竞品销量"
+              }
+            ],
+            "missing": [],
+            "failures": []
+          },
+          {
+            "id": "entry",
+            "label": "可执行切入口",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "核心关键词",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 1–3 个高相关关键词"
+              },
+              {
+                "label": "关键词月搜索量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补关键词月搜索量与数据月份"
+              },
+              {
+                "label": "CPC/建议竞价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "用实际 CPC 重算广告盈亏平衡"
+              },
+              {
+                "label": "关键词首页评论分布",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "采集关键词首页评论中位数和最低评论数"
+              },
+              {
+                "label": "类目评论壁垒",
+                "status": "pass",
+                "evidence": "3014",
+                "action": "补前十评价数"
+              },
+              {
+                "label": "目标排名路线",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "明确先打哪个广告位、自然位和长尾词"
+              }
+            ],
+            "missing": [
+              "核心关键词",
+              "关键词月搜索量",
+              "CPC/建议竞价",
+              "关键词首页评论分布",
+              "目标排名路线"
+            ],
+            "failures": []
+          },
+          {
+            "id": "source",
+            "label": "精确 SKU 与核价",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "1688 详情报价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "必须进详情页核验数量阶梯价"
+              },
+              {
+                "label": "报价日期",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录报价日期与采购数量"
+              },
+              {
+                "label": "精确 SKU/包装数量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "锁定与销售单位一致的规格"
+              },
+              {
+                "label": "至少 2 家可替代供应商",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "避免单一供应风险"
+              }
+            ],
+            "missing": [
+              "1688 详情报价",
+              "报价日期",
+              "精确 SKU/包装数量",
+              "至少 2 家可替代供应商"
+            ],
+            "failures": []
+          },
+          {
+            "id": "supplier",
+            "label": "供应商尽调",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "承重/盐雾/耐久测试报告",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "向工厂要盖章的第三方或自测报告，不接受口头承诺"
+              },
+              {
+                "label": "包装抗压/跌落测试",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "长条件必须做，包装是退货与差评的主要来源"
+              },
+              {
+                "label": "MOQ 与交期已确认",
+                "status": "unknown",
+                "evidence": "MOQ 未取到｜交期 未取到 天",
+                "action": "写进采购合同，交期按旺季上浮"
+              },
+              {
+                "label": "账期/验厂",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "确认付款方式、验厂结论与质保责任"
+              }
+            ],
+            "missing": [
+              "承重/盐雾/耐久测试报告",
+              "包装抗压/跌落测试",
+              "MOQ 与交期已确认",
+              "账期/验厂"
+            ],
+            "failures": []
+          },
+          {
+            "id": "sample",
+            "label": "样品与 QC",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "3 家供应商打样",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "每家 2–3 件，执行同一测试表"
+              },
+              {
+                "label": "QC 测试通过",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "按差评痛点做负载/温度/耐久/破损测试"
+              }
+            ],
+            "missing": [
+              "3 家供应商打样",
+              "QC 测试通过"
+            ],
+            "failures": []
+          },
+          {
+            "id": "logistics",
+            "label": "包装与费用复测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "实测包装尺寸和重量",
+                "status": "unknown",
+                "evidence": "13×8×2cm",
+                "action": "实测装箱后的长宽高和计费重"
+              },
+              {
+                "label": "尺寸数据无异常",
+                "status": "pass",
+                "evidence": "按 cm 原样使用；不做二次单位换算",
+                "action": "异常数据先按未知暂停采购，复测后再判断；不自动改 inch/cm"
+              },
+              {
+                "label": "Amazon 费用复算",
+                "status": "unknown",
+                "evidence": "当前 FBA 为输入值",
+                "action": "用实测包装在费用预览器复算"
+              },
+              {
+                "label": "头程运价有来源",
+                "status": "unknown",
+                "evidence": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+                "action": "¥/kg 估算不能当确认报价"
+              }
+            ],
+            "missing": [
+              "实测包装尺寸和重量",
+              "Amazon 费用复算",
+              "头程运价有来源"
+            ],
+            "failures": []
+          },
+          {
+            "id": "compliance",
+            "label": "知识产权与合规",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FTO/商标检索完成且无阻断",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录检索人、日期、数据库与结论"
+              },
+              {
+                "label": "类目/材料/标签合规复核",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "未知时暂停，不把“无需认证”当法律结论"
+              }
+            ],
+            "missing": [
+              "FTO/商标检索完成且无阻断",
+              "类目/材料/标签合规复核"
+            ],
+            "failures": []
+          },
+          {
+            "id": "structure",
+            "label": "尺寸、关税与单位口径",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FBA 尺寸分段与配送费",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "实测包装长宽高后用费用预览器复算；长边 >18in 按大件/超大件计，另加仓储与入库配置费"
+              },
+              {
+                "label": "关税/HTS 税率",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 HTS 编码与基础税率、301 加征；未取到税率时报告只算「未计关税」口径"
+              },
+              {
+                "label": "销售单位口径一致",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "1688 按「只/件」、Amazon 按「套/对/副」时，必须填「包装对齐」件数，否则成本差整倍数"
+              }
+            ],
+            "missing": [
+              "FBA 尺寸分段与配送费",
+              "关税/HTS 税率",
+              "销售单位口径一致"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market",
+            "label": "竞品、关键词、差评与趋势",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "竞品 Top N 拆解",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "取 Top 5–20 竞品的售价/评论/评分/上架时间/A+/视频/优惠券/品牌备案"
+              },
+              {
+                "label": "关键词结构与 CPC",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补主关键词月搜索量、CPC、首页评论中位数；广告占比必须能被 CPC 与转化率解释"
+              },
+              {
+                "label": "差评挖掘与改进入口",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "抓 1–3 星差评 ≥10 条并按主题归类，写明可验证的改进动作"
+              },
+              {
+                "label": "多周期趋势",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 ≥3 个月的月销/均价/新上架数；单月截面不能当趋势"
+              },
+              {
+                "label": "FTO 逐项检索",
+                "status": "unknown",
+                "evidence": "未检索",
+                "action": "软关等结构是专利重灾区：逐项检索并记录日期、数据库与结论"
+              }
+            ],
+            "missing": [
+              "竞品 Top N 拆解",
+              "关键词结构与 CPC",
+              "差评挖掘与改进入口",
+              "多周期趋势",
+              "FTO 逐项检索"
+            ],
+            "failures": []
+          },
+          {
+            "id": "economics",
+            "label": "压力利润",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "基准净利为正",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补齐采购、头程、FBA、佣金、广告、退货和其它费用"
+              },
+              {
+                "label": "压力净利率 ≥ 15%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "谈价、减重、提价或降低获客成本"
+              }
+            ],
+            "missing": [
+              "基准净利为正",
+              "压力净利率 ≥ 15%"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market-test",
+            "label": "小批量实测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "展示 ≥ 1000",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "样本不足不扩货"
+              },
+              {
+                "label": "有效点击 ≥ 50",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 50–100 个有效点击"
+              },
+              {
+                "label": "订单 ≥ 20",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 20–30 单"
+              },
+              {
+                "label": "转化率 ≥ 8%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "低于门槛先改主图/价格/产品，不扩货"
+              },
+              {
+                "label": "实测退货率 ≤ 10%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "退货/缺陷超门槛立即停投"
+              }
+            ],
+            "missing": [
+              "展示 ≥ 1000",
+              "有效点击 ≥ 50",
+              "订单 ≥ 20",
+              "转化率 ≥ 8%",
+              "实测退货率 ≤ 10%"
+            ],
+            "failures": []
+          }
+        ],
+        "missingEvidence": [
+          "可执行切入口：核心关键词",
+          "可执行切入口：关键词月搜索量",
+          "可执行切入口：CPC/建议竞价",
+          "可执行切入口：关键词首页评论分布",
+          "可执行切入口：目标排名路线",
+          "精确 SKU 与核价：1688 详情报价",
+          "精确 SKU 与核价：报价日期",
+          "精确 SKU 与核价：精确 SKU/包装数量",
+          "精确 SKU 与核价：至少 2 家可替代供应商",
+          "供应商尽调：承重/盐雾/耐久测试报告",
+          "供应商尽调：包装抗压/跌落测试",
+          "供应商尽调：MOQ 与交期已确认",
+          "供应商尽调：账期/验厂",
+          "样品与 QC：3 家供应商打样",
+          "样品与 QC：QC 测试通过",
+          "包装与费用复测：实测包装尺寸和重量",
+          "包装与费用复测：Amazon 费用复算",
+          "包装与费用复测：头程运价有来源",
+          "知识产权与合规：FTO/商标检索完成且无阻断",
+          "知识产权与合规：类目/材料/标签合规复核",
+          "尺寸、关税与单位口径：FBA 尺寸分段与配送费",
+          "尺寸、关税与单位口径：关税/HTS 税率",
+          "尺寸、关税与单位口径：销售单位口径一致",
+          "竞品、关键词、差评与趋势：竞品 Top N 拆解",
+          "竞品、关键词、差评与趋势：关键词结构与 CPC",
+          "竞品、关键词、差评与趋势：差评挖掘与改进入口",
+          "竞品、关键词、差评与趋势：多周期趋势",
+          "竞品、关键词、差评与趋势：FTO 逐项检索",
+          "压力利润：基准净利为正",
+          "压力利润：压力净利率 ≥ 15%",
+          "小批量实测：展示 ≥ 1000",
+          "小批量实测：有效点击 ≥ 50",
+          "小批量实测：订单 ≥ 20",
+          "小批量实测：转化率 ≥ 8%",
+          "小批量实测：实测退货率 ≤ 10%"
+        ],
+        "failedEvidence": [],
+        "stress": [],
+        "cashFlow": null,
+        "testProtocol": {
+          "samples": "3 家供应商，每家 2–3 件；统一记录规格、材料、包装、缺陷与破坏性测试结果",
+          "qcChecks": [
+            "规格一致性：销售单位数量、尺寸、重量、材料与包装逐项核对",
+            "抽样外观与功能：记录缺陷数、照片、供应商批次和可追溯标签",
+            "包装运输：1 m 多面跌落后复检破损、散件、刮花和功能",
+            "金属件：毛刺/锐边、涂层附着、潮湿锈蚀、额定负载与永久变形测试"
+          ],
+          "returnReduction": [
+            "规格矩阵：长度 × 安装方式 × 承重 × 孔距，一屏可查",
+            "打孔模板（纸质/贴纸）+ 3 分钟测量视频，随包装附",
+            "配件分袋编号 + 核对卡，减少缺件与装错",
+            "标题/SKU 写明「1 套 = 几件」，避免按只/副误购"
+          ],
+          "launchPlan": [
+            "包装阶梯（假设，按竞品价格带验证）：2 对装做低价入口 / 6 对装做主推 / 10 对装做客单提升，先只上 1 个",
+            "冷启动（假设）：Vine 先到 10–15 条评论，再开精准长尾；Coupon 控制在 5% 以内，不靠折扣拉排名",
+            "广告结构（假设）：1 个自动 + 2 个精准手动（核心词 + 长尾），按盈亏平衡 CPC 设上限，7 天看一次搜索词"
+          ],
+          "firstBatch": "样品门槛通过后，1 个主 SKU，50–100 件总量",
+          "observe": "至少 1000 展示、50–100 有效点击、20–30 单；样本不足不扩货",
+          "kill": [
+            "样品关键功能/QC 任一失败：换供应商或终止",
+            "尺寸/重量复测使压力净利率 < 15%：谈价或终止",
+            "有效点击 ≥ 50 且转化率 < 8%：暂停投放，先改产品/价格/页面",
+            "订单 ≥ 20 且退货/缺陷率 > 10%：停止补货",
+            "压力场景单件利润 ≤ 0：不下单"
+          ],
+          "replenish": "仅当门槛样本全部满足、压力利润仍达标、无合规阻断，才进入补货候选"
+        },
+        "attackSurface": {
+          "keyword": "",
+          "searchVolume": null,
+          "abaRank": null,
+          "cpcUSD": null,
+          "keywordPageMedianReviews": null,
+          "keywordPageMinReviews": null,
+          "categoryReviewBarrier": "3014",
+          "targetRankRoute": "",
+          "targetConversion": 0.08,
+          "preAdContributionUSD": null,
+          "breakEvenCpcAt8Pct": null,
+          "cpcHeadroomUSD": null,
+          "competitorCount": 0,
+          "competitorPriceMedian": null,
+          "competitorPriceP25": null,
+          "competitorPriceP75": null,
+          "competitorReviewMedian": null,
+          "competitorNewEntrants6m": null,
+          "aPlusShare": null,
+          "videoShare": null,
+          "couponShare": null,
+          "keywordCount": 0,
+          "reviewThemes": []
+        },
+        "metrics": {
+          "keyword": "",
+          "searchVolume": null,
+          "cpcUSD": null,
+          "demandSignals": [
+            "竞品月销",
+            "BSR 排名",
+            "评论存量"
+          ],
+          "testImpressions": null,
+          "testClicks": null,
+          "testOrders": null,
+          "ctr": null,
+          "conversion": null,
+          "returnRate": null
+        }
+      }
+    },
+    {
+      "asin": "B0CH8MNMQG",
+      "sourceIndex": 3,
+      "tier": "淘汰",
+      "margin": null,
+      "hitRate": 0.5,
+      "judgedCount": 8,
+      "checks": [
+        {
+          "key": "capacity",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目市场容量（Top100 月销）",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "concentration",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目品牌集中度",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "reviewBarrier",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "类目前十评价数",
+          "status": "警戒",
+          "value": "1229",
+          "note": "类目级评价壁垒"
+        },
+        {
+          "key": "competitorTable",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "竞品 Top N 拆解",
+          "status": "未知",
+          "value": "0 条",
+          "note": "需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法"
+        },
+        {
+          "key": "newShare",
+          "dimension": 5,
+          "dimensionLabel": "新品占有率",
+          "label": "类目新品占比",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "trend",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "产品趋势",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "aba",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "ABA 排名",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "keywordStructure",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "关键词结构（搜索量/CPC）",
+          "status": "未知",
+          "value": "—",
+          "note": "补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据"
+        },
+        {
+          "key": "trendSeries",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "多周期趋势",
+          "status": "未知",
+          "value": "—",
+          "note": "补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势"
+        },
+        {
+          "key": "priceBand",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "售价区间",
+          "status": "达标",
+          "value": "$37.95",
+          "note": "稳健价带"
+        },
+        {
+          "key": "purchaseRatio",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "采购成本占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "unitBasis",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "销售单位口径",
+          "status": "未知",
+          "value": "—",
+          "note": "写明销售单位（套/对/副）与采购单位（只/件）"
+        },
+        {
+          "key": "rating",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "评分星级",
+          "status": "达标",
+          "value": "4.6",
+          "note": ""
+        },
+        {
+          "key": "reviewPain",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "差评可解决性",
+          "status": "未知",
+          "value": "—",
+          "note": "未抓取差评，需补 1–3 星评论并按主题归类"
+        },
+        {
+          "key": "seasonality",
+          "dimension": 6,
+          "dimensionLabel": "季节性 / 节日性",
+          "label": "季节性",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "returns",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "退货率",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "material",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "材质与使用环境",
+          "status": "警戒",
+          "value": "铸铁/钢",
+          "note": "非不锈钢：需确认镀层、盐雾与承重测试"
+        },
+        {
+          "key": "competitorVariants",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "竞品 Listing 变体数",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "plannedSkuCount",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "我方计划 SKU 数",
+          "status": "达标",
+          "value": "2",
+          "note": ""
+        },
+        {
+          "key": "logistics",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "物流占售价",
+          "status": "未知",
+          "value": "—",
+          "note": "缺 FBA / 头程 / 售价"
+        },
+        {
+          "key": "fbaSizeTier",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "FBA 尺寸分段",
+          "status": "未知",
+          "value": "尺寸未取到",
+          "note": "补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同"
+        },
+        {
+          "key": "fragile",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "易碎 / 抛货",
+          "status": "未知",
+          "value": "—",
+          "note": "未确认包装形态"
+        },
+        {
+          "key": "oversize",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "大件抛货",
+          "status": "不达标",
+          "value": "6270g",
+          "note": "> 2kg 头程/FBA 费用高"
+        },
+        {
+          "key": "dimensionIntegrity",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "包装尺寸证据",
+          "status": "达标",
+          "value": "40×32×9cm",
+          "note": "按 cm 原样使用；不做二次单位换算"
+        },
+        {
+          "key": "supplyChain",
+          "dimension": 9,
+          "dimensionLabel": "供应链优势",
+          "label": "供应商数量",
+          "status": "未知",
+          "value": "—",
+          "note": "需人工确认工厂资源"
+        },
+        {
+          "key": "fto",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "FTO 逐项检索",
+          "status": "未知",
+          "value": "未检索",
+          "note": "缺 检索日期、检索数据库、外观/实用新型/商标/图片版权逐项结论；未完成检索不能按「无风险」计"
+        },
+        {
+          "key": "patent",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "专利/商标风险",
+          "status": "未知",
+          "value": "—",
+          "note": "必须人工查 WIPO / 商标"
+        },
+        {
+          "key": "certification",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "认证要求",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "duty",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "关税 / HTS",
+          "status": "未知",
+          "value": "—",
+          "note": "补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率"
+        },
+        {
+          "key": "netMargin",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "净利率",
+          "status": "未知",
+          "value": "—",
+          "note": "缺售价/采购价/配送费"
+        },
+        {
+          "key": "adRatio",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "广告占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "categoryDepth",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目层级",
+          "status": "不达标",
+          "value": "1 级",
+          "note": "必须下钻到三、四级"
+        }
+      ],
+      "vetoes": [
+        {
+          "code": "OVERSIZE",
+          "label": "大件抛货",
+          "detail": "单件 6270g > 2000g",
+          "evidence": {
+            "value": "6270g",
+            "unit": "",
+            "threshold": "≤ 2000g",
+            "source": "Amazon 详情页包装重量",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        },
+        {
+          "code": "CATEGORY_DEPTH",
+          "label": "大类目不做",
+          "detail": "只到 1 级类目，必须下钻到三、四级细分类目",
+          "evidence": {
+            "value": "1 级",
+            "unit": "",
+            "threshold": "≥ 3 级细分类目",
+            "source": "Amazon 详情页面包屑",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        }
+      ],
+      "unknown": [
+        "类目市场容量（Top100 月销）",
+        "类目品牌集中度",
+        "竞品 Top N 拆解",
+        "类目新品占比",
+        "产品趋势",
+        "ABA 排名",
+        "关键词结构（搜索量/CPC）",
+        "多周期趋势",
+        "采购成本占售价",
+        "销售单位口径",
+        "差评可解决性",
+        "季节性",
+        "退货率",
+        "竞品 Listing 变体数",
+        "物流占售价",
+        "FBA 尺寸分段",
+        "易碎 / 抛货",
+        "供应商数量",
+        "FTO 逐项检索",
+        "专利/商标风险",
+        "认证要求",
+        "关税 / HTS",
+        "净利率",
+        "广告占售价"
+      ],
+      "provenance": {
+        "source": "",
+        "collectedAt": "",
+        "listingUrl": "",
+        "offerUrl": "",
+        "categoryPath": "Tools & Home Improvement:Hardware:Shelf Brackets & Supports:Brackets",
+        "pageContract": null,
+        "fieldEvidence": {}
+      },
+      "inputs": {
+        "priceUSD": 37.95,
+        "purchaseCNY": null,
+        "unitPriceCNY": null,
+        "packUnits": null,
+        "packAligned": false,
+        "weightG": 6270,
+        "dims": {
+          "lengthCm": 40,
+          "widthCm": 32,
+          "heightCm": 9
+        },
+        "htsCode": null,
+        "dutyRatePct": null,
+        "section301Pct": null,
+        "dutyPerUnitUSD": null,
+        "returnFeePerUnitUSD": null,
+        "returnRecoveryRate": null,
+        "saleUnit": null,
+        "purchaseUnit": "件装8件",
+        "material": "铸铁/钢",
+        "plannedSkuCount": 2,
+        "competitorVariants": null,
+        "fbaFeeUSD": null,
+        "adPct": null,
+        "returnPct": null,
+        "returnPctInput": null,
+        "categoryReturnPct": null,
+        "returnFromCategoryOnly": false,
+        "commissionPct": null,
+        "firstMileUSD": null,
+        "otherUSD": null,
+        "fbaExtraUSD": null,
+        "brandConcentrationPct": null,
+        "top10Reviews": 1229,
+        "newProductPct": null,
+        "top100Units": null,
+        "abaRank": null
+      },
+      "profit": null,
+      "operatorDecision": {
+        "version": "operator-v2",
+        "stage": "停止/淘汰",
+        "action": "先解决一票否决；未解决前不打样、不备货。",
+        "gates": [
+          {
+            "id": "demand",
+            "label": "真实需求",
+            "status": "pass",
+            "checks": [
+              {
+                "label": "至少 2 个需求信号",
+                "status": "pass",
+                "evidence": "竞品月销、BSR 排名、评论存量",
+                "action": "优先补关键词/ABA/趋势等跨来源证据，不能只看一个竞品销量"
+              }
+            ],
+            "missing": [],
+            "failures": []
+          },
+          {
+            "id": "entry",
+            "label": "可执行切入口",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "核心关键词",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 1–3 个高相关关键词"
+              },
+              {
+                "label": "关键词月搜索量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补关键词月搜索量与数据月份"
+              },
+              {
+                "label": "CPC/建议竞价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "用实际 CPC 重算广告盈亏平衡"
+              },
+              {
+                "label": "关键词首页评论分布",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "采集关键词首页评论中位数和最低评论数"
+              },
+              {
+                "label": "类目评论壁垒",
+                "status": "pass",
+                "evidence": "1229",
+                "action": "补前十评价数"
+              },
+              {
+                "label": "目标排名路线",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "明确先打哪个广告位、自然位和长尾词"
+              }
+            ],
+            "missing": [
+              "核心关键词",
+              "关键词月搜索量",
+              "CPC/建议竞价",
+              "关键词首页评论分布",
+              "目标排名路线"
+            ],
+            "failures": []
+          },
+          {
+            "id": "source",
+            "label": "精确 SKU 与核价",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "1688 详情报价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "必须进详情页核验数量阶梯价"
+              },
+              {
+                "label": "报价日期",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录报价日期与采购数量"
+              },
+              {
+                "label": "精确 SKU/包装数量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "锁定与销售单位一致的规格"
+              },
+              {
+                "label": "至少 2 家可替代供应商",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "避免单一供应风险"
+              }
+            ],
+            "missing": [
+              "1688 详情报价",
+              "报价日期",
+              "精确 SKU/包装数量",
+              "至少 2 家可替代供应商"
+            ],
+            "failures": []
+          },
+          {
+            "id": "supplier",
+            "label": "供应商尽调",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "承重/盐雾/耐久测试报告",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "向工厂要盖章的第三方或自测报告，不接受口头承诺"
+              },
+              {
+                "label": "包装抗压/跌落测试",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "长条件必须做，包装是退货与差评的主要来源"
+              },
+              {
+                "label": "MOQ 与交期已确认",
+                "status": "unknown",
+                "evidence": "MOQ 未取到｜交期 未取到 天",
+                "action": "写进采购合同，交期按旺季上浮"
+              },
+              {
+                "label": "账期/验厂",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "确认付款方式、验厂结论与质保责任"
+              }
+            ],
+            "missing": [
+              "承重/盐雾/耐久测试报告",
+              "包装抗压/跌落测试",
+              "MOQ 与交期已确认",
+              "账期/验厂"
+            ],
+            "failures": []
+          },
+          {
+            "id": "sample",
+            "label": "样品与 QC",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "3 家供应商打样",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "每家 2–3 件，执行同一测试表"
+              },
+              {
+                "label": "QC 测试通过",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "按差评痛点做负载/温度/耐久/破损测试"
+              }
+            ],
+            "missing": [
+              "3 家供应商打样",
+              "QC 测试通过"
+            ],
+            "failures": []
+          },
+          {
+            "id": "logistics",
+            "label": "包装与费用复测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "实测包装尺寸和重量",
+                "status": "unknown",
+                "evidence": "40×32×9cm",
+                "action": "实测装箱后的长宽高和计费重"
+              },
+              {
+                "label": "尺寸数据无异常",
+                "status": "pass",
+                "evidence": "按 cm 原样使用；不做二次单位换算",
+                "action": "异常数据先按未知暂停采购，复测后再判断；不自动改 inch/cm"
+              },
+              {
+                "label": "Amazon 费用复算",
+                "status": "unknown",
+                "evidence": "当前 FBA 为输入值",
+                "action": "用实测包装在费用预览器复算"
+              },
+              {
+                "label": "头程运价有来源",
+                "status": "unknown",
+                "evidence": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+                "action": "¥/kg 估算不能当确认报价"
+              }
+            ],
+            "missing": [
+              "实测包装尺寸和重量",
+              "Amazon 费用复算",
+              "头程运价有来源"
+            ],
+            "failures": []
+          },
+          {
+            "id": "compliance",
+            "label": "知识产权与合规",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FTO/商标检索完成且无阻断",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录检索人、日期、数据库与结论"
+              },
+              {
+                "label": "类目/材料/标签合规复核",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "未知时暂停，不把“无需认证”当法律结论"
+              }
+            ],
+            "missing": [
+              "FTO/商标检索完成且无阻断",
+              "类目/材料/标签合规复核"
+            ],
+            "failures": []
+          },
+          {
+            "id": "structure",
+            "label": "尺寸、关税与单位口径",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FBA 尺寸分段与配送费",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "实测包装长宽高后用费用预览器复算；长边 >18in 按大件/超大件计，另加仓储与入库配置费"
+              },
+              {
+                "label": "关税/HTS 税率",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 HTS 编码与基础税率、301 加征；未取到税率时报告只算「未计关税」口径"
+              },
+              {
+                "label": "销售单位口径一致",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "1688 按「只/件」、Amazon 按「套/对/副」时，必须填「包装对齐」件数，否则成本差整倍数"
+              }
+            ],
+            "missing": [
+              "FBA 尺寸分段与配送费",
+              "关税/HTS 税率",
+              "销售单位口径一致"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market",
+            "label": "竞品、关键词、差评与趋势",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "竞品 Top N 拆解",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "取 Top 5–20 竞品的售价/评论/评分/上架时间/A+/视频/优惠券/品牌备案"
+              },
+              {
+                "label": "关键词结构与 CPC",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补主关键词月搜索量、CPC、首页评论中位数；广告占比必须能被 CPC 与转化率解释"
+              },
+              {
+                "label": "差评挖掘与改进入口",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "抓 1–3 星差评 ≥10 条并按主题归类，写明可验证的改进动作"
+              },
+              {
+                "label": "多周期趋势",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 ≥3 个月的月销/均价/新上架数；单月截面不能当趋势"
+              },
+              {
+                "label": "FTO 逐项检索",
+                "status": "unknown",
+                "evidence": "未检索",
+                "action": "软关等结构是专利重灾区：逐项检索并记录日期、数据库与结论"
+              }
+            ],
+            "missing": [
+              "竞品 Top N 拆解",
+              "关键词结构与 CPC",
+              "差评挖掘与改进入口",
+              "多周期趋势",
+              "FTO 逐项检索"
+            ],
+            "failures": []
+          },
+          {
+            "id": "economics",
+            "label": "压力利润",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "基准净利为正",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补齐采购、头程、FBA、佣金、广告、退货和其它费用"
+              },
+              {
+                "label": "压力净利率 ≥ 15%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "谈价、减重、提价或降低获客成本"
+              }
+            ],
+            "missing": [
+              "基准净利为正",
+              "压力净利率 ≥ 15%"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market-test",
+            "label": "小批量实测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "展示 ≥ 1000",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "样本不足不扩货"
+              },
+              {
+                "label": "有效点击 ≥ 50",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 50–100 个有效点击"
+              },
+              {
+                "label": "订单 ≥ 20",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 20–30 单"
+              },
+              {
+                "label": "转化率 ≥ 8%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "低于门槛先改主图/价格/产品，不扩货"
+              },
+              {
+                "label": "实测退货率 ≤ 10%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "退货/缺陷超门槛立即停投"
+              }
+            ],
+            "missing": [
+              "展示 ≥ 1000",
+              "有效点击 ≥ 50",
+              "订单 ≥ 20",
+              "转化率 ≥ 8%",
+              "实测退货率 ≤ 10%"
+            ],
+            "failures": []
+          }
+        ],
+        "missingEvidence": [
+          "可执行切入口：核心关键词",
+          "可执行切入口：关键词月搜索量",
+          "可执行切入口：CPC/建议竞价",
+          "可执行切入口：关键词首页评论分布",
+          "可执行切入口：目标排名路线",
+          "精确 SKU 与核价：1688 详情报价",
+          "精确 SKU 与核价：报价日期",
+          "精确 SKU 与核价：精确 SKU/包装数量",
+          "精确 SKU 与核价：至少 2 家可替代供应商",
+          "供应商尽调：承重/盐雾/耐久测试报告",
+          "供应商尽调：包装抗压/跌落测试",
+          "供应商尽调：MOQ 与交期已确认",
+          "供应商尽调：账期/验厂",
+          "样品与 QC：3 家供应商打样",
+          "样品与 QC：QC 测试通过",
+          "包装与费用复测：实测包装尺寸和重量",
+          "包装与费用复测：Amazon 费用复算",
+          "包装与费用复测：头程运价有来源",
+          "知识产权与合规：FTO/商标检索完成且无阻断",
+          "知识产权与合规：类目/材料/标签合规复核",
+          "尺寸、关税与单位口径：FBA 尺寸分段与配送费",
+          "尺寸、关税与单位口径：关税/HTS 税率",
+          "尺寸、关税与单位口径：销售单位口径一致",
+          "竞品、关键词、差评与趋势：竞品 Top N 拆解",
+          "竞品、关键词、差评与趋势：关键词结构与 CPC",
+          "竞品、关键词、差评与趋势：差评挖掘与改进入口",
+          "竞品、关键词、差评与趋势：多周期趋势",
+          "竞品、关键词、差评与趋势：FTO 逐项检索",
+          "压力利润：基准净利为正",
+          "压力利润：压力净利率 ≥ 15%",
+          "小批量实测：展示 ≥ 1000",
+          "小批量实测：有效点击 ≥ 50",
+          "小批量实测：订单 ≥ 20",
+          "小批量实测：转化率 ≥ 8%",
+          "小批量实测：实测退货率 ≤ 10%"
+        ],
+        "failedEvidence": [],
+        "stress": [],
+        "cashFlow": null,
+        "testProtocol": {
+          "samples": "3 家供应商，每家 2–3 件；统一记录规格、材料、包装、缺陷与破坏性测试结果",
+          "qcChecks": [
+            "规格一致性：销售单位数量、尺寸、重量、材料与包装逐项核对",
+            "抽样外观与功能：记录缺陷数、照片、供应商批次和可追溯标签",
+            "包装运输：1 m 多面跌落后复检破损、散件、刮花和功能"
+          ],
+          "returnReduction": [
+            "规格矩阵：长度 × 安装方式 × 承重 × 孔距，一屏可查",
+            "打孔模板（纸质/贴纸）+ 3 分钟测量视频，随包装附",
+            "配件分袋编号 + 核对卡，减少缺件与装错",
+            "标题/SKU 写明「1 套 = 几件」，避免按只/副误购"
+          ],
+          "launchPlan": [
+            "包装阶梯（假设，按竞品价格带验证）：2 对装做低价入口 / 6 对装做主推 / 10 对装做客单提升，先只上 1 个",
+            "冷启动（假设）：Vine 先到 10–15 条评论，再开精准长尾；Coupon 控制在 5% 以内，不靠折扣拉排名",
+            "广告结构（假设）：1 个自动 + 2 个精准手动（核心词 + 长尾），按盈亏平衡 CPC 设上限，7 天看一次搜索词"
+          ],
+          "firstBatch": "样品门槛通过后，1 个主 SKU，50–100 件总量",
+          "observe": "至少 1000 展示、50–100 有效点击、20–30 单；样本不足不扩货",
+          "kill": [
+            "样品关键功能/QC 任一失败：换供应商或终止",
+            "尺寸/重量复测使压力净利率 < 15%：谈价或终止",
+            "有效点击 ≥ 50 且转化率 < 8%：暂停投放，先改产品/价格/页面",
+            "订单 ≥ 20 且退货/缺陷率 > 10%：停止补货",
+            "压力场景单件利润 ≤ 0：不下单"
+          ],
+          "replenish": "仅当门槛样本全部满足、压力利润仍达标、无合规阻断，才进入补货候选"
+        },
+        "attackSurface": {
+          "keyword": "",
+          "searchVolume": null,
+          "abaRank": null,
+          "cpcUSD": null,
+          "keywordPageMedianReviews": null,
+          "keywordPageMinReviews": null,
+          "categoryReviewBarrier": "1229",
+          "targetRankRoute": "",
+          "targetConversion": 0.08,
+          "preAdContributionUSD": null,
+          "breakEvenCpcAt8Pct": null,
+          "cpcHeadroomUSD": null,
+          "competitorCount": 0,
+          "competitorPriceMedian": null,
+          "competitorPriceP25": null,
+          "competitorPriceP75": null,
+          "competitorReviewMedian": null,
+          "competitorNewEntrants6m": null,
+          "aPlusShare": null,
+          "videoShare": null,
+          "couponShare": null,
+          "keywordCount": 0,
+          "reviewThemes": []
+        },
+        "metrics": {
+          "keyword": "",
+          "searchVolume": null,
+          "cpcUSD": null,
+          "demandSignals": [
+            "竞品月销",
+            "BSR 排名",
+            "评论存量"
+          ],
+          "testImpressions": null,
+          "testClicks": null,
+          "testOrders": null,
+          "ctr": null,
+          "conversion": null,
+          "returnRate": null
+        }
+      }
+    },
+    {
+      "asin": "B0GWZMTPR9",
+      "sourceIndex": 4,
+      "tier": "淘汰",
+      "margin": null,
+      "hitRate": 0.5714285714285714,
+      "judgedCount": 7,
+      "checks": [
+        {
+          "key": "capacity",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目市场容量（Top100 月销）",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "concentration",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目品牌集中度",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "reviewBarrier",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "类目前十评价数",
+          "status": "不达标",
+          "value": "17539",
+          "note": "评价壁垒过高（类目级风险）"
+        },
+        {
+          "key": "competitorTable",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "竞品 Top N 拆解",
+          "status": "未知",
+          "value": "0 条",
+          "note": "需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法"
+        },
+        {
+          "key": "newShare",
+          "dimension": 5,
+          "dimensionLabel": "新品占有率",
+          "label": "类目新品占比",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "trend",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "产品趋势",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "aba",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "ABA 排名",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "keywordStructure",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "关键词结构（搜索量/CPC）",
+          "status": "未知",
+          "value": "—",
+          "note": "补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据"
+        },
+        {
+          "key": "trendSeries",
+          "dimension": 2,
+          "dimensionLabel": "产品趋势",
+          "label": "多周期趋势",
+          "status": "未知",
+          "value": "—",
+          "note": "补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势"
+        },
+        {
+          "key": "priceBand",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "售价区间",
+          "status": "警戒",
+          "value": "$12.99",
+          "note": "偏离 15–45 美元"
+        },
+        {
+          "key": "purchaseRatio",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "采购成本占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "unitBasis",
+          "dimension": 3,
+          "dimensionLabel": "价格区间",
+          "label": "销售单位口径",
+          "status": "未知",
+          "value": "—",
+          "note": "写明销售单位（套/对/副）与采购单位（只/件）"
+        },
+        {
+          "key": "rating",
+          "dimension": 4,
+          "dimensionLabel": "评分数量与星级",
+          "label": "评分星级",
+          "status": "达标",
+          "value": "4.6",
+          "note": ""
+        },
+        {
+          "key": "reviewPain",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "差评可解决性",
+          "status": "未知",
+          "value": "—",
+          "note": "未抓取差评，需补 1–3 星评论并按主题归类"
+        },
+        {
+          "key": "seasonality",
+          "dimension": 6,
+          "dimensionLabel": "季节性 / 节日性",
+          "label": "季节性",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "returns",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "退货率",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "material",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "材质与使用环境",
+          "status": "达标",
+          "value": "SUS304不锈钢",
+          "note": "304/316 耐蚀性可覆盖潮湿场景"
+        },
+        {
+          "key": "competitorVariants",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "竞品 Listing 变体数",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "plannedSkuCount",
+          "dimension": 7,
+          "dimensionLabel": "质量、退货与变体",
+          "label": "我方计划 SKU 数",
+          "status": "达标",
+          "value": "3",
+          "note": ""
+        },
+        {
+          "key": "logistics",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "物流占售价",
+          "status": "未知",
+          "value": "—",
+          "note": "缺 FBA / 头程 / 售价"
+        },
+        {
+          "key": "fbaSizeTier",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "FBA 尺寸分段",
+          "status": "未知",
+          "value": "尺寸未取到",
+          "note": "补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同"
+        },
+        {
+          "key": "fragile",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "易碎 / 抛货",
+          "status": "未知",
+          "value": "—",
+          "note": "未确认包装形态"
+        },
+        {
+          "key": "dimensionIntegrity",
+          "dimension": 8,
+          "dimensionLabel": "运输便利性",
+          "label": "包装尺寸证据",
+          "status": "达标",
+          "value": "25×10×2cm",
+          "note": "按 cm 原样使用；不做二次单位换算"
+        },
+        {
+          "key": "supplyChain",
+          "dimension": 9,
+          "dimensionLabel": "供应链优势",
+          "label": "供应商数量",
+          "status": "未知",
+          "value": "—",
+          "note": "需人工确认工厂资源"
+        },
+        {
+          "key": "fto",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "FTO 逐项检索",
+          "status": "未知",
+          "value": "未检索",
+          "note": "缺 检索日期、检索数据库、外观/实用新型/商标/图片版权逐项结论；未完成检索不能按「无风险」计"
+        },
+        {
+          "key": "patent",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "专利/商标风险",
+          "status": "未知",
+          "value": "—",
+          "note": "必须人工查 WIPO / 商标"
+        },
+        {
+          "key": "certification",
+          "dimension": 10,
+          "dimensionLabel": "侵权、认证与类目审核",
+          "label": "认证要求",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "duty",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "关税 / HTS",
+          "status": "未知",
+          "value": "—",
+          "note": "补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率"
+        },
+        {
+          "key": "netMargin",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "净利率",
+          "status": "未知",
+          "value": "—",
+          "note": "缺售价/采购价/配送费"
+        },
+        {
+          "key": "adRatio",
+          "dimension": 11,
+          "dimensionLabel": "利润空间",
+          "label": "广告占售价",
+          "status": "未知",
+          "value": "—",
+          "note": ""
+        },
+        {
+          "key": "categoryDepth",
+          "dimension": 1,
+          "dimensionLabel": "市场容量与竞争热度",
+          "label": "类目层级",
+          "status": "不达标",
+          "value": "1 级",
+          "note": "必须下钻到三、四级"
+        }
+      ],
+      "vetoes": [
+        {
+          "code": "CATEGORY_DEPTH",
+          "label": "大类目不做",
+          "detail": "只到 1 级类目，必须下钻到三、四级细分类目",
+          "evidence": {
+            "value": "1 级",
+            "unit": "",
+            "threshold": "≥ 3 级细分类目",
+            "source": "Amazon 详情页面包屑",
+            "confidence": "high",
+            "confidenceNote": "页面实测值，且有第二来源交叉验证"
+          }
+        }
+      ],
+      "unknown": [
+        "类目市场容量（Top100 月销）",
+        "类目品牌集中度",
+        "竞品 Top N 拆解",
+        "类目新品占比",
+        "产品趋势",
+        "ABA 排名",
+        "关键词结构（搜索量/CPC）",
+        "多周期趋势",
+        "采购成本占售价",
+        "销售单位口径",
+        "差评可解决性",
+        "季节性",
+        "退货率",
+        "竞品 Listing 变体数",
+        "物流占售价",
+        "FBA 尺寸分段",
+        "易碎 / 抛货",
+        "供应商数量",
+        "FTO 逐项检索",
+        "专利/商标风险",
+        "认证要求",
+        "关税 / HTS",
+        "净利率",
+        "广告占售价"
+      ],
+      "provenance": {
+        "source": "",
+        "collectedAt": "",
+        "listingUrl": "",
+        "offerUrl": "",
+        "categoryPath": "Tools & Home Improvement:Hardware:Gate Hardware:Gate Latches",
+        "pageContract": null,
+        "fieldEvidence": {}
+      },
+      "inputs": {
+        "priceUSD": 12.99,
+        "purchaseCNY": null,
+        "unitPriceCNY": null,
+        "packUnits": null,
+        "packAligned": false,
+        "weightG": 290,
+        "dims": {
+          "lengthCm": 25,
+          "widthCm": 10,
+          "heightCm": 2
+        },
+        "htsCode": null,
+        "dutyRatePct": null,
+        "section301Pct": null,
+        "dutyPerUnitUSD": null,
+        "returnFeePerUnitUSD": null,
+        "returnRecoveryRate": null,
+        "saleUnit": null,
+        "purchaseUnit": "2件装",
+        "material": "SUS304不锈钢",
+        "plannedSkuCount": 3,
+        "competitorVariants": null,
+        "fbaFeeUSD": null,
+        "adPct": null,
+        "returnPct": null,
+        "returnPctInput": null,
+        "categoryReturnPct": null,
+        "returnFromCategoryOnly": false,
+        "commissionPct": null,
+        "firstMileUSD": null,
+        "otherUSD": null,
+        "fbaExtraUSD": null,
+        "brandConcentrationPct": null,
+        "top10Reviews": 17539,
+        "newProductPct": null,
+        "top100Units": null,
+        "abaRank": null
+      },
+      "profit": null,
+      "operatorDecision": {
+        "version": "operator-v2",
+        "stage": "停止/淘汰",
+        "action": "先解决一票否决；未解决前不打样、不备货。",
+        "gates": [
+          {
+            "id": "demand",
+            "label": "真实需求",
+            "status": "pass",
+            "checks": [
+              {
+                "label": "至少 2 个需求信号",
+                "status": "pass",
+                "evidence": "竞品月销、BSR 排名、评论存量",
+                "action": "优先补关键词/ABA/趋势等跨来源证据，不能只看一个竞品销量"
+              }
+            ],
+            "missing": [],
+            "failures": []
+          },
+          {
+            "id": "entry",
+            "label": "可执行切入口",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "核心关键词",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 1–3 个高相关关键词"
+              },
+              {
+                "label": "关键词月搜索量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补关键词月搜索量与数据月份"
+              },
+              {
+                "label": "CPC/建议竞价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "用实际 CPC 重算广告盈亏平衡"
+              },
+              {
+                "label": "关键词首页评论分布",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "采集关键词首页评论中位数和最低评论数"
+              },
+              {
+                "label": "类目评论壁垒",
+                "status": "pass",
+                "evidence": "17539",
+                "action": "补前十评价数"
+              },
+              {
+                "label": "目标排名路线",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "明确先打哪个广告位、自然位和长尾词"
+              }
+            ],
+            "missing": [
+              "核心关键词",
+              "关键词月搜索量",
+              "CPC/建议竞价",
+              "关键词首页评论分布",
+              "目标排名路线"
+            ],
+            "failures": []
+          },
+          {
+            "id": "source",
+            "label": "精确 SKU 与核价",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "1688 详情报价",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "必须进详情页核验数量阶梯价"
+              },
+              {
+                "label": "报价日期",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录报价日期与采购数量"
+              },
+              {
+                "label": "精确 SKU/包装数量",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "锁定与销售单位一致的规格"
+              },
+              {
+                "label": "至少 2 家可替代供应商",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "避免单一供应风险"
+              }
+            ],
+            "missing": [
+              "1688 详情报价",
+              "报价日期",
+              "精确 SKU/包装数量",
+              "至少 2 家可替代供应商"
+            ],
+            "failures": []
+          },
+          {
+            "id": "supplier",
+            "label": "供应商尽调",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "承重/盐雾/耐久测试报告",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "向工厂要盖章的第三方或自测报告，不接受口头承诺"
+              },
+              {
+                "label": "包装抗压/跌落测试",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "长条件必须做，包装是退货与差评的主要来源"
+              },
+              {
+                "label": "MOQ 与交期已确认",
+                "status": "unknown",
+                "evidence": "MOQ 未取到｜交期 未取到 天",
+                "action": "写进采购合同，交期按旺季上浮"
+              },
+              {
+                "label": "账期/验厂",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "确认付款方式、验厂结论与质保责任"
+              }
+            ],
+            "missing": [
+              "承重/盐雾/耐久测试报告",
+              "包装抗压/跌落测试",
+              "MOQ 与交期已确认",
+              "账期/验厂"
+            ],
+            "failures": []
+          },
+          {
+            "id": "sample",
+            "label": "样品与 QC",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "3 家供应商打样",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "每家 2–3 件，执行同一测试表"
+              },
+              {
+                "label": "QC 测试通过",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "按差评痛点做负载/温度/耐久/破损测试"
+              }
+            ],
+            "missing": [
+              "3 家供应商打样",
+              "QC 测试通过"
+            ],
+            "failures": []
+          },
+          {
+            "id": "logistics",
+            "label": "包装与费用复测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "实测包装尺寸和重量",
+                "status": "unknown",
+                "evidence": "25×10×2cm",
+                "action": "实测装箱后的长宽高和计费重"
+              },
+              {
+                "label": "尺寸数据无异常",
+                "status": "pass",
+                "evidence": "按 cm 原样使用；不做二次单位换算",
+                "action": "异常数据先按未知暂停采购，复测后再判断；不自动改 inch/cm"
+              },
+              {
+                "label": "Amazon 费用复算",
+                "status": "unknown",
+                "evidence": "当前 FBA 为输入值",
+                "action": "用实测包装在费用预览器复算"
+              },
+              {
+                "label": "头程运价有来源",
+                "status": "unknown",
+                "evidence": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+                "action": "¥/kg 估算不能当确认报价"
+              }
+            ],
+            "missing": [
+              "实测包装尺寸和重量",
+              "Amazon 费用复算",
+              "头程运价有来源"
+            ],
+            "failures": []
+          },
+          {
+            "id": "compliance",
+            "label": "知识产权与合规",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FTO/商标检索完成且无阻断",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "记录检索人、日期、数据库与结论"
+              },
+              {
+                "label": "类目/材料/标签合规复核",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "未知时暂停，不把“无需认证”当法律结论"
+              }
+            ],
+            "missing": [
+              "FTO/商标检索完成且无阻断",
+              "类目/材料/标签合规复核"
+            ],
+            "failures": []
+          },
+          {
+            "id": "structure",
+            "label": "尺寸、关税与单位口径",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "FBA 尺寸分段与配送费",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "实测包装长宽高后用费用预览器复算；长边 >18in 按大件/超大件计，另加仓储与入库配置费"
+              },
+              {
+                "label": "关税/HTS 税率",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 HTS 编码与基础税率、301 加征；未取到税率时报告只算「未计关税」口径"
+              },
+              {
+                "label": "销售单位口径一致",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "1688 按「只/件」、Amazon 按「套/对/副」时，必须填「包装对齐」件数，否则成本差整倍数"
+              }
+            ],
+            "missing": [
+              "FBA 尺寸分段与配送费",
+              "关税/HTS 税率",
+              "销售单位口径一致"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market",
+            "label": "竞品、关键词、差评与趋势",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "竞品 Top N 拆解",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "取 Top 5–20 竞品的售价/评论/评分/上架时间/A+/视频/优惠券/品牌备案"
+              },
+              {
+                "label": "关键词结构与 CPC",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补主关键词月搜索量、CPC、首页评论中位数；广告占比必须能被 CPC 与转化率解释"
+              },
+              {
+                "label": "差评挖掘与改进入口",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "抓 1–3 星差评 ≥10 条并按主题归类，写明可验证的改进动作"
+              },
+              {
+                "label": "多周期趋势",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补 ≥3 个月的月销/均价/新上架数；单月截面不能当趋势"
+              },
+              {
+                "label": "FTO 逐项检索",
+                "status": "unknown",
+                "evidence": "未检索",
+                "action": "软关等结构是专利重灾区：逐项检索并记录日期、数据库与结论"
+              }
+            ],
+            "missing": [
+              "竞品 Top N 拆解",
+              "关键词结构与 CPC",
+              "差评挖掘与改进入口",
+              "多周期趋势",
+              "FTO 逐项检索"
+            ],
+            "failures": []
+          },
+          {
+            "id": "economics",
+            "label": "压力利润",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "基准净利为正",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "补齐采购、头程、FBA、佣金、广告、退货和其它费用"
+              },
+              {
+                "label": "压力净利率 ≥ 15%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "谈价、减重、提价或降低获客成本"
+              }
+            ],
+            "missing": [
+              "基准净利为正",
+              "压力净利率 ≥ 15%"
+            ],
+            "failures": []
+          },
+          {
+            "id": "market-test",
+            "label": "小批量实测",
+            "status": "unknown",
+            "checks": [
+              {
+                "label": "展示 ≥ 1000",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "样本不足不扩货"
+              },
+              {
+                "label": "有效点击 ≥ 50",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 50–100 个有效点击"
+              },
+              {
+                "label": "订单 ≥ 20",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "观察 20–30 单"
+              },
+              {
+                "label": "转化率 ≥ 8%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "低于门槛先改主图/价格/产品，不扩货"
+              },
+              {
+                "label": "实测退货率 ≤ 10%",
+                "status": "unknown",
+                "evidence": "—",
+                "action": "退货/缺陷超门槛立即停投"
+              }
+            ],
+            "missing": [
+              "展示 ≥ 1000",
+              "有效点击 ≥ 50",
+              "订单 ≥ 20",
+              "转化率 ≥ 8%",
+              "实测退货率 ≤ 10%"
+            ],
+            "failures": []
+          }
+        ],
+        "missingEvidence": [
+          "可执行切入口：核心关键词",
+          "可执行切入口：关键词月搜索量",
+          "可执行切入口：CPC/建议竞价",
+          "可执行切入口：关键词首页评论分布",
+          "可执行切入口：目标排名路线",
+          "精确 SKU 与核价：1688 详情报价",
+          "精确 SKU 与核价：报价日期",
+          "精确 SKU 与核价：精确 SKU/包装数量",
+          "精确 SKU 与核价：至少 2 家可替代供应商",
+          "供应商尽调：承重/盐雾/耐久测试报告",
+          "供应商尽调：包装抗压/跌落测试",
+          "供应商尽调：MOQ 与交期已确认",
+          "供应商尽调：账期/验厂",
+          "样品与 QC：3 家供应商打样",
+          "样品与 QC：QC 测试通过",
+          "包装与费用复测：实测包装尺寸和重量",
+          "包装与费用复测：Amazon 费用复算",
+          "包装与费用复测：头程运价有来源",
+          "知识产权与合规：FTO/商标检索完成且无阻断",
+          "知识产权与合规：类目/材料/标签合规复核",
+          "尺寸、关税与单位口径：FBA 尺寸分段与配送费",
+          "尺寸、关税与单位口径：关税/HTS 税率",
+          "尺寸、关税与单位口径：销售单位口径一致",
+          "竞品、关键词、差评与趋势：竞品 Top N 拆解",
+          "竞品、关键词、差评与趋势：关键词结构与 CPC",
+          "竞品、关键词、差评与趋势：差评挖掘与改进入口",
+          "竞品、关键词、差评与趋势：多周期趋势",
+          "竞品、关键词、差评与趋势：FTO 逐项检索",
+          "压力利润：基准净利为正",
+          "压力利润：压力净利率 ≥ 15%",
+          "小批量实测：展示 ≥ 1000",
+          "小批量实测：有效点击 ≥ 50",
+          "小批量实测：订单 ≥ 20",
+          "小批量实测：转化率 ≥ 8%",
+          "小批量实测：实测退货率 ≤ 10%"
+        ],
+        "failedEvidence": [],
+        "stress": [],
+        "cashFlow": null,
+        "testProtocol": {
+          "samples": "3 家供应商，每家 2–3 件；统一记录规格、材料、包装、缺陷与破坏性测试结果",
+          "qcChecks": [
+            "规格一致性：销售单位数量、尺寸、重量、材料与包装逐项核对",
+            "抽样外观与功能：记录缺陷数、照片、供应商批次和可追溯标签",
+            "包装运输：1 m 多面跌落后复检破损、散件、刮花和功能"
+          ],
+          "returnReduction": [
+            "规格矩阵：长度 × 安装方式 × 承重 × 孔距，一屏可查",
+            "打孔模板（纸质/贴纸）+ 3 分钟测量视频，随包装附",
+            "配件分袋编号 + 核对卡，减少缺件与装错",
+            "标题/SKU 写明「1 套 = 几件」，避免按只/副误购"
+          ],
+          "launchPlan": [
+            "包装阶梯（假设，按竞品价格带验证）：2 对装做低价入口 / 6 对装做主推 / 10 对装做客单提升，先只上 1 个",
+            "冷启动（假设）：Vine 先到 10–15 条评论，再开精准长尾；Coupon 控制在 5% 以内，不靠折扣拉排名",
+            "广告结构（假设）：1 个自动 + 2 个精准手动（核心词 + 长尾），按盈亏平衡 CPC 设上限，7 天看一次搜索词"
+          ],
+          "firstBatch": "样品门槛通过后，1 个主 SKU，50–100 件总量",
+          "observe": "至少 1000 展示、50–100 有效点击、20–30 单；样本不足不扩货",
+          "kill": [
+            "样品关键功能/QC 任一失败：换供应商或终止",
+            "尺寸/重量复测使压力净利率 < 15%：谈价或终止",
+            "有效点击 ≥ 50 且转化率 < 8%：暂停投放，先改产品/价格/页面",
+            "订单 ≥ 20 且退货/缺陷率 > 10%：停止补货",
+            "压力场景单件利润 ≤ 0：不下单"
+          ],
+          "replenish": "仅当门槛样本全部满足、压力利润仍达标、无合规阻断，才进入补货候选"
+        },
+        "attackSurface": {
+          "keyword": "",
+          "searchVolume": null,
+          "abaRank": null,
+          "cpcUSD": null,
+          "keywordPageMedianReviews": null,
+          "keywordPageMinReviews": null,
+          "categoryReviewBarrier": "17539",
+          "targetRankRoute": "",
+          "targetConversion": 0.08,
+          "preAdContributionUSD": null,
+          "breakEvenCpcAt8Pct": null,
+          "cpcHeadroomUSD": null,
+          "competitorCount": 0,
+          "competitorPriceMedian": null,
+          "competitorPriceP25": null,
+          "competitorPriceP75": null,
+          "competitorReviewMedian": null,
+          "competitorNewEntrants6m": null,
+          "aPlusShare": null,
+          "videoShare": null,
+          "couponShare": null,
+          "keywordCount": 0,
+          "reviewThemes": []
+        },
+        "metrics": {
+          "keyword": "",
+          "searchVolume": null,
+          "cpcUSD": null,
+          "demandSignals": [
+            "竞品月销",
+            "BSR 排名",
+            "评论存量"
+          ],
+          "testImpressions": null,
+          "testClicks": null,
+          "testOrders": null,
+          "ctr": null,
+          "conversion": null,
+          "returnRate": null
+        }
+      }
+    }
+  ]
+}

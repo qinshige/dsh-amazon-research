@@ -1,23 +1,8 @@
 import { scoreMarket } from './scoring.js';
 import { renderCategoryReport, renderScoresJson, renderDashboardHtml, toCsv } from './report.js';
-import { assertOk, buildMarket, extractNodes, itemsOf, normalizeProducts, pickMarketRow } from './normalize.js';
+import { assertOk, buildMarket } from './normalize.js';
+import { collectCategoryV2, resolveCategoryNodeV2 } from './providers/sellersprite-v2.js';
 import { createRun, writeArtifacts } from './runs.js';
-
-/** 并发上限 map */
-async function mapLimit(items, limit, fn) {
-  const results = new Array(items.length);
-  let cursor = 0;
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    for (;;) {
-      const index = cursor;
-      cursor += 1;
-      if (index >= items.length) return;
-      results[index] = await fn(items[index], index);
-    }
-  });
-  await Promise.all(workers);
-  return results;
-}
 
 /** 简单 slug（用于表头/文件名） */
 function slug(text) {
@@ -31,7 +16,9 @@ function flattenRows(kind, rows) {
 
 /**
  * Amazon 品类选品主流程（Sellersprite）：
- * 找节点 → market_research → 6 个分布工具 → product_research（可选）→ 归一化 → 五维评分 → 报告落盘。
+ * 卖家精灵 MCP v2：category_search → category_report_detail → category_trend（9 类分布）→
+ * category_top_list（品牌）→ category_demand_report（退货率/需求）→ asin_list（头部商品，按父体去重）
+ * → 归一化 → 五维评分 → 报告落盘。
  */
 export async function selectCategory({ providers, dataDir, outputRoot, provider = 'sellersprite', marketplace = 'US', category, nodeIdPath, limit = 50, month, unitCost = null, signal } = {}) {
   const usage = { calls: 0, byTool: {}, errors: [] };
@@ -58,79 +45,35 @@ export async function selectCategory({ providers, dataDir, outputRoot, provider 
     throw err;
   }
 
-  // 1) 节点解析
-  let resolvedPath = nodeIdPath ? String(nodeIdPath).trim() : '';
-  let resolvedLabel = category || resolvedPath;
-  let candidates = [];
-  if (!resolvedPath) {
-    const nodePayload = await callTool('product_node', { request: { marketplace, keyword: category } });
-    const nodes = extractNodes(nodePayload).filter((node) => String(node.nodeIdPath).includes(':'));
-    const leaf = nodes.filter((node) => (node.products || 0) > 0).sort((a, b) => (b.products || 0) - (a.products || 0));
-    candidates = (leaf.length ? leaf : nodes).slice(0, 8).map((node) => ({ nodeIdPath: node.nodeIdPath, label: node.label, products: node.products }));
-    if (!candidates.length) {
-      const err = new Error('未找到类目节点：' + category + '。请换英文关键词，或直接提供 nodeIdPath（可从卖家精灵类目页复制）。');
-      err.code = 'NODE_NOT_FOUND';
-      err.usage = usage;
-      throw err;
-    }
-    resolvedPath = candidates[0].nodeIdPath;
-    resolvedLabel = candidates[0].label || category;
-  }
-
-  // 2) 市场大盘
-  const marketPayload = await callTool('market_research', { request: { marketplace, nodeIdPath: resolvedPath, topNum: 10, newProduct: 6, size: Math.max(10, Math.min(100, Number(limit) || 50)), ...(month ? { month } : {}) } });
-  const marketItems = itemsOf(marketPayload);
-  if (!marketItems.length) {
-    const err = new Error('market_research 未返回数据。可能原因：节点不是叶子节点（根节点统计为 0）、月份未就绪、或账号额度不足。');
-    err.code = 'EMPTY_MARKET';
-    err.usage = usage;
-    throw err;
-  }
-  const nodeRow = pickMarketRow(marketItems, { nodeIdPath: resolvedPath, label: category });
-  if (!nodeRow) {
-    const err = new Error('类目市场数据为空，请换叶子节点重试');
-    err.code = 'EMPTY_MARKET';
-    err.usage = usage;
-    throw err;
-  }
-  if (marketItems.length > 1) warnings.push('market_research 返回 ' + marketItems.length + ' 行（含子市场/父节点汇总），已按 nodeIdPath 选择一行；其余候选见 market.json.rawMarketItems');
+  // 1) 节点解析（v2: category_search 返回完整冒号路径）
+  const resolved = await resolveCategoryNodeV2({ call: callTool, marketplace, keyword: category, nodeIdPath });
+  const resolvedPath = resolved.resolvedPath;
+  const resolvedLabel = resolved.resolvedLabel || category || resolvedPath;
+  const candidates = resolved.candidates;
   if (String(resolvedPath).split(':').length < 2) warnings.push('当前 nodeIdPath 层级较浅，根节点统计可能全 0，建议下钻到叶子类目');
-  if (month) warnings.push('本月度参数为 ' + month + '；若该月未就绪，厂商会回退最近自然月');
 
-  // 3) 分布工具（并发 3，单项失败不致命）
-  const distributionTools = [
-    ['price', 'market_price_distribution'],
-    ['brand', 'market_brand_concentration'],
-    ['rating', 'market_rating_distribution'],
-    ['ratingsCount', 'market_ratings_count_distribution'],
-    ['listingDate', 'market_listing_date_distribution'],
-    ['sellerCountry', 'market_seller_country_distribution'],
-  ];
-  const distributionResults = await mapLimit(distributionTools, 3, async ([key, tool]) => {
-    try {
-      const payload = await callTool(tool, { request: { marketplace, nodeIdPath: resolvedPath, ...(month ? { month } : {}) } });
-      return [key, itemsOf(payload)];
-    } catch (error) {
-      warnings.push('分布数据缺失（' + tool + '）：' + String(error && error.message ? error.message : error));
-      return [key, []];
-    }
+  // 2) 类目取数（v2 一次拿齐：大盘 + 9 类分布 + 品牌 TopN + 头部商品）
+  const collected = await collectCategoryV2({
+    call: callTool,
+    marketplace,
+    nodeIdPath: resolvedPath,
+    label: resolvedLabel,
+    limit: Number(limit) || 50,
+    month,
+    warnings,
   });
-  const distributions = Object.fromEntries(distributionResults);
+  const { nodeRow, distributions, products, meta } = collected;
+  if (!products.length) warnings.push('头部商品明细为空（asin_list），TopN 竞品与集中度只能依赖品牌 TopN 样本');
 
-  // 4) 头部商品（可选，失败不影响评分）
-  let products = [];
-  try {
-    const productPayload = await callTool('product_research', { request: { marketplace, nodeIdPath: resolvedPath, size: Math.max(10, Math.min(100, Number(limit) || 50)) } });
-    products = normalizeProducts(productPayload, Number(limit) || 50);
-  } catch (error) {
-    warnings.push('头部商品列表未取到（product_research）：' + String(error && error.message ? error.message : error));
+  // 3) 归一化
+  const effectiveMonth = meta.dataMonth || (month ? String(month) : '');
+  if (month && effectiveMonth && String(month) !== effectiveMonth) {
+    warnings.push('请求月份 ' + month + '，实际返回 ' + effectiveMonth + '（服务端按最新可用归档月返回）');
   }
-
-  // 5) 归一化 + 评分
   const market = buildMarket({
     provider,
     marketplace,
-    month: month || '',
+    month: effectiveMonth,
     nodeIdPath: resolvedPath,
     label: resolvedLabel,
     nodeRow,
@@ -139,7 +82,17 @@ export async function selectCategory({ providers, dataDir, outputRoot, provider 
     fetchedAt: new Date().toISOString(),
     warnings,
   });
-  market.rawMarketItems = marketItems.slice(0, 20);
+  market.dataMonth = effectiveMonth || null;
+  market.periodStart = meta.periodStart || null;
+  market.periodEnd = meta.periodEnd || null;
+  market.trendMetrics = meta.trendMetrics || [];
+  market.v2 = {
+    tools: ['category_search', 'category_report_detail', 'category_trend', 'category_top_list', 'category_demand_report', 'asin_list'],
+    report: meta.report,
+    demand: meta.demand || null,
+  };
+  market.demand = meta.demand || null;
+  market.rawMarketItems = [meta.report].filter(Boolean);
 
   const score = scoreMarket(market, { unitCost });
   if (unitCost === null || unitCost === undefined) warnings.push('未提供采购成本（unitCost），利润维度按价格带估算，仅供初筛；接入 1688 成本后请重跑');

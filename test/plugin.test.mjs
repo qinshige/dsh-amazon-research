@@ -76,6 +76,8 @@ test('apply 注册工具、系统提示与技能提供者', async () => {
     assert.match(sections[0].text, /100分/);
     assert.equal(loaded.content.startsWith('---'), false, '应剥离 frontmatter');
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    // apply() 里的运行登记自愈是 fire-and-forget，可能在建/删文件时与清理竞争，
+    // 触发 ENOTEMPTY/EBUSY；rm 自带重试可消除这个测试级 flake（不影响插件行为）。
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 20 });
   }
 });

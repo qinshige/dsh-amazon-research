@@ -338,12 +338,31 @@ function resolveReportMetrics(params) {
     }
     return null;
   })();
-  const totalUnits = (() => {
-    for (const candidate of [num(totals.units), brandUnitsSum, priceStats.totalUnits, sumRows(products, 'monthlySales')]) {
-      if (typeof candidate === 'number' && candidate > 0) return candidate;
+  // 记录口径来源：同一份报告里出现两个「样本月销量」时，必须能说清它们各自来自哪里。
+  const totalUnitsInfo = (() => {
+    const candidates = [
+      { value: num(totals.units), source: 'totals.units（类目汇总）' },
+      { value: brandUnitsSum, source: '品牌分布合计' },
+      { value: priceStats.totalUnits, source: '价格带分布合计' },
+      { value: sumRows(products, 'monthlySales'), source: 'Top 商品明细合计' },
+    ];
+    for (const candidate of candidates) {
+      if (typeof candidate.value === 'number' && candidate.value > 0) return candidate;
     }
-    return null;
+    return { value: null, source: '未取到' };
   })();
+  const totalUnits = totalUnitsInfo.value;
+  const productsUnitsSum = sumRows(products, 'monthlySales');
+  const consistency = {
+    totalUnitsSource: totalUnitsInfo.source,
+    productsUnitsSum,
+    brandUnitsSum,
+    priceUnitsSum: priceStats.totalUnits,
+    // 只在两个口径都取到且差异 >0.5% 时提示，避免把四舍五入当矛盾。
+    unitGap: totalUnits !== null && productsUnitsSum !== null && totalUnits > 0
+      ? Math.abs(totalUnits - productsUnitsSum) / totalUnits
+      : null,
+  };
   // 品牌行若只覆盖 Top-N 样本（distributions.brandCoverage='sample'），
   // 不能拿类目全量做分母——那会把 HHI 压到接近 0。此时按样本内份额计算，并标注 estimated。
   const brandCoverage = market && market.distributions && typeof market.distributions.brandCoverage === 'string'
@@ -539,6 +558,7 @@ function resolveReportMetrics(params) {
     nodeIdPath: String(market.nodeIdPath || ''),
     fetchedAt: String(market.fetchedAt || ''),
     totals: { products: num(totals.products), units: totalUnits, revenue: totalRevenue },
+    consistency,
     avgs: { price: avgPrice, rating: avgRating, ratings: avgRatings, units: num(avgs.units), revenue: num(avgs.revenue), bsr: num(avgs.bsr) },
     concentration: { productCr3, brandCr3, brandCr5, brandCr10, sellerCr3 },
     structure: structureValues,
@@ -577,6 +597,8 @@ function resolveReportMetrics(params) {
     warnings,
     scoreNotes,
     profit,
+    brandCoverage,
+    distNote: market && market.distributions && typeof market.distributions.note === 'string' ? market.distributions.note : '',
   };
 }
 
@@ -612,7 +634,7 @@ export function renderCategoryReport(params = {}) {
   const push = (...items) => lines.push(...items);
 
   push('# ' + view.label + '（' + view.site + '）品类选品分析报告', '');
-  push('> 数据来源：' + view.provider + ' ｜ 数据月份：' + (view.month || '—') + ' ｜ 报告生成：' + (view.generatedAt || '—'), '');
+  push('> 数据来源：' + view.provider + ' ｜ 数据月份：' + (view.month || '未显式指定（默认最近已就绪自然月，月度为厂商口径，非实时）') + ' ｜ 抓取时间：' + (view.fetchedAt || '未取到') + ' ｜ 报告生成：' + (view.generatedAt || '—'), '');
   push('---', '');
 
   // 一、结论摘要（结论先行）
@@ -626,6 +648,9 @@ export function renderCategoryReport(params = {}) {
     push('**未评分**：本次运行未提供评分结果，请先完成取数与五维评分。', '');
   }
   push('- **市场容量**：样本月销额 ' + fmtMoney(view.totals.revenue) + '，样本月销量 ' + fmtInt(view.totals.units) + '，在售商品 ' + fmtInt(view.totals.products) + '（抽样口径，见第七节）。');
+  if (view.consistency && view.consistency.unitGap !== null && view.consistency.unitGap > 0.005) {
+    push('  > 口径对账：样本月销量 ' + fmtInt(view.totals.units) + ' 来自 **' + view.consistency.totalUnitsSource + '**，Top 商品明细合计 ' + fmtInt(view.consistency.productsUnitsSum) + '，差异 ' + fmtPct(view.consistency.unitGap) + '。两个数不是同一个口径，不要混用；报告里出现第二个销量数字时会标注来源。');
+  }
   push('- **竞争格局**：Top3 品牌销量占比 ' + fmtPct(view.concentration.brandCr3) + '，Amazon 自营占比 ' + fmtPct(view.amazonRatio) + '，品牌 HHI ' + (view.hhiInfo ? fmtNum(view.hhiInfo.hhi, 2) + '（' + concentrationLevel(view.hhiInfo.hhi) + '）' : '—') + '。');
   push('- **价格与需求**：平均价格 ' + fmtMoney(view.avgs.price) + '，平均星级 ' + (num(view.avgs.rating) === null ? '—' : fmtNum(view.avgs.rating, 2)) + '，平均评论数 ' + fmtInt(view.avgs.ratings) + '，低评论销量占比 ' + (view.lowReview ? fmtPct(view.lowReview.share) + '（' + view.lowReview.source + '）' : '—') + '。');
   push('- **数据质量**：市场警告 ' + view.warnings.length + ' 条，评分备注 ' + view.scoreNotes.length + ' 条，缺失字段 ' + view.missing.length + ' 项，兜底维度 ' + view.missingDimensions + ' 个' + (view.dataQuality ? '（质量等级 ' + view.dataQuality + '）' : '') + '（见第七节）。');
@@ -703,8 +728,12 @@ export function renderCategoryReport(params = {}) {
   ]));
   push('');
   if (view.brandRows.length > 0) {
+    const brandShareLabel = view.brandCoverage === 'sample' ? 'Top10 内份额' : '销量占比';
     push('### 4.2 Top 品牌（最多 10 个，按' + (view.brandRevenueKey ? '月销额' : '月销量') + '）', '');
-    push(...markdownTable(['排名', '品牌', '商品数', '月销量', '月销额', '销量占比', '均价', '平均星级'], brandTableRows(view)));
+    push(...markdownTable(['排名', '品牌', '商品数', '月销量', '月销额', brandShareLabel, '均价', '平均星级'], brandTableRows(view)));
+    if (view.brandCoverage === 'sample') {
+      push('', '> 「Top10 内份额」的分母是列出的 Top10 品牌合计销量，不是类目全量销量；类目级集中度见 4.1。');
+    }
     push('');
   } else {
     push('### 4.2 Top 品牌', '', '（品牌分布与产品明细均缺失，无法列出 Top 品牌。）', '');
@@ -730,6 +759,7 @@ export function renderCategoryReport(params = {}) {
 
   // 五、价格带与评论结构
   push('## 五、价格带与评论结构', '');
+  if (view.distNote) push('> 分布口径：' + view.distNote + '。', '');
   push('### 5.1 价格带分布', '');
   if (view.priceStats.rows.length > 0) {
     push(...markdownTable(['价格带', '商品数', '月销量', '销量占比', '月销额', '销额占比'], view.priceStats.rows.map((row) => [
@@ -805,8 +835,9 @@ export function renderCategoryReport(params = {}) {
     ['类目', view.label],
     ['类目节点', view.nodeIdPath || '—'],
     ['数据抓取时间', view.fetchedAt || '—'],
+    ...(view.structure && view.structure.returnRatio !== null ? [['退货率口径', '选品指南针近 365 天（category_demand_report），非 30 天']] : []),
     ['报告生成时间', view.generatedAt || '—'],
-    ['样本口径', 'topNum 10 / size ' + (view.sampleSize !== null ? String(view.sampleSize) : '以 manifest.params.limit 为准')],
+    ['样本口径', '大盘 topN=10 / sampleCount=100；分布与品牌榜 topN=100；头部商品 limit=' + (view.sampleSize !== null ? String(view.sampleSize) : 'params.limit')],
   ]));
   push('');
   push('### 7.2 缺失字段清单', '');

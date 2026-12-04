@@ -62,7 +62,7 @@ function firstOf(obj, keys, fallback = null) {
   return fallback;
 }
 
-/** 从 product_node 响应里提取节点候选（带商品数的叶子优先） */
+/** 从 category_search 响应里提取节点候选（带商品数的叶子优先；v2 的 categoryId 即完整节点路径） */
 export function extractNodes(payload) {
   const items = itemsOf(payload);
   return items
@@ -76,7 +76,7 @@ export function extractNodes(payload) {
     .filter((node) => Boolean(node.nodeIdPath));
 }
 
-/** 在 market_research 的子市场列表里挑一行：优先 nodeIdPath 精确匹配，其次标签末尾匹配，最后取商品数最多的一行 */
+/** 从类目行里挑一行：优先 nodeIdPath 精确匹配，其次标签末尾匹配，最后取商品数最多的一行（v1 market_research 的遗留辅助，v2 不再需要） */
 export function pickMarketRow(items, { nodeIdPath, label } = {}) {
   if (!items.length) return null;
   if (nodeIdPath) {
@@ -102,9 +102,10 @@ export function normalizeDistribution(kind, payload) {
       units: num(firstOf(row, ['units', 'totalUnits']), 0) || 0,
       revenue: num(firstOf(row, ['revenue', 'totalRevenue']), 0) || 0,
     };
-    const unitsRatio = ratio01(firstOf(row, ['unitsRatio', 'totalUnitsRatio', 'salesRatio']));
-    const revenueRatio = ratio01(firstOf(row, ['revenueRatio', 'totalRevenueRatio']));
-    const asinRatio = ratio01(firstOf(row, ['asinRatio', 'productsRatio']));
+    // v1 用 unitsRatio/totalUnitsRatio，v2 的 category_trend 用 salesShare/revenueShare/productShare
+    const unitsRatio = ratio01(firstOf(row, ['unitsRatio', 'totalUnitsRatio', 'salesRatio', 'salesShare']));
+    const revenueRatio = ratio01(firstOf(row, ['revenueRatio', 'totalRevenueRatio', 'revenueShare']));
+    const asinRatio = ratio01(firstOf(row, ['asinRatio', 'productsRatio', 'productShare']));
     const common = { ...base, unitsRatio, revenueRatio, asinRatio };
     if (kind === 'brand') {
       return {
@@ -126,7 +127,7 @@ export function normalizeDistribution(kind, payload) {
   });
 }
 
-/** 构建归一化 Market。nodeRow 来自 market_research，distributions 为各工具原始返回 */
+/** 构建归一化 Market。nodeRow 来自类目汇总（v2 category_report_detail + trend 汇总），distributions 为各 metric 的 buckets */
 export function buildMarket({ provider, marketplace, month, nodeIdPath, label, nodeRow = {}, distributions = {}, products = [], fetchedAt, warnings = [] }) {
   const concentration = {
     top3ProductCrn: ratio01(firstOf(nodeRow, ['top3ProductCrn', 'top3ProductsCrn', 'top3ProductConcentration'])),
@@ -179,6 +180,13 @@ export function buildMarket({ provider, marketplace, month, nodeIdPath, label, n
       sellerType: normalizeDistribution('sellerType', distributions.sellerType),
       product: normalizeDistribution('product', distributions.product),
       demandTrend: normalizeDistribution('demandTrend', distributions.demandTrend),
+      // v2 新增的分布（9 类 metric 里的两个趋势/内容类）原样保留
+      apVideo: normalizeDistribution('apVideo', distributions.apVideo),
+      industrySales: normalizeDistribution('industrySales', distributions.industrySales),
+      shelfTrend: normalizeDistribution('shelfTrend', distributions.shelfTrend),
+      // 口径元信息：品牌榜只覆盖 TopN（sample），分桶来自 TopN 样本
+      brandCoverage: typeof distributions.brandCoverage === 'string' ? distributions.brandCoverage : 'full',
+      note: typeof distributions.note === 'string' ? distributions.note : '',
     },
     products,
     fetchedAt: fetchedAt || new Date().toISOString(),
@@ -187,7 +195,7 @@ export function buildMarket({ provider, marketplace, month, nodeIdPath, label, n
   return market;
 }
 
-/** 把 product_research 的产品行映射成统一 Product（字段容错） */
+/** 把 asin_list 的产品行映射成统一 Product（字段容错） */
 export function normalizeProducts(payload, limit = 100) {
   return itemsOf(payload)
     .slice(0, limit)

@@ -8,7 +8,7 @@
  *     新品占比、季节性、质量与退货、物流、供应链、侵权认证；
  *   - 第四部分「维度排除法」：趋势上升、新品占比、低评论占比、体量、差评可解决、
  *     认证专利、利润；
- *   - 一票否决：大类目、集中度 > 70%、评价壁垒 > 1 万、变体 > 3、专利风险、
+ *   - 一票否决：大类目、集中度 > 70%、评价壁垒 > 1 万、我方计划 SKU > 3、专利风险、
  *     易碎/抛货、净利率 < 15%、退货率 > 10% 且差评不可解决。
  *
  * 纪律：缺失字段一律记「未知」，不计入命中率分母，并在报告「待复核」里列出；
@@ -16,6 +16,7 @@
  */
 import { landedCost } from '../sourcing/cost-model.js';
 import { assessDataConfidence, buildEvidenceChain } from './evidence.js';
+import { analyzeMarketProof } from './market-proof.js';
 
 export const OK = '达标';
 export const WARN = '警戒';
@@ -68,9 +69,11 @@ const ALIASES = {
   offerUrl: ['1688链接', 'offerUrl'],
   adPct: ['广告占比', 'adPct', '广告占比%'],
   returnPct: ['退货率', 'returnPct'],
+  categoryReturnPct: ['类目退货率', 'categoryReturnPct', '类目退货比例'],
   commissionPct: ['佣金占比', 'commissionPct'],
   firstMileUSD: ['头程USD', 'firstMileUSD'],
   otherUSD: ['其他USD', 'otherUSD', '仓储其他USD'],
+  fbaExtraUSD: ['FBA附加费USD', '入库配置费USD', 'fbaExtraUSD'],
   brandConcentrationPct: ['品牌集中度%', '品牌集中度', 'brandConcentrationPct'],
   sellerConcentrationPct: ['卖家集中度%', '卖家集中度'],
   top10Reviews: ['前10评价数', 'top10Reviews', '类目前十评价数'],
@@ -79,7 +82,8 @@ const ALIASES = {
   trend: ['趋势', 'trend'],
   seasonality: ['季节性', 'seasonality'],
   fragile: ['易碎', 'fragile'],
-  variants: ['变体数', 'variants', '卖家精灵变体数'],
+  competitorVariants: ['竞品变体数', 'competitorVariants', '卖家精灵变体数', '变体数', 'variants'],
+  plannedSkuCount: ['我方计划SKU数', '计划SKU数', 'plannedSkuCount', '计划变体数'],
   patentRisk: ['专利风险', 'patentRisk'],
   certification: ['认证', 'certification', '认证要求'],
   supplierCount: ['供应商数', 'supplierCount'],
@@ -87,6 +91,23 @@ const ALIASES = {
   abaRank: ['ABA排名', 'abaRank', 'ABA'],
   netMarginInput: ['净利率', 'netMargin'],
   tier: ['档位'],
+  // 关税 / FBA 尺寸 / 退货处置 / 销售单位口径
+  htsCode: ['HTS编码', 'HTS', 'htsCode', '海关编码', 'HS编码'],
+  dutyRatePct: ['关税税率%', '关税税率', 'dutyRatePct', '合计关税%', '关税%', '关税'],
+  baseDutyPct: ['基础关税%', '基础关税', 'baseDutyPct', 'HTS基础税率%'],
+  section301Pct: ['301关税%', '301关税', '301', 'section301Pct', '加征关税%'],
+  dutyPerUnitUSD: ['每件关税USD', 'dutyPerUnitUSD'],
+  returnFeePerUnitUSD: ['退货处理费USD', 'returnFeePerUnitUSD', '退件处理费USD'],
+  returnRecoveryRate: ['退货残值率', 'returnRecoveryRate', '可二次销售比例'],
+  saleUnit: ['销售单位', 'saleUnit', '售卖单位'],
+  purchaseUnit: ['采购单位', 'purchaseUnit'],
+  material: ['材质', 'material', '材料'],
+  competitors: ['竞品清单', 'competitors', 'TOP竞品', 'Top竞品'],
+  keywords: ['关键词结构', 'keywords'],
+  reviews: ['评论明细', 'reviews', '差评原文'],
+  reviewThemes: ['差评主题', 'reviewThemes', '差评归类'],
+  trendMonths: ['趋势数据', 'trendMonths', '月度趋势'],
+  fto: ['FTO', 'FTO检索', 'fto', '专利检索'],
 };
 
 function rawOf(row, key) {
@@ -185,10 +206,14 @@ export function normalizeCandidate(row = {}) {
     unitPriceCNY: num(rawOf(row, 'unitPriceCNY')),
     offerUrl: str(rawOf(row, 'offerUrl')),
     adPct: ratio(rawOf(row, 'adPct')),
-    returnPct: ratio(rawOf(row, 'returnPct')),
+    // 退货率：采集表实测优先；只给了类目退货率时用它，并保留来源，避免「报告引用 10.1%、利润按 5% 算」。
+    returnPctInput: ratio(rawOf(row, 'returnPct')),
+    categoryReturnPct: ratio(rawOf(row, 'categoryReturnPct')),
+    returnPct: ratio(rawOf(row, 'returnPct')) ?? ratio(rawOf(row, 'categoryReturnPct')),
     commissionPct: ratio(rawOf(row, 'commissionPct')),
     firstMileUSD: num(rawOf(row, 'firstMileUSD')),
     otherUSD: num(rawOf(row, 'otherUSD')),
+    fbaExtraUSD: num(rawOf(row, 'fbaExtraUSD')),
     brandConcentrationPct: num(rawOf(row, 'brandConcentrationPct')),
     sellerConcentrationPct: num(rawOf(row, 'sellerConcentrationPct')),
     top10Reviews: num(rawOf(row, 'top10Reviews')),
@@ -197,7 +222,8 @@ export function normalizeCandidate(row = {}) {
     trend: str(rawOf(row, 'trend')),
     seasonality: str(rawOf(row, 'seasonality')),
     fragile: str(rawOf(row, 'fragile')),
-    variants: num(rawOf(row, 'variants')),
+    competitorVariants: num(rawOf(row, 'competitorVariants')),
+    plannedSkuCount: num(rawOf(row, 'plannedSkuCount')),
     patentRisk: str(rawOf(row, 'patentRisk')),
     certification: str(rawOf(row, 'certification')),
     supplierCount: num(rawOf(row, 'supplierCount')),
@@ -205,6 +231,25 @@ export function normalizeCandidate(row = {}) {
     abaRank: num(rawOf(row, 'abaRank')),
     netMarginInput: ratio(rawOf(row, 'netMarginInput')),
     tierInput: str(rawOf(row, 'tier')),
+    // 关税与费用
+    htsCode: str(rawOf(row, 'htsCode')),
+    dutyRatePct: num(rawOf(row, 'dutyRatePct')),
+    baseDutyPct: num(rawOf(row, 'baseDutyPct')),
+    section301Pct: num(rawOf(row, 'section301Pct')),
+    dutyPerUnitUSD: num(rawOf(row, 'dutyPerUnitUSD')),
+    returnFeePerUnitUSD: num(rawOf(row, 'returnFeePerUnitUSD')),
+    returnRecoveryRate: ratio(rawOf(row, 'returnRecoveryRate')),
+    // 销售单位口径：1688「只/件」vs Amazon「套/对/副」
+    saleUnit: str(rawOf(row, 'saleUnit')),
+    purchaseUnit: str(rawOf(row, 'purchaseUnit')),
+    material: str(rawOf(row, 'material')),
+    // 市场证据（竞品/关键词/差评/趋势/FTO）
+    competitors: row && Array.isArray(row.competitors) ? row.competitors : (rawOf(row, 'competitors') || null),
+    keywords: row && Array.isArray(row.keywords) ? row.keywords : (rawOf(row, 'keywords') || null),
+    reviews: row && Array.isArray(row.reviews) ? row.reviews : (rawOf(row, 'reviews') || null),
+    reviewThemes: row && Array.isArray(row.reviewThemes) ? row.reviewThemes : (rawOf(row, 'reviewThemes') || null),
+    trendMonths: row && Array.isArray(row.trendMonths) ? row.trendMonths : (rawOf(row, 'trendMonths') || null),
+    fto: row && row.fto && typeof row.fto === 'object' ? row.fto : (rawOf(row, 'fto') || null),
     raw: row,
   };
 }
@@ -239,12 +284,24 @@ export function computeMargin(c, { fx = 6.7, costFx = null, settleFx = 6.6, chan
     channel,
     priceCNY: purchaseCNY,
     weightG: c.weightG,
+    dims: c.dims,
     priceUSD: c.priceUSD,
     fbaFeeUSD: c.fbaFeeUSD ?? undefined,
     referralRate,
     adRate: c.adPct ?? undefined,
     returnRate: c.returnPct ?? undefined,
+    returnFeePerUnitUSD: c.returnFeePerUnitUSD ?? undefined,
+    returnRecoveryRate: c.returnRecoveryRate ?? undefined,
     otherUSD: c.otherUSD ?? undefined,
+    fbaExtraUSD: c.fbaExtraUSD ?? undefined,
+    htsCode: c.htsCode || undefined,
+    dutyRatePct: c.dutyRatePct ?? undefined,
+    baseDutyPct: c.baseDutyPct ?? undefined,
+    section301Pct: c.section301Pct ?? undefined,
+    dutyPerUnitUSD: c.dutyPerUnitUSD ?? undefined,
+    saleUnit: c.saleUnit || undefined,
+    purchaseUnit: c.purchaseUnit || undefined,
+    packUnits: c.packUnits ?? undefined,
     costFx: costRate,
     settleFx,
     profile,
@@ -254,8 +311,8 @@ export function computeMargin(c, { fx = 6.7, costFx = null, settleFx = 6.6, chan
   });
   if (!calc) return null;
   let { firstMileUSD, totalCostUSD, netProfitUSD, netMargin } = calc;
-  let source = purchaseSource + ' + 头程 + FBA + 佣金 + 广告 + 退货 + 其它（全成本）';
-  if (c.firstMileUSD !== null) {
+  let source = purchaseSource + ' + 头程 + FBA + 佣金 + 广告 + 退货 + 关税 + 其它（全成本）';
+  if (c.firstMileUSD !== null && calc.totalCostUSD !== null) {
     totalCostUSD = calc.totalCostUSD - calc.firstMileUSD + c.firstMileUSD;
     netProfitUSD = calc.priceUSD - totalCostUSD;
     netMargin = netProfitUSD / calc.priceUSD;
@@ -264,7 +321,14 @@ export function computeMargin(c, { fx = 6.7, costFx = null, settleFx = 6.6, chan
     calc.totalCostCNY = Number((totalCostUSD * calc.settleFx).toFixed(2));
     calc.netProfitCNY = Number((netProfitUSD * calc.settleFx).toFixed(2));
     calc.priceCNY_settle = Number((calc.priceUSD * calc.settleFx).toFixed(2));
-    source = '采购价 + 实测头程 + FBA + 佣金 + 广告 + 退货 + 其它（全成本）';
+    source = '采购价 + 实测头程 + FBA + 佣金 + 广告 + 退货 + 关税 + 其它（全成本）';
+  }
+  if (calc.netMargin === null) {
+    // 头程缺失或尺寸越过标准件上限（配送费未知）时，不拿 0 或小件费率凑净利率。
+    source = (calc.firstMileUSD === null ? '头程未取到可用报价' : '配送费未知（' + calc.fbaSizeLabel + '）')
+      + '，净利率无法计算：' + (calc.notes || []).join('；');
+  } else if (calc.incomplete) {
+    source += '；⚠ 缺 ' + calc.missingCosts.join('/') + '（净利率为未计该项口径）';
   }
   return {
     netMargin,
@@ -276,15 +340,30 @@ export function computeMargin(c, { fx = 6.7, costFx = null, settleFx = 6.6, chan
       firstMileUSD,
       fbaFeeUSD: calc.fbaFeeUSD,
       fbaEstimated: calc.fbaEstimated,
+      fbaMustVerify: calc.fbaMustVerify,
+      fbaSizeTier: calc.fbaSizeTier,
+      fbaSizeLabel: calc.fbaSizeLabel,
+      fbaSizeBlocking: calc.fbaSizeBlocking,
       commissionUSD: calc.referralUSD,
+      referralUSD: calc.referralUSD,
       adUSD: calc.adUSD,
       returnUSD: calc.returnUSD,
       otherUSD: calc.otherUSD,
+      fbaExtraUSD: calc.fbaExtraUSD,
+      dutyUSD: calc.dutyUSD,
+      duty: calc.duty,
+      dutySensitivity: calc.dutySensitivity,
+      returnSensitivity: calc.returnSensitivity,
+      returnModel: calc.returnModel,
+      unitBasis: calc.unitBasis,
       totalCostUSD,
       netProfitUSD,
       netMargin,
-      logisticsRatio: (firstMileUSD + calc.fbaFeeUSD) / calc.priceUSD,
-      purchaseRatio: calc.purchaseUSD / calc.priceUSD,
+      incomplete: calc.incomplete,
+      missingCosts: calc.missingCosts,
+      blocking: calc.blocking,
+      logisticsRatio: calc.logisticsRatio,
+      purchaseRatio: calc.purchaseRatio,
       // 双汇率口径：成本项按成本汇率折美元，利润额按结算汇率折人民币
       costFx: calc.costFx,
       settleFx: calc.settleFx,
@@ -292,6 +371,13 @@ export function computeMargin(c, { fx = 6.7, costFx = null, settleFx = 6.6, chan
       netProfitCNY: calc.netProfitCNY,
       priceCNY_settle: calc.priceCNY_settle,
       grossProfitCNY: calc.grossProfitCNY,
+      grossProfitUSD: calc.grossProfitUSD,
+      grossMargin: calc.grossMargin,
+      params: calc.params,
+      sources: calc.sources,
+      channel: calc.channel,
+      channelLabel: calc.channelLabel,
+      notes: calc.notes,
     },
   };
 }
@@ -316,6 +402,11 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   const marginInfo = computeMargin(c, { fx, costFx, settleFx, channel, profile, freight });
   const margin = marginInfo ? marginInfo.netMargin : null;
   const smallVolume = c.monthlySales !== null && c.monthlySales > 0 && c.monthlySales <= smallVolumeUnits;
+  // 市场证据（竞品/关键词/差评/趋势/FTO）：与利润同层，采购闸门和报告共用。
+  const preAdContributionUSD = marginInfo?.profit && marginInfo.netMargin !== null
+    ? (marginInfo.profit.netProfitUSD || 0) + (marginInfo.profit.adUSD || 0)
+    : null;
+  const marketProof = analyzeMarketProof(row, { preAdContributionUSD });
 
   const add = (item) => {
     checks.push(item);
@@ -352,6 +443,18 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
     classRisks.push('类目前 10 名评价数 ' + Math.round(c.top10Reviews) + ' > 10000，评价壁垒高，新链接起量慢');
   }
 
+  // 竞品清单：没有 Top N 拆解，「错位差异化」就只是口号，必须逐条画像。
+  if (!marketProof.competitors.ready) {
+    add(check('competitorTable', 1, '竞品 Top N 拆解', UNKNOWN, String(marketProof.competitors.count || 0) + ' 条', '需 ≥5 个竞品，含售价/评论数/上架时间；只用类目平均值无法定位打法'));
+  } else {
+    const cp = marketProof.competitors;
+    add(check('competitorTable', 1, '竞品 Top N 拆解', OK,
+      cp.count + ' 条｜售价中位 $' + (cp.priceMedian === null ? '—' : cp.priceMedian.toFixed(2))
+      + '｜评论中位 ' + (cp.reviewMedian === null ? '—' : Math.round(cp.reviewMedian))
+      + '｜6 个月内新品 ' + (cp.newEntrants6m === null ? '未取到' : cp.newEntrants6m + ' 个'),
+      '用于确定切入价格带与评论壁垒，不参与一票否决'));
+  }
+
   if (c.newProductPct === null) add(check('newShare', 5, '类目新品占比', UNKNOWN, '—'));
   else if (c.newProductPct >= 10 && c.newProductPct <= 25) add(check('newShare', 5, '类目新品占比', OK, c.newProductPct.toFixed(0) + '%', '10%–25%：仍有新卖家空间'));
   else if (c.newProductPct < 5) add(check('newShare', 5, '类目新品占比', BAD, c.newProductPct.toFixed(0) + '%', '阶层固化'));
@@ -367,6 +470,36 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   else if (c.abaRank >= 50000 && c.abaRank <= 400000) add(check('aba', 2, 'ABA 排名', WARN, String(Math.round(c.abaRank)), '偏离 10–20 万'));
   else add(check('aba', 2, 'ABA 排名', BAD, String(Math.round(c.abaRank)), '过大或过小'));
 
+  // 关键词结构：没有搜索量与 CPC，广告占比就是拍脑袋，盈亏平衡 CPC 也无从判断。
+  const kw = marketProof.keywords;
+  if (!kw.ready) {
+    add(check('keywordStructure', 2, '关键词结构（搜索量/CPC）', UNKNOWN,
+      kw.count ? kw.count + ' 个关键词，缺搜索量或 CPC' : '—',
+      '补主关键词月搜索量、CPC、首页评论中位数；三平台竞价差异大，必须用本站点数据'));
+  } else {
+    const breakEven = kw.breakEvenCpcAt8Pct;
+    add(check('keywordStructure', 2, '关键词结构（搜索量/CPC）',
+      kw.primary.abaRank !== null && kw.primary.abaRank > 1000000 ? WARN : OK,
+      kw.primary.keyword + '：月搜索 ' + Math.round(kw.primary.searchVolume)
+      + '｜CPC ' + (kw.weightedCpc === null ? '未取到' : '$' + kw.weightedCpc.toFixed(2))
+      + '｜盈亏平衡 CPC ' + (breakEven === null ? '未取到' : '$' + breakEven.toFixed(2)),
+      breakEven !== null && kw.weightedCpc !== null && kw.weightedCpc > breakEven
+        ? '实际 CPC 高于盈亏平衡 CPC：这个价位打不起广告，先改价/改成本'
+        : '仅作首轮出价边界；转化率变化后必须重算'));
+  }
+
+  // 单一月份截面 ≠ 趋势：至少 3 个月才能判断是在涨还是在退。
+  const tr = marketProof.trend;
+  if (!tr.ready) {
+    add(check('trendSeries', 2, '多周期趋势', UNKNOWN, tr.months ? tr.months + ' 个月' : '—', '补 ≥3 个月月销/价格/新上架数；单月截面不能当趋势'));
+  } else {
+    add(check('trendSeries', 2, '多周期趋势', tr.direction === '下降' ? WARN : OK,
+      tr.months + ' 个月｜销量 ' + (tr.direction || '—')
+      + '｜价格变化 ' + (tr.priceChange === null ? '未取到' : (tr.priceChange * 100).toFixed(0) + '%')
+      + '｜新上架变化 ' + (tr.newEntrantTrend === null ? '未取到' : tr.newEntrantTrend),
+      tr.direction === '下降' ? '近 3 个月下行，先查是季节性还是需求退潮' : '趋势与价格同步观察，每 7–14 天更新'));
+  }
+
   // 3) 价格区间 ----------------------------------------------------------
   if (c.priceUSD === null) add(check('priceBand', 3, '售价区间', UNKNOWN, '—'));
   else if (c.priceUSD >= 15 && c.priceUSD <= 45) add(check('priceBand', 3, '售价区间', OK, '$' + c.priceUSD.toFixed(2), '稳健价带'));
@@ -379,14 +512,39 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   else if (purchaseRatio <= 0.35) add(check('purchaseRatio', 3, '采购成本占售价', WARN, (purchaseRatio * 100).toFixed(0) + '%'));
   else add(check('purchaseRatio', 3, '采购成本占售价', BAD, (purchaseRatio * 100).toFixed(0) + '%', '抗风险能力差'));
 
+  // 销售单位口径：1688 按「只/件」报价、Amazon 按「套/对/副」售卖时，不填对齐件数会差整倍数。
+  const unitBasis = marginInfo?.profit?.unitBasis || null;
+  if (unitBasis && unitBasis.ambiguous) {
+    add(check('unitBasis', 3, '销售单位口径', BAD,
+      '销售「' + unitBasis.saleUnit + '」≠ 采购「' + unitBasis.purchaseUnit + '」，未填件数',
+      '补「包装对齐」件数（1 套 = 几件/几只），否则采购成本可能差 2–6 倍'));
+  } else if (unitBasis && unitBasis.packUnits) {
+    add(check('unitBasis', 3, '销售单位口径', OK, '1 ' + (unitBasis.saleUnit || '可售单位') + ' = ' + unitBasis.packUnits + ' ' + (unitBasis.purchaseUnit || '件'), '采购价已按可售单位折算'));
+  } else if (unitBasis && unitBasis.saleUnit) {
+    add(check('unitBasis', 3, '销售单位口径', UNKNOWN, unitBasis.saleUnit, '确认采购报价单位与售卖单位一致，并写进采集表'));
+  } else {
+    add(check('unitBasis', 3, '销售单位口径', UNKNOWN, '—', '写明销售单位（套/对/副）与采购单位（只/件）'));
+  }
+
   // 4) 评分与评价 --------------------------------------------------------
   if (c.rating === null) add(check('rating', 4, '评分星级', UNKNOWN, '—'));
   else if (c.rating >= 4.3) add(check('rating', 4, '评分星级', OK, c.rating.toFixed(1)));
   else if (c.rating >= 4.0) add(check('rating', 4, '评分星级', WARN, c.rating.toFixed(1)));
   else add(check('rating', 4, '评分星级', WARN, c.rating.toFixed(1), '低评分 = 质量/体验差异化入口'));
 
-  if (c.reviewPain) add(check('reviewPain', 7, '差评可解决性', OK, c.reviewPain, '已归纳出可解决差评点'));
-  else add(check('reviewPain', 7, '差评可解决性', UNKNOWN, '—', '未抓取差评，需补'));
+  const mined = marketProof.reviews;
+  if (c.reviewPain) {
+    add(check('reviewPain', 7, '差评可解决性', OK, c.reviewPain, '已归纳出可解决差评点'));
+  } else if (mined.themes.length > 0) {
+    const top = mined.themes.slice(0, 3).map((theme) => theme.label + '×' + theme.count).join('、');
+    add(check('reviewPain', 7, '差评可解决性', mined.ready ? OK : WARN,
+      top + (mined.negativeSampleSize ? '（差评样本 ' + mined.negativeSampleSize + ' 条）' : ''),
+      mined.ready
+        ? '已归类差评并给出改进入口；改动效果仍需样品实测'
+        : '差评样本不足：至少 10 条 1–3 星评论才能判断是普遍问题还是个例'));
+  } else {
+    add(check('reviewPain', 7, '差评可解决性', UNKNOWN, '—', '未抓取差评，需补 1–3 星评论并按主题归类'));
+  }
 
   // 6) 季节性 ------------------------------------------------------------
   if (!c.seasonality) add(check('seasonality', 6, '季节性', UNKNOWN, '—'));
@@ -394,19 +552,44 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   else add(check('seasonality', 6, '季节性', OK, c.seasonality));
 
   // 7) 质量、退货与变体 --------------------------------------------------
+  // 退货率口径必须能对账：采集表填 5%、类目报告写 10.1% 时，主表用的是哪一个要写清楚。
+  const returnFromCategoryOnly = c.returnPctInput === null && c.categoryReturnPct !== null;
+  if (c.returnPctInput !== null && c.categoryReturnPct !== null && Math.abs(c.returnPctInput - c.categoryReturnPct) > 0.01) {
+    add(check('returnRateBasis', 7, '退货率口径一致性', WARN,
+      '采集表 ' + (c.returnPctInput * 100).toFixed(1) + '%｜类目 ' + (c.categoryReturnPct * 100).toFixed(1) + '%',
+      '主表按采集表值测算，但类目值更高：按类目重算的净利率见退货敏感性，不要引用类目退货率却用低值算利润'));
+  } else if (returnFromCategoryOnly) {
+    add(check('returnRateBasis', 7, '退货率来源', OK, '类目退货率 ' + (c.returnPct * 100).toFixed(1) + '%', '未填采集表退货率，已用类目值；有实测后替换'));
+  }
   if (c.returnPct === null) add(check('returns', 7, '退货率', UNKNOWN, '—'));
   else if (c.returnPct <= 0.05) add(check('returns', 7, '退货率', OK, (c.returnPct * 100).toFixed(0) + '%'));
   else if (c.returnPct <= 0.10) add(check('returns', 7, '退货率', WARN, (c.returnPct * 100).toFixed(0) + '%'));
   else {
-    add(check('returns', 7, '退货率', BAD, (c.returnPct * 100).toFixed(0) + '%', '需重算利润'));
-    if (!c.reviewPain) veto('RETURNS', '退货率过高', '退货率 ' + (c.returnPct * 100).toFixed(0) + '% > 10% 且未归纳出可解决差评点');
+    add(check('returns', 7, '退货率', BAD, (c.returnPct * 100).toFixed(0) + '%', '需按 10%+ 重算利润，并确认退货件是否可二次销售'));
+    // 差评证据可以来自平铺文字，也可以来自已归类的主题；两者都算「有可解决点」。
+    const hasPainEvidence = Boolean(c.reviewPain) || marketProof.reviews.themes.length > 0;
+    if (!hasPainEvidence) veto('RETURNS', '退货率过高', '退货率 ' + (c.returnPct * 100).toFixed(0) + '% > 10% 且未归纳出可解决差评点');
   }
 
-  if (c.variants === null) add(check('variants', 7, '变体数', UNKNOWN, '—'));
-  else if (c.variants > 3) {
-    add(check('variants', 7, '变体数', BAD, String(c.variants), '新卖家不建议 > 3'));
-    veto('VARIANTS', '变体过多', '变体数 ' + c.variants + ' > 3');
-  } else add(check('variants', 7, '变体数', OK, String(c.variants)));
+  // 材质：201 不锈钢含锰、耐蚀性弱，潮湿柜体（厨房/卫浴）易起锈点，是差评与退货的头号来源。
+  if (!c.material) {
+    add(check('material', 7, '材质与使用环境', UNKNOWN, '—', '补材质牌号（如 201/304/冷轧钢）与表面处理'));
+  } else if (/201/.test(c.material)) {
+    add(check('material', 7, '材质与使用环境', WARN, c.material, '201 不锈钢耐蚀性弱：潮湿/厨房/卫浴场景易起锈；改 304 或明确标注使用环境'));
+  } else if (/304|316/.test(c.material)) {
+    add(check('material', 7, '材质与使用环境', OK, c.material, '304/316 耐蚀性可覆盖潮湿场景'));
+  } else {
+    add(check('material', 7, '材质与使用环境', WARN, c.material, '非不锈钢：需确认镀层、盐雾与承重测试'));
+  }
+
+  // 竞品 Listing 变体数反映竞争结构，不等于我方首发 SKU 数。库存否决只看我方计划。
+  if (c.competitorVariants === null) add(check('competitorVariants', 7, '竞品 Listing 变体数', UNKNOWN, '—'));
+  else add(check('competitorVariants', 7, '竞品 Listing 变体数', c.competitorVariants > 12 ? WARN : OK, String(c.competitorVariants), c.competitorVariants > 12 ? '竞品靠多变体聚合评价，需评估单 SKU 切入难度' : '仅作竞争结构参考'));
+  if (c.plannedSkuCount === null) add(check('plannedSkuCount', 7, '我方计划 SKU 数', UNKNOWN, '—', '必须与竞品变体数分开填写'));
+  else if (c.plannedSkuCount > 3) {
+    add(check('plannedSkuCount', 7, '我方计划 SKU 数', BAD, String(c.plannedSkuCount), '新卖家首发不建议 > 3'));
+    veto('PLANNED_SKUS', '首发 SKU 过多', '我方计划 SKU 数 ' + c.plannedSkuCount + ' > 3');
+  } else add(check('plannedSkuCount', 7, '我方计划 SKU 数', OK, String(c.plannedSkuCount)));
 
   // 8) 运输便利性 --------------------------------------------------------
   const logisticsRatio = marginInfo?.profit?.logisticsRatio ?? null;
@@ -414,6 +597,23 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   else if (logisticsRatio >= 0.10 && logisticsRatio <= 0.15) add(check('logistics', 8, '物流占售价', OK, (logisticsRatio * 100).toFixed(0) + '%'));
   else if (logisticsRatio <= 0.20) add(check('logistics', 8, '物流占售价', WARN, (logisticsRatio * 100).toFixed(0) + '%'));
   else add(check('logistics', 8, '物流占售价', BAD, (logisticsRatio * 100).toFixed(0) + '%', '> 20% 建议放弃'));
+
+  // FBA 尺寸分段：长条件（滑轨/杆/支架）最容易在这里被误判成小件。
+  const profit = marginInfo?.profit || null;
+  if (!profit || profit.fbaSizeTier === 'unknown') {
+    add(check('fbaSizeTier', 8, 'FBA 尺寸分段', UNKNOWN, '尺寸未取到',
+      '补包装长宽高（cm）；长边 >18in 即越过大号标准件，费率与仓储费结构完全不同'));
+  } else if (profit.fbaSizeBlocking) {
+    add(check('fbaSizeTier', 8, 'FBA 尺寸分段', BAD, profit.fbaSizeLabel,
+      '进入大件/超大件：配送费未计，必须用费用预览器按实测包装复算，另计入库配置费与仓储费'));
+  } else if (profit.fbaSizeTier === 'large_bulky' || profit.fbaSizeTier === 'oversize') {
+    add(check('fbaSizeTier', 8, 'FBA 尺寸分段', WARN, profit.fbaSizeLabel + '｜配送费 $' + (profit.fbaFeeUSD ?? '未取到'),
+      '大件分段：已按给定配送费计入，但仓储、入库配置费与旺季附加费仍需单列；长条件优先考虑组合装/改短/FBM'));
+  } else {
+    add(check('fbaSizeTier', 8, 'FBA 尺寸分段', profit.fbaMustVerify ? WARN : OK,
+      profit.fbaSizeLabel + '｜配送费 $' + (profit.fbaFeeUSD ?? '未取到'),
+      profit.fbaMustVerify ? '分段已越过小号标准件：费率需用费用预览器确认，不要沿用旧报价' : '与重量档一致'));
+  }
 
   if (c.fragile && riskText(c.fragile)) {
     add(check('fragile', 8, '易碎 / 抛货', BAD, c.fragile, '头程与退货风险高'));
@@ -427,6 +627,16 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
     add(check('oversize', 8, '大件抛货', BAD, Math.round(c.weightG) + 'g', '> 2kg 头程/FBA 费用高'));
     veto('OVERSIZE', '大件抛货', '单件 ' + Math.round(c.weightG) + 'g > 2000g');
   }
+  const hasAllDims = c.dims.lengthCm > 0 && c.dims.widthCm > 0 && c.dims.heightCm > 0;
+  if (!hasAllDims) add(check('dimensionIntegrity', 8, '包装尺寸证据', UNKNOWN, '—', '需实测包装长宽高（cm）'));
+  else {
+    const dimensionalWeightG = (c.dims.lengthCm * c.dims.widthCm * c.dims.heightCm) / 5;
+    const ratioToScale = c.weightG && c.weightG > 0 ? dimensionalWeightG / c.weightG : null;
+    const suspicious = ratioToScale !== null && ratioToScale > 4;
+    add(check('dimensionIntegrity', 8, '包装尺寸证据', suspicious ? WARN : OK,
+      c.dims.lengthCm + '×' + c.dims.widthCm + '×' + c.dims.heightCm + 'cm',
+      suspicious ? '体积重约为实重 ' + ratioToScale.toFixed(1) + ' 倍；可能发生 inch/cm 重复换算或未填包装尺寸，必须复测后再采购' : '按 cm 原样使用；不做二次单位换算'));
+  }
 
   // 9) 供应链 ------------------------------------------------------------
   if (c.supplierCount === null) add(check('supplyChain', 9, '供应商数量', UNKNOWN, '—', '需人工确认工厂资源'));
@@ -434,6 +644,18 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   else add(check('supplyChain', 9, '供应商数量', WARN, String(c.supplierCount), '单一供应风险'));
 
   // 10) 侵权 / 认证 ------------------------------------------------------
+  // FTO：软关（缓冲阻尼）等结构是专利重灾区，必须逐项给出检索结论。
+  const fto = marketProof.fto;
+  if (fto.blocked) {
+    add(check('fto', 10, 'FTO 逐项检索', BAD, fto.status, '检索命中侵权风险：先做规避设计或换款，不要上架'));
+    veto('FTO', 'FTO 检索命中风险', fto.status);
+  } else if (!fto.complete) {
+    add(check('fto', 10, 'FTO 逐项检索', UNKNOWN, fto.status,
+      '缺 ' + (fto.missing.join('、') || '检索结论') + '；未完成检索不能按「无风险」计'));
+  } else {
+    add(check('fto', 10, 'FTO 逐项检索', OK, '外观/实用新型/商标/图片版权均无阻断', '检索时间 ' + fto.searchedAt));
+  }
+
   if (!c.patentRisk) add(check('patent', 10, '专利/商标风险', UNKNOWN, '—', '必须人工查 WIPO / 商标'));
   else if (isPendingValue(c.patentRisk)) add(check('patent', 10, '专利/商标风险', UNKNOWN, c.patentRisk, '尚未完成检索，不能按「无风险」计'));
   else if (riskText(c.patentRisk)) {
@@ -448,7 +670,18 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
   } else add(check('certification', 10, '认证要求', WARN, c.certification, '需确认证书是否拿得到'));
 
   // 11) 利润 -------------------------------------------------------------
-  if (margin === null) add(check('netMargin', 11, '净利率', UNKNOWN, '—'));
+  // 关税：没有 HTS 税率就不是完整利润；主表按 0 计只是「未计关税」口径。
+  if (!profit || !profit.duty || profit.duty.missing) {
+    add(check('duty', 11, '关税 / HTS', UNKNOWN,
+      profit?.duty?.htsCode || '—',
+      '补 HTS 编码与实际税率（基础税率 + 301 加征）；报告已给出 7.5% / 25% 敏感性，但不能替代真实税率'));
+  } else {
+    add(check('duty', 11, '关税 / HTS', OK,
+      (profit.duty.htsCode || '未填 HTS') + '｜' + (profit.duty.rate * 100).toFixed(1) + '%｜$' + (profit.dutyUSD ?? 0).toFixed(2),
+      profit.duty.source));
+  }
+
+  if (margin === null) add(check('netMargin', 11, '净利率', UNKNOWN, '—', marginInfo?.source || '缺售价/采购价/配送费'));
   else if (margin > 0.30) add(check('netMargin', 11, '净利率', OK, (margin * 100).toFixed(1) + '%', marginInfo.source));
   else if (margin > 0.25) add(check('netMargin', 11, '净利率', WARN, (margin * 100).toFixed(1) + '%', smallVolume ? '小体量需 > 30%' : '过主红线 25%，未到 30%'));
   else if (margin >= 0.15) add(check('netMargin', 11, '净利率', WARN, (margin * 100).toFixed(1) + '%', '15%–25%：只能靠体量'));
@@ -514,6 +747,7 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
     checks,
     judgedCount: judged.length,
     hitRate,
+    marketProof,
     vetoes: evidenceChain.vetoes,
     classRisks,
     evidenceChain,
@@ -538,12 +772,28 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
       packUnits: c.packUnits,
       packAligned: Boolean(c.unitPriceCNY !== null && c.packUnits),
       weightG: c.weightG,
+      dims: c.dims,
+      htsCode: c.htsCode || null,
+      dutyRatePct: c.dutyRatePct,
+      section301Pct: c.section301Pct,
+      dutyPerUnitUSD: c.dutyPerUnitUSD,
+      returnFeePerUnitUSD: c.returnFeePerUnitUSD,
+      returnRecoveryRate: c.returnRecoveryRate,
+      saleUnit: c.saleUnit || null,
+      purchaseUnit: c.purchaseUnit || null,
+      material: c.material || null,
+      plannedSkuCount: c.plannedSkuCount,
+      competitorVariants: c.competitorVariants,
       fbaFeeUSD: c.fbaFeeUSD,
       adPct: c.adPct,
       returnPct: c.returnPct,
+      returnPctInput: c.returnPctInput,
+      categoryReturnPct: c.categoryReturnPct,
+      returnFromCategoryOnly: c.returnPctInput === null && c.categoryReturnPct !== null,
       commissionPct: c.commissionPct,
       firstMileUSD: c.firstMileUSD,
       otherUSD: c.otherUSD,
+      fbaExtraUSD: c.fbaExtraUSD,
       brandConcentrationPct: c.brandConcentrationPct,
       top10Reviews: c.top10Reviews,
       newProductPct: c.newProductPct,
@@ -564,7 +814,8 @@ export function evaluateCandidate(row, { fx = 6.7, costFx = null, settleFx = 6.6
 /** 批量体检：排序（档位优先、净利率次之）+ 汇总（分档、共性短板、待复核项）。 */
 export function evaluateBatch(rows, opts = {}) {
   const list = Array.isArray(rows) ? rows : [];
-  const results = list.map((row) => evaluateCandidate(row, opts));
+  // 保留源行索引：排序后仍能把闸门证据精确绑定回原始行，避免重复/空 ASIN 串证据。
+  const results = list.map((row, sourceIndex) => ({ ...evaluateCandidate(row, opts), sourceIndex }));
   const channelId = opts.channel || 'amazon-fba';
   const order = { '一档': 0, '二档': 1, '三档': 2, '待复核': 3, '淘汰': 4 };
   results.sort((a, b) => {

@@ -1,0 +1,51 @@
+{
+  "runId": "20261204_选品体检_US",
+  "kind": "selection",
+  "title": "选品体检",
+  "site": "US",
+  "marketplace": "US",
+  "platform": "amazon",
+  "provider": "五金蓝海类目大盘扫描（卖家精灵 market_research + product_research，2026-12-04）",
+  "createdAt": "2026-12-03T16:29:05.954Z",
+  "generatedAt": "2026-12-03T16:29:05.954Z",
+  "count": 5,
+  "tiers": {
+    "一档": 0,
+    "二档": 0,
+    "三档": 0,
+    "待复核": 0,
+    "淘汰": 5
+  },
+  "avgMargin": null,
+  "nodeIdPath": "",
+  "category": "",
+  "profile": "beginner",
+  "channel": "amazon-fba",
+  "inputHash": "sha256:a3df0b20f056b93e5d35c09790af793c5791eb9c52264c01aa6d0b7440dea89d",
+  "costFx": 6.6587,
+  "settleFx": 6.6587,
+  "costProfile": {
+    "referralRate": 0.15,
+    "adRate": 0.1,
+    "returnRate": 0.05,
+    "otherUSD": 0,
+    "freightMode": "sea",
+    "source": "partial",
+    "provided": [
+      "referralRate"
+    ]
+  },
+  "freight": {
+    "mode": "sea",
+    "label": "海运",
+    "perKgCNY": null,
+    "source": "missing",
+    "transitDays": "未取到",
+    "note": "未取到头程报价；请提供目标线路的 CNY/kg 报价或物流接口，不能据此计算净利。",
+    "fetchedAt": null,
+    "quotedAt": null,
+    "endpoint": null,
+    "rates": null
+  },
+  "engine": "selection-v2-operator"
+}

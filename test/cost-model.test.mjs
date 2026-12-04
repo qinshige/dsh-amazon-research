@@ -52,7 +52,7 @@ test('landedCost：notes 逐项标注「实测值 / 估算值」', () => {
   assert.match(joined, /头程 ¥18\/kg（估算值/);
   assert.match(joined, /FBA 配送费 \$3\.22（估算值/);
   assert.match(joined, /广告 10\.00%（估算值/);
-  assert.match(joined, /退货损耗 5\.00%（估算值/);
+  assert.match(joined, /退货：按 5\.00% 退款损失（估算值/);
   assert.match(joined, /仓储\/其它 \$0\.00（用户口径/);
 });
 
@@ -72,7 +72,7 @@ test('landedCost：缺售价或采购价返回 null（不编造数据）', () =>
 test('landedCost：退货率可传真实子市场退货率（标注实测值）', () => {
   const result = landedCost({ priceCNY: 5, weightG: 100, priceUSD: 27.04, returnRate: 0.1611, sources: { return: '实测值' } });
   closeTo(result.returnUSD, 27.04 * 0.1611, 0.001, '退货$');
-  assert.match(result.notes.join('\n'), /退货损耗 16\.11%（实测值/);
+  assert.match(result.notes.join('\n'), /退货：按 16\.11% 退款损失（实测值/);
 });
 
 test('estimateFbaFee：按件重落在美国站小号标准件档位（估算值）', () => {

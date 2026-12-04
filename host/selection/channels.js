@@ -53,7 +53,7 @@ export const CHANNELS = Object.freeze([
     id: 'new-releases',
     part: '站内',
     name: 'New Releases 新品榜单',
-    purpose: '发现近 90 天新趋势与新款式，用来给老品做微创新',
+    purpose: '发现近阶段的新趋势与新款式，用来给老品做微创新；上架时间需另取证',
     path: '/gp/new-releases',
     fields: ['ASIN', '标题', '品牌', '上架时间', '售价', '评论数', '排名变化'],
     caution: '不建议直接照抄新品榜；同款链接已多、价格易卷、小心「杀猪盘」与专利 TRO',
@@ -101,7 +101,7 @@ export const CHANNELS = Object.freeze([
     purpose: '看搜索词涨跌幅，判断需求趋势与载体热度',
     path: null,
     fields: ['关键词', '搜索排名', '搜索量', '环比/同比增长', '点击集中度'],
-    caution: 'ABA 排名看 10–20 万区间；关键词工具未接通时用卖家精灵网页/后台导出',
+    caution: 'ABA 排名、搜索量和趋势要结合类目体量比较，不用固定排名区间替代判断；工具未接通时用卖家精灵网页/后台导出',
   },
 ]);
 
@@ -157,13 +157,13 @@ export const STRATEGIES = Object.freeze([
     steps: [
       '把中国供应链成熟、美国已验证的品搬到目标站点',
       '核对目的国习俗、专利、配送覆盖',
-      '用同 nodeIdPath 在目标站点重跑类目数据',
+      '用同 nodeIdPath 在目标 Amazon 站点重跑类目数据；沙特销售平台固定走 Trendyol.sa 独立流程',
     ],
     dataNeeded: ['源站点类目', '目标站点类目', '合规差异'],
     tool: 'research_category_select（marketplace 切换）',
     applicable: (signals) => (signals.marketplace && signals.marketplace !== 'US'
       ? { status: '推荐', why: '当前就在非美站点，可直接比对美国站数据' }
-      : { status: '可选', why: '美国站跑通后再考虑复制到 CA/AE/SA 等站点' }),
+      : { status: '可选', why: '美国站跑通后可复制到 CA/AE 等 Amazon 站点；沙特不沿用 Amazon 模型' }),
   },
   {
     id: 'related',
@@ -192,7 +192,7 @@ export const STRATEGIES = Object.freeze([
   {
     id: 'high-price',
     name: '高单价选品',
-    steps: ['售价 $50–120、采购 ¥50–150、配送费 ≤ $15–20', '用高客单避开价格战', '确认资金与售后能力'],
+    steps: ['先确认高客单需求与可解释的价值差异', '按实际采购、头程、履约、获客和退货成本做贡献利润压力测试', '确认资金占用、交期与售后能力'],
     dataNeeded: ['价格带分布', '采购价', 'FBA 费'],
     tool: 'research_category_select + research_unit_cost',
     applicable: (signals) => (signals.avgPrice !== null && signals.avgPrice > 45
@@ -205,7 +205,7 @@ export const STRATEGIES = Object.freeze([
     steps: ['新站点：中东、加拿大、爱尔兰等', '换代品：手机电器、汽车/新能源、VR/无人机/3D 打印', '提前布局、关注类目排名爬升'],
     dataNeeded: ['目标站点', '新技术类目'],
     tool: 'research_category_select（marketplace）',
-    applicable: (signals) => (['AE', 'SA', 'CA', 'MX', 'BR'].includes(signals.marketplace)
+    applicable: (signals) => (['AE', 'CA', 'MX', 'BR'].includes(signals.marketplace)
       ? { status: '推荐', why: '当前站点属于新兴/低竞争站点' }
       : { status: '可选', why: '需要额外验证合规与物流覆盖' }),
   },
@@ -222,12 +222,12 @@ export const STRATEGIES = Object.freeze([
 /** 十维数据清单（与 kpis.js 的检查项一一对应，供报告引用）。 */
 export const DIMENSION_CHECKLIST = Object.freeze([
   { no: 1, name: '市场容量与竞争热度', kpi: 'Top100 月销 10–30 万；品牌集中度 < 50%；前 10 评价 < 1000；利润率 > 30%', source: '卖家精灵类目 + ABA' },
-  { no: 2, name: '产品趋势', kpi: '近三年搜索趋势不衰退；ABA 排名 10–20 万', source: 'Google Trends / ABA / 卖家精灵' },
+  { no: 2, name: '产品趋势', kpi: '多周期搜索趋势不衰退；ABA/搜索量按类目体量与历史相对变化判断', source: 'Google Trends / ABA / 卖家精灵' },
   { no: 3, name: '价格区间', kpi: '避开无利润基本消费带；主攻 $15–45 或高单价带', source: '价格带分布 + 竞品售价' },
   { no: 4, name: '评分数量与星级', kpi: '前 10 评价 < 1000；低评分可作差异化入口', source: '商品详情页 / 评论' },
   { no: 5, name: '新品占有率', kpi: '新品占比 10%–25%；半年–一年新品有销量', source: '上架时间分布' },
   { no: 6, name: '季节性 / 节日性', kpi: '优先全年平稳款；节日品单独设备货节奏', source: 'Google Trends / 类目历史' },
-  { no: 7, name: '质量、退货与变体', kpi: '退货率 < 5%；差评点可解决；变体 ≤ 3', source: '评论 / 退货率 / 变体' },
+  { no: 7, name: '质量、退货与变体', kpi: '退货率与质量风险可控；差评点可验证改进；初批我方计划 SKU ≤ 3，竞品变体仅作竞争参考', source: '评论 / 退货率 / 计划 SKU / 竞品变体' },
   { no: 8, name: '运输便利性', kpi: '非易碎非抛货；物流占售价 10%–15%，> 20% 放弃', source: '件重尺寸 / FBA 费' },
   { no: 9, name: '供应链优势', kpi: '至少 2 家供应商；能配合微创新与账期', source: '1688 / 工厂' },
   { no: 10, name: '侵权、认证与类目审核', kpi: '无专利/商标风险；认证拿得到；非受限类目', source: 'WIPO / 商标局 / 平台规则' },
@@ -270,10 +270,11 @@ export function buildSelectionPlan({ marketplace = 'US', category = '', nodeIdPa
 
   const nextActions = [
     '1) 从榜单/热搜里取候选 ASIN（或用类目报告 Top 商品），整理成采集表（模板见 assets/selection-table-template.csv）',
-    '2) 调 research_product_select（action=screen）做十维持检、一票否决与分档',
-    '3) 对一档/二档候选调 research_unit_cost 采 1688 真实采购价，重算净利率',
-    '4) 人工核查 WIPO 外观/发明/实用新型与商标，确认认证与类目审核',
-    '5) 按差异化清单改包装/组合/主图，小批量测款后再放量',
+    '2) 补关键词搜索量、CPC、关键词首页评论分布和目标广告/自然排名路线，先证明可进入',
+    '3) 调 research_unit_cost 采 1688 详情页阶梯价，锁定精确 SKU、报价日期、MOQ、包装和头程证据',
+    '4) 调 research_product_select（action=screen）做十维体检与采购闸门；未知证据只暂停，不批准下单',
+    '5) 对样品候选做 3 家供应商、每家 2–3 件的统一 QC；人工完成 FTO/商标与合规复核',
+    '6) 只在样品、物流、合规和压力利润通过后上 1 个主 SKU、50–100 件小批量；达到测试阈值后才补货',
   ];
 
   return {

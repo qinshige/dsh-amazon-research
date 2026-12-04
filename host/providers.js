@@ -8,11 +8,11 @@ export const PROVIDER_DEFS = {
   sellersprite: {
     id: 'sellersprite',
     label: '卖家精灵 SellerSprite',
-    url: 'https://mcp.sellersprite.com/mcp',
+    url: 'https://mcp.sellersprite.com/v2/mcp',
     auth: 'header',
     headerName: 'secret-key',
     keyRef: 'SELLERSPRITE_SECRET_KEY',
-    capabilities: ['market', 'product', 'keyword', 'review', 'traffic', 'aba', 'trademark'],
+    capabilities: ['market', 'product', 'keyword', 'review', 'traffic', 'aba', 'trend'],
     docs: 'https://www.sellersprite.com',
     platforms: ['amazon'],
   },
@@ -108,14 +108,25 @@ export class Providers {
     try {
       const client = await this._client(id);
       const started = Date.now();
-      await client.listTools();
+      const toolList = await client.listTools();
+      const latencyMs = Date.now() - started;
+      // quota_remaining 不扣次数：顺手把剩余额度一起报出来，省得用户单独查一次。
+      let quota = null;
+      if (toolList.some((t) => t.name === 'quota_remaining')) {
+        try {
+          const q = await client.callTool('quota_remaining', {});
+          quota = { remainingUnits: q?.remainingUnits ?? null, limitedByMainBalance: q?.limitedByMainBalance ?? null, note: q?.note ?? null };
+        } catch { quota = null; }
+      }
       return {
         id,
         label: def.label,
         configured: true,
         ok: true,
-        latencyMs: Date.now() - started,
+        latencyMs,
+        toolCount: toolList.length,
         capabilities: def.capabilities,
+        quota,
         stats: client.stats,
         lastError: null,
       };

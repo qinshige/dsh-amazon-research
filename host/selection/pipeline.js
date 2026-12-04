@@ -12,9 +12,11 @@ import { suggestDifferentiation } from './differentiate.js';
 import { buildDecisionBrief, coachFor, compareChannels } from './brief.js';
 import { decide, evaluateProfileFit, getProfile } from './profiles.js';
 import { analyzeSegments } from './segments.js';
+import { buildOperatorDecision } from './operator.js';
 import { renderDataReport, renderSelectionReport, renderSelectionCsv, sensitivity } from './report.js';
 import { getFx } from '../fx.js';
 import { resolveCostProfile } from '../sourcing/cost-profile.js';
+import { resolveChannel } from '../sourcing/channels.js';
 import { getFreight } from '../sourcing/freight.js';
 
 /** 最小 RFC4180 CSV 解析（支持引号、逗号、换行、BOM）。 */
@@ -99,6 +101,7 @@ function slimResult(item) {
     vetoes: item.vetoes,
     unknown: item.unknown,
     checks: item.checks,
+    operatorDecision: item.operatorDecision,
     differentiation: item.differentiation,
   };
 }
@@ -154,8 +157,14 @@ export async function screenCandidates({
   const effectiveCostFx = fxCfg.costFx;
   const effectiveSettleFx = fxCfg.settleFx;
 
-  // 成本口径档：佣金 6% / 广告 10% / 退货 5% / 其它 0（用户口径，可覆盖）。
-  const profileCfg = resolveCostProfile(costProfile || {});
+  // 未显式填写佣金时使用所选渠道默认费率；用户显式 costProfile 仍优先。
+  // 避免 Amazon 主测算继承通用成本档的 6%，也避免 TikTok 对照继承 Amazon 的 15%。
+  const channelModel = resolveChannel(channel);
+  const requestedProfile = costProfile && typeof costProfile === 'object' ? costProfile : {};
+  const profileCfg = resolveCostProfile({
+    ...requestedProfile,
+    referralRate: requestedProfile.referralRate ?? channelModel.referralRate,
+  });
 
   // 头程运价：手动报价优先，其次实时接口；缺失不套内置估算。
   const freightCfg = await getFreight({
@@ -169,12 +178,14 @@ export async function screenCandidates({
   const prof = getProfile(profile);
   const batch = evaluateBatch(list, { fx: effectiveCostFx, costFx: effectiveCostFx, settleFx: effectiveSettleFx, channel, profile: profileCfg, freight: freightCfg });
   for (const item of batch.results) {
+    const raw = Number.isInteger(item.sourceIndex) ? (list[item.sourceIndex] || {}) : {};
     item.profileFit = evaluateProfileFit(item, prof, channel);
     item.decision = decide(item, item.profileFit, prof);
     item.differentiation = suggestDifferentiation(item);
     if (item.profit) item.sensitivity = sensitivity(item.profit);
     item.brief = buildDecisionBrief({ candidate: item, profile: prof, targetMonthlyUnits, fx: effectiveCostFx });
     item.brief.channels = compareChannels(item, { fx: effectiveCostFx, costFx: effectiveCostFx, settleFx: effectiveSettleFx, profile: profileCfg, freight: freightCfg });
+    item.operatorDecision = buildOperatorDecision(item, raw, { profile: prof, targetMonthlyUnits, freight: freightCfg });
     item.coach = coachFor(item, item.brief);
   }
   batch.segmentAnalysis = analyzeSegments({ rows: list, channel, fx: effectiveCostFx, costFx: effectiveCostFx, settleFx: effectiveSettleFx, profile: prof, costProfile: profileCfg, freight: freightCfg });
@@ -184,6 +195,8 @@ export async function screenCandidates({
     先补数: batch.results.filter((item) => item.decision.decision === '先补数').length,
     不做: batch.results.filter((item) => item.decision.decision === '不做').length,
   };
+  batch.summary.operatorStages = Object.fromEntries([...new Set(batch.results.map((item) => item.operatorDecision.stage))]
+    .map((stage) => [stage, batch.results.filter((item) => item.operatorDecision.stage === stage).length]));
 
   const generatedAt = new Date().toISOString();
   const inputHash = inputFingerprint(list);
@@ -242,7 +255,7 @@ export async function screenCandidates({
     settleFx: effectiveSettleFx,
     costProfile: profileCfg,
     freight: freightCfg,
-    engine: 'selection-v1',
+    engine: 'selection-v2-operator',
   };
   const scores = {
     inputHash,
@@ -253,7 +266,7 @@ export async function screenCandidates({
   const provenance = {
     runId: run.runId,
     generatedAt,
-    engine: 'selection-v1',
+    engine: 'selection-v2-operator',
     profile: prof.id,
     channel,
     title,
@@ -270,8 +283,21 @@ export async function screenCandidates({
     inputCount: list.length,
     // 原始输入行原样保存：报告里任何数字都可以回到这里核对。
     inputs: list,
+    // 紧凑索引只存证据指针与闸门状态；详情分别回看 inputs/sourceIndex 与 results/resultIndex，避免再复制整份原始行。
+    evidenceIndex: batch.results.map((item, resultIndex) => ({
+      asin: item.asin,
+      sourceIndex: item.sourceIndex,
+      resultIndex,
+      rawInputRef: 'inputs[' + item.sourceIndex + ']',
+      resultRef: 'results[' + resultIndex + ']',
+      listingUrl: item.provenance?.listingUrl || null,
+      offerUrl: item.provenance?.offerUrl || null,
+      collectedAt: item.provenance?.collectedAt || null,
+      gateStatus: Object.fromEntries((item.operatorDecision?.gates || []).map((gate) => [gate.id, gate.status])),
+    })),
     results: batch.results.map((item) => ({
       asin: item.asin,
+      sourceIndex: item.sourceIndex,
       tier: item.tier,
       margin: item.margin,
       hitRate: item.hitRate,
@@ -282,6 +308,7 @@ export async function screenCandidates({
       provenance: item.provenance,
       inputs: item.inputs,
       profit: item.profit,
+      operatorDecision: item.operatorDecision,
     })),
   };
   const artifacts = await writeArtifacts(run, {

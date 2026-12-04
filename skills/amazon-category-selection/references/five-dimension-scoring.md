@@ -52,7 +52,7 @@ normalized = total / 92 × 100
 ## 3. 市场规模（20 分）
 
 **指标**：样本月销额 `Market.totals.revenue`（抽样合计，不是全类目 GMV，也不是固定 Top100；真实样本 N 以 `manifest.params.limit` 为准）。
-**来源**：`market_research.totalRevenue` → `totals.revenue`；`inputs.revenueSource` 记录推导方式。
+**来源**：`category_report_detail.totalRevenue`（v2）→ `totals.revenue`；`inputs.revenueSource` 记录推导方式。
 
 | 条件（严格大于） | 得分 |
 | --- | --- |
@@ -89,7 +89,7 @@ normalized = total / 92 × 100
 ## 5. 竞争烈度（标准 20，实际最高 18）
 
 **指标**：Top3 品牌销量占比 `concentration.top3BrandCrn`（0~1，销量口径）。
-**来源**：`market_research.top3BrandCrn` → `Market.concentration.top3BrandCrn`。
+**来源**：`category_top_list(dimension=brand)` 的 `revenueShare` 前 3 之和 → `Market.concentration.top3BrandCrn`（v1 的 `top3BrandCrn` 已下线）。
 
 | 条件（严格小于） | 得分 | 解读 |
 | --- | --- | --- |
@@ -211,7 +211,7 @@ extraCostPerUnit 缺省 0（当前高层工具未暴露，按 0 处理）
       "max": 20,
       "normalized": 100,
       "detail": "样本月销额 $18.6M，规模档位最高",
-      "inputs": { "revenue": 18600000, "revenueSource": "market_research.totalRevenue", "tier": ">10M" }
+      "inputs": { "revenue": 18600000, "revenueSource": "category_report_detail.totalRevenue", "tier": ">10M" }
     }
   ],
   "notes": []
@@ -291,7 +291,7 @@ extraCostPerUnit 缺省 0（当前高层工具未暴露，按 0 处理）
 
 ```text
 数据质量：C（4/5 维度输入缺失，`dataQuality='C'`，`missingDimensions=4`）。报告已标「补数后再评，不构成进入建议」，本次不给推荐；
-需补：低评论占比、Top3 品牌集中度、Amazon 自营占比、类目均价，补齐后重跑（约 9~11 次调用）。
+需补：低评论占比、Top3 品牌集中度、Amazon 自营占比、类目均价，补齐后重跑（6 次调用）。
 ```
 
 ## 12. 算例 C：传入 unitCost 后利润维变化

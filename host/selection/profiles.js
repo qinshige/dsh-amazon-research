@@ -22,7 +22,7 @@ export const PROFILES = Object.freeze({
     forbidStrongSeasonality: true,
     marginRedline: 0.30,
     targetMonthlyUnits: 100,
-    firstBatchUnits: 200,
+    firstBatchUnits: 100,
     maxFirstBatchCNY: 20000,
     note: '首年目标是活下来：轻小、低价、全年平稳、变体少、不碰认证。',
   }),
@@ -105,9 +105,9 @@ export function evaluateProfileFit(candidate, profileInput = 'beginner', channel
     fails.push({ label: '重量超出画像上限', detail: Math.round(weight) + 'g > ' + profile.maxWeightG + 'g（物流与退货吃利润）' });
   }
 
-  const variants = checkNumber(candidate, 'variants');
-  if (variants !== null && variants > profile.maxVariants) {
-    fails.push({ label: '变体数超出画像上限', detail: variants + ' 个 > ' + profile.maxVariants + ' 个（压库存）' });
+  const plannedSkuCount = checkNumber(candidate, 'plannedSkuCount');
+  if (plannedSkuCount !== null && plannedSkuCount > profile.maxVariants) {
+    fails.push({ label: '首发 SKU 数超出画像上限', detail: plannedSkuCount + ' 个 > ' + profile.maxVariants + ' 个（压库存）' });
   }
 
   const cert = checkOf(candidate, 'certification');
@@ -140,7 +140,7 @@ export function evaluateProfileFit(candidate, profileInput = 'beginner', channel
   for (const item of softFails) {
     if (item.label === '售价低于画像下限') advice.push('提价到 $' + band.min + ' 以上，或改做更高客单的组合装/材质款');
     else if (item.label === '售价高于画像上限') advice.push('这个价格带需要品牌与售后能力；保守档可换到 $' + band.min + '–$' + band.max + ' 带');
-    else if (item.label === '变体数超出画像上限') advice.push('收敛变体到 ' + profile.maxVariants + ' 个以内（先做主推色/尺寸）');
+    else if (item.label === '首发 SKU 数超出画像上限') advice.push('收敛我方首发 SKU 到 ' + profile.maxVariants + ' 个以内（竞品 Listing 变体数不参与库存判定）');
     else if (item.label === '强季节性') advice.push('避开强季节品，或把备货压到 1 个周期内');
     else if (item.label === '净利率低于画像红线') advice.push('压采购价 / 提价 / 换材料，或换到更高客单的款');
   }

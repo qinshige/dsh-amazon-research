@@ -1,5 +1,29 @@
 # dsh-amazon-research
 
+## v0.10.0：卖家精灵 MCP 迁移到 v2（v1 于 2026-12-08 下线）
+
+v2 不是「只换 URL」：工具集从 49 个重构成 32 个，类目链路的工具名、参数与返回结构全部变了。插件已整体切到 `https://mcp.sellersprite.com/v2/mcp`。
+
+| 关注点 | v1（已下线） | v2（现在） |
+| --- | --- | --- |
+| 节点解析 | `product_node` | `category_search`（`categoryId` 必须是完整路径） |
+| 类目大盘 | `market_research`（细分市场列表） | `category_report_detail`（单类目扁平对象） |
+| 分布 | 6 个 `market_*_distribution` | `category_trend` 一次传 9 个 `metrics`（价格带/评分/评分数/上架时间/卖家类型/卖家国别/A+/行业销量/上架趋势） |
+| 品牌榜 | `market_brand_concentration` | `category_top_list(dimension:'brand')`，份额用 `revenueShare` |
+| 退货率 | `market_research.returnRatio` | `category_demand_report.ratioComparison.returnRatio`（**365 天**口径，不再是 30 天） |
+| 头部商品 | `product_research` | `asin_list` + `bestSellingVariant:true`（每个父体一条代表） |
+| 调用次数 | 9~11 次 | **6 次**（显式给 `nodeIdPath` 时 5 次）；实测一次完整跑计费 3~4 units，以返回 `billing.chargedUnits` 为准 |
+
+新增能力（都已在 v2 工具箱里，可用 `mcp_call`）：`asin_review_list` 差评挖掘、`keyword_batch_info` 关键词量/CPC、`asin_sales_trend` 销量趋势、`ads_insights_lookup` 广告洞察、`quota_remaining` 免费查额度、`external_*` 免费发现目录外能力。v2 **没有**商标/专利检索，FTO 仍走 `research_page` 或外部检索。
+
+修复的数据口径问题：
+
+1. **变体重复计销量**：`asin_list` 同一父体多行共享父体销量，未加 `bestSellingVariant` 时 Top3 商品集中度虚高（实测 16.24% → 12.31%）。现在强制按父体去重，并在 `warnings` 标注「父体代表变体口径」。
+2. **品牌份额分母**：品牌榜只到 Top10，报告列名改为「Top10 内份额」，不再假装是类目全量；HHI 标 `estimated`。
+3. **分布样本口径**：`category_trend` 是 TopN=100 样本，报告第五节新增「分布口径：TopN=100 样本分桶」。
+4. **退货率口径**：来源改成选品指南针 365 天，报告与 warning 都写明「非 30 天」，避免与月销数据混比。
+5. **月份回退**：指定 `month` 未归档时自动回退 `LAST_30_DAYS` 并留 warning，不静默换月。
+
 ## v0.9.0：沙特可到 Amazon.sa 找品（销售仍在 Trendyol.sa）
 
 沙特站新增找品通道 `research_saudi_discovery`：在 **沙特亚马逊（amazon.sa）** 前台找品，但销售平台仍然只有 **Trendyol.sa**。Amazon.sa 只做需求交叉验证，不产生候选、不参与利润、退货或评分。
@@ -253,7 +277,7 @@ Windows 启动示例（自己执行，插件不代跑）：
 - 新增 `host/selection/collect.js`：基于 Amazon 搜索页 + 卖家精灵扩展的关键词采集器（扩展不可用时明确报错，不返回空表）。
 
 > **仍然最该先做的一件事**：卖家精灵 MCP 密钥当前返回 `401 secret_unauthorized`。
-> 密钥修好后，插件可直接拿到 market_research + 6 个分布工具（价格带 / 评论数分桶 / 上架时间分布等）+ ABA + 关键词 + 评论，覆盖掉绝大多数「未知」，比任何网页抓取都稳。
+> 密钥修好后，插件可直接拿到 MCP v2 的类目大盘 + 9 类分布（价格带 / 评论数分桶 / 上架时间 / 卖家类型 / 卖家国别 / A+视频 / 行业销量）+ 品牌 TopN + 类目需求（退货率、搜索购买比、热门词搜索量）+ ABA + 关键词 + 评论，覆盖掉绝大多数「未知」，比任何网页抓取都稳。
 
 ## v0.3.4：渠道成本模型（同一品，换渠道结论相反）
 
@@ -363,7 +387,7 @@ node --check index.js && node --check client.js
 | 工具 | 作用 | 消耗 |
 |---|---|---|
 | `research_provider_status` | 检查数据源密钥/连通与插件配置 | 免费 |
-| `research_category_select` | 品类选品全流程（类目级） | MCP 链路 9~11 次调用 ／ 网页链路 3 次页面读取 |
+| `research_category_select` | 品类选品全流程（类目级） | MCP v2 链路 6 次调用 ／ 网页链路 3 次页面读取 |
 | `research_product_select` | 选品全流程：四途径路线 + 九策略 + 十维体检 + 差异化（单品级） | 免费 |
 | `research_unit_cost` | 1688 采价：搜货源 + 进详情页验证阶梯价/起批量/材质/件重/代发 | 1688 网页端查询次数 |
 | `research_runs` | 列出/读取历史运行与报告产物 | 免费 |
@@ -393,7 +417,7 @@ node --check index.js && node --check client.js
       "limit": 50
     }
 
-MCP 链路消耗 9~11 次额度；返回 runId 与报告目录。报告含五维评分、大盘、集中度、价格带、风险与第九章选品落地。
+MCP v2 链路 6 次调用（计费次数以返回 `billing.chargedUnits` 为准）；返回 runId 与报告目录。报告含五维评分、大盘、集中度、价格带、风险与第九章选品落地。
 
 ### 3. 单品级：四途径找品 → 十维体检
 

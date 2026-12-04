@@ -40,18 +40,58 @@ export function compareChannels(candidate, { fx = 6.7, costFx = null, settleFx =
   if (inputs.purchaseCNY === null || inputs.purchaseCNY === undefined) return null;
   if (!candidate.priceUSD) return null;
   const rows = [];
+  const primary = candidate.profit || null;
+  const primaryChannel = primary?.channel || 'amazon-fba';
   for (const model of listChannels()) {
     const channel = resolveChannel(model.id);
-    const calc = landedCost({
-      channel: channel.id,
-      priceCNY: inputs.purchaseCNY,
-      weightG: inputs.weightG ?? null,
-      priceUSD: candidate.priceUSD,
-      costFx: costFx === null || costFx === undefined ? fx : costFx,
-      settleFx,
-      profile: profile || undefined,
-      freight: freight || undefined,
-    });
+    let calc;
+    let basis;
+    if (primary && channel.id === primaryChannel) {
+      // 主渠道必须与主利润表完全一致，避免同一报告出现两个无法解释的净利率。
+      calc = {
+        fbaFeeUSD: primary.fbaFeeUSD,
+        fbaLabel: primary.fbaEstimated ? '主测算估算值' : '主测算实测值',
+        params: primary.params,
+        netMargin: primary.netMargin,
+        netProfitUSD: primary.netProfitUSD,
+        netProfitCNY: primary.netProfitCNY,
+        totalCostUSD: primary.totalCostUSD,
+        totalCostCNY: primary.totalCostCNY,
+        costFx: primary.costFx,
+        settleFx: primary.settleFx,
+      };
+      basis = '主渠道：复用逐品主利润输入';
+    } else {
+      // 渠道对照只共享采购、广告、退货、其它；佣金和履约必须使用各渠道自己的默认值。
+      const comparisonProfile = {
+        ...(profile || {}),
+        referralRate: channel.referralRate,
+        adRate: inputs.adPct ?? primary?.params?.adRate ?? profile?.adRate ?? channel.adRate,
+        returnRate: inputs.returnPct ?? primary?.params?.returnRate ?? profile?.returnRate ?? channel.returnRate,
+        otherUSD: inputs.otherUSD ?? primary?.params?.otherUSD ?? profile?.otherUSD ?? channel.otherUSD,
+      };
+      calc = landedCost({
+        channel: channel.id,
+        priceCNY: inputs.purchaseCNY,
+        weightG: inputs.weightG ?? null,
+        dims: inputs.dims ?? null,
+        dutyRatePct: inputs.dutyRatePct ?? undefined,
+        section301Pct: inputs.section301Pct ?? undefined,
+        dutyPerUnitUSD: inputs.dutyPerUnitUSD ?? undefined,
+        returnFeePerUnitUSD: inputs.returnFeePerUnitUSD ?? undefined,
+        returnRecoveryRate: inputs.returnRecoveryRate ?? undefined,
+        priceUSD: candidate.priceUSD,
+        costFx: costFx === null || costFx === undefined ? fx : costFx,
+        settleFx,
+        referralRate: channel.referralRate,
+        adRate: inputs.adPct ?? profile?.adRate,
+        returnRate: inputs.returnPct ?? profile?.returnRate,
+        otherUSD: inputs.otherUSD ?? profile?.otherUSD,
+        profile: comparisonProfile,
+        freight: freight || undefined,
+      });
+      basis = '对照渠道：渠道佣金/履约默认值；共享采购、广告、退货与其它假设';
+    }
     if (!calc) continue;
     rows.push({
       channel: channel.id,
@@ -68,6 +108,8 @@ export function compareChannels(candidate, { fx = 6.7, costFx = null, settleFx =
       totalCostCNY: calc.totalCostCNY,
       costFx: calc.costFx,
       settleFx: calc.settleFx,
+      basis,
+      deltaVsPrimaryMargin: primary ? calc.netMargin - primary.netMargin : null,
       verdict: channel.id === 'amazon-fbm'
         ? '需另计买家运费与退货成本'
         : (calc.netMargin > 0.30 ? '优秀' : (calc.netMargin > 0.25 ? '可做' : (calc.netMargin > 0.15 ? '只能跑体量' : (calc.netMargin > 0 ? '几乎不赚' : '亏损')))),
@@ -90,17 +132,26 @@ function checkOf(candidate, key) {
 export function safetyMargin(candidate, profile, fx = 6.7) {
   const p = candidate.profit;
   if (!p) return null;
+  // 配送费未知（尺寸越过大号标准件）时，任何「采购上限/售价下限」都是假的。
+  if (p.fbaFeeUSD === null || p.fbaFeeUSD === undefined) return null;
+  // 头程未知时，采购上限/售价下限同样会失真（把运费当 0）。
+  if (p.firstMileUSD === null || p.firstMileUSD === undefined) return null;
   const price = n(p.priceUSD);
   if (!price || price <= 0) return null;
-  const fixed = (n(p.purchaseUSD) || 0) + (n(p.firstMileUSD) || 0) + (n(p.fbaFeeUSD) || 0) + (n(p.otherUSD) || 0);
-  const commRate = (n(p.commissionUSD) || 0) / price;
+  const purchaseUSD = n(p.purchaseUSD) || 0;
+  const dutyRate = p.duty && p.duty.missing === false ? (n(p.duty.rate) ?? 0) : 0;
+  const fixedExPurchase = (n(p.firstMileUSD) || 0) + (n(p.fbaFeeUSD) || 0) + (n(p.fbaExtraUSD) || 0) + (n(p.otherUSD) || 0);
+  const commRate = (n(p.referralUSD) ?? n(p.commissionUSD) ?? 0) / price;
   const adRate = (n(p.adUSD) || 0) / price;
   const retRate = (n(p.returnUSD) || 0) / price;
   const varRate = commRate + adRate + retRate;
   const target = profile.marginRedline;
   const denominator = 1 - varRate - target;
   if (denominator <= 0) return null;
-  const maxPurchaseUSD = price * denominator - (fixed - (n(p.purchaseUSD) || 0));
+  // 采购价上限要把关税一起反解：采购每多 1 元，关税再多 dutyRate 元。
+  const maxPurchaseUSD = (price * denominator - fixedExPurchase) / (1 + dutyRate);
+  // 售价下限同理：固定成本里含采购 + 关税，按当前采购价与税率折算。
+  const fixed = purchaseUSD * (1 + dutyRate) + fixedExPurchase;
   const minPriceUSD = fixed / denominator;
   const maxAdRate = 1 - commRate - retRate - fixed / price - target;
   const maxReturnRate = 1 - commRate - adRate - fixed / price - target;
@@ -125,24 +176,34 @@ function firstBatch(candidate, profile, targetMonthlyUnits, fx = 6.7) {
   if (!p || !candidate.inputs || candidate.inputs.purchaseCNY === null) {
     return { available: false, reason: '缺采购价，无法估算首批资金' };
   }
+  // units 是首批 1 个主 SKU 的总件数，不按未来计划 SKU 数相乘；其它 SKU 必须等实测后再扩。
   const units = profile.firstBatchUnits;
-  const variantCount = Math.max(1, Math.min(profile.maxVariants, Number(checkOf(candidate, 'variants')?.value) || 1));
+  const plannedSkuCount = Math.max(1, Math.ceil(Number(candidate.inputs.plannedSkuCount) || 1));
+  const launchSkuCount = 1;
   const goodsCNY = candidate.inputs.purchaseCNY * units;
-  // 履约成本按件计，必须进首批资金：TK 渠道头程并入了履约，只算 firstMile 会低估。
-  const freightCNY = ((n(p.firstMileUSD) || 0) + (n(p.fbaFeeUSD) || 0)) * fx * units;
-  const capitalCNY = goodsCNY + freightCNY;
+  // 关税在清关时实付，属于预付现金，不能只算货款。
+  const dutyRate = p.duty && p.duty.missing === false ? (Number(p.duty.rate) || 0) : 0;
+  const dutyCNY = goodsCNY * dutyRate;
+  // 首批现金占用只计下单/入仓前需要支付的成本。FBA 配送费在成交后扣，不是预付库存资金。
+  const inboundCNY = (n(p.firstMileUSD) || 0) * fx * units;
+  const launchAdsCNY = (n(p.adUSD) || 0) * fx * units;
+  const prepOtherCNY = (n(p.otherUSD) || 0) * fx * units;
+  const capitalCNY = goodsCNY + dutyCNY + inboundCNY + launchAdsCNY + prepOtherCNY;
   const monthlyProfitCNY = (n(p.netProfitCNY) ?? ((n(p.netProfitUSD) || 0) * fx)) * targetMonthlyUnits;
   const paybackMonths = monthlyProfitCNY > 0 ? capitalCNY / monthlyProfitCNY : null;
-  const sampleUnits = variantCount * 50;
-  const sampleCapitalCNY = (candidate.inputs.purchaseCNY + ((n(p.firstMileUSD) || 0) + (n(p.fbaFeeUSD) || 0)) * fx) * sampleUnits;
   return {
     available: true,
     units,
-    variantCount,
-    sampleUnits,
-    sampleCapitalCNY,
+    unitsMeaning: '首批 1 个主 SKU 的总件数（不乘未来计划 SKU 数）',
+    launchSkuCount,
+    plannedSkuCount,
+    unitsPerSku: units,
+    supplierSampleUnits: '每家 2–3 件；建议 3 家供应商',
     goodsCNY,
-    freightCNY,
+    dutyCNY,
+    inboundCNY,
+    launchAdsCNY,
+    prepOtherCNY,
     capitalCNY,
     targetMonthlyUnits,
     paybackMonths,
@@ -175,7 +236,7 @@ function actionsFor(candidate, profile, safety, batch) {
     return [
       '今天（30 分钟）：用 WIPO / 商标局快筛产品核心词与品牌词，发现相似外观/商标即停。',
       '本周（2 小时）：1688 询 3 家，确认采购价 ≤ ' + (priceCNY === null || priceCNY <= 0 ? '安全边际价（当前结构不可达，先改售价或成本）' : cny(priceCNY)) + '、MOQ、交期、能否改款。',
-      '下周：打样 ' + (batch && batch.available ? batch.variantCount : 2) + ' 个变体 × 50 件（约 ' + (batch && batch.available ? cny(batch.sampleCapitalCNY) : '按样品') + '），拍主图；首批不超过 ' + (budget === null ? '画像上限' : cny(budget)) + '。',
+      '下周：先向 3 家供应商各打样 2–3 件并执行统一 QC；样品通过后，只上 1 个主 SKU，首批总量 ' + (batch && batch.available ? batch.units : '50–100') + ' 件；其它计划 SKU 等实测达标后再扩；预付资金不超过 ' + (budget === null ? '画像上限' : cny(budget)) + '。',
       '上架前：查认证要求与类目审核；1688 图片不要直接用。',
     ];
   }

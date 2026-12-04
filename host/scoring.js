@@ -15,8 +15,8 @@ import { scoreTrendyolMarket } from './trendyol-analysis.js';
  *
  * Sellersprite 字段 → Market 落点 → 上游维度映射（本文件的取数优先级）：
  * - top100产品月销额 / totalRevenue / 月销额合计 → Market.totals.revenue → 市场规模。
- *   注意：Sellersprite market_research 的 totalRevenue 是 topNum=10 + size N 的抽样口径，
- *   不是 Top100 全量；报告与面板按「样本月销额（抽样口径）」表述。
+ *   注意：Sellersprite v2 category_report_detail.totalRevenue 是 topN=10 + sampleCount=100 的抽样口径，
+ *   不是类目全量；报告与面板按「样本月销额（抽样口径）」表述。
  * - low_reviews_sales_volume_share（评论数 < 300 的销量占比）
  *     → Market 显式字段（lowReviewsSalesShare 等，可选）
  *     → Market.distributions.ratingsCount 的销量分桶推导（阈值 300，跨阈值桶按均匀分布估算）

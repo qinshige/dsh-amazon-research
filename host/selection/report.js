@@ -23,14 +23,22 @@ const KPI_SOURCES = [
   ['差评可解决性', '差评痛点', '人工判断', '3 星及以下评论归纳，附链接/条数'],
   ['季节性', '季节性', '人工判断', '历史趋势 / 节日属性'],
   ['退货率', '退货率', '采集值', '类目或竞品退货率，注明口径'],
-  ['变体数', '变体数', '采集值', 'Listing 变体数量'],
+  ['竞品变体数', '竞品变体数', '采集值', '竞品 Listing 变体数量（只作竞争结构参考）'],
+  ['我方计划 SKU 数', '我方计划SKU数', '人工判断', '首批计划上架的 SKU 数（库存复杂度只看这个）'],
   ['物流占售价', 'FBA配送费USD + 头程USD（或件重） + 售价USD', '计算值', '(头程 + FBA) ÷ 售价'],
   ['易碎 / 抛货', '易碎 + 重量g + 长/宽/高cm', '采集值', '包装形态与体积重'],
   ['大件抛货', '重量g', '计算值', '> 2000g 触发；体积重按 长×宽×高÷6000'],
   ['供应商数量', '供应商数', '人工判断', '1688/工厂确认，至少 2 家'],
   ['专利/商标风险', '专利风险', '人工判断', 'WIPO/商标检索结论，附检索号'],
   ['认证要求', '认证', '人工判断', 'CPC / EN71 / UL / FDA 等证书状态'],
-  ['净利率', '售价USD + 采购价CNY + 件重g + FBA + 广告占比 + 退货率 + 佣金占比 + 头程USD + 其他USD', '计算值', '见 8.4 与默认参数'],
+  ['净利率', '售价USD + 采购价CNY + 件重g + FBA + 关税 + 广告占比 + 退货率 + 佣金占比 + 头程USD + 其他USD', '计算值', '见 8.4 与默认参数'],
+  ['关税', 'HTS编码 + 基础关税% + 301关税%', '采集值', '按申报价值计征；未取到税率时净利率为未计关税口径'],
+  ['FBA 尺寸分段', '长/宽/高cm + 重量g', '计算值', '最长边 ≤15in 小号标准件、≤18in 大号标准件；超出即大件，费率须复算'],
+  ['销售单位口径', '销售单位 + 采购单位 + 包装对齐', '采集值', '1 套/对/副 = 几件，决定采购成本是否差整倍数'],
+  ['竞品 Top N', '竞品清单', '采集值', '售价/评论/上架时间/A+/视频/Coupon/品牌备案'],
+  ['关键词结构', '关键词结构', '采集值', '月搜索量 + CPC + 首页评论中位数（本站点）'],
+  ['差评主题', '评论明细 / 差评主题', '采集值', '1–3 星评论按主题归类，需 ≥10 条'],
+  ['FTO 检索', 'FTO检索', '人工判断', '外观/实用新型/商标/图片版权逐项结论 + 检索日期'],
   ['广告占售价', '广告占比', '采集值 / 估算', '新卖家可按 12%–15% 复核'],
   ['类目层级', '类目路径', '采集值', '按 > 或 / 分隔的层级数'],
 ];
@@ -42,6 +50,12 @@ function num(value) {
 function money(value) {
   const n = num(value);
   return n === null ? '—' : '$' + n.toFixed(2);
+}
+
+/** 纯数字单元格：缺失留空，不写 0。 */
+function plain(value, digits = 2) {
+  const n = num(value);
+  return n === null ? '' : n.toFixed(digits);
 }
 
 function cny(value) {
@@ -74,13 +88,14 @@ function table(headers, rows) {
 /** 利润敏感性：采购 +20% / 售价 -10% / 广告 15%。 */
 export function sensitivity(profit) {
   if (!profit) return null;
+  if (profit.fbaFeeUSD === null || profit.fbaFeeUSD === undefined) return null;
   const price = num(profit.priceUSD);
   const base = num(profit.totalCostUSD);
   const purchase = num(profit.purchaseUSD) ?? 0;
   const ad = num(profit.adUSD) ?? 0;
   if (!price || base === null) return null;
-  const variable = (num(profit.commissionUSD) ?? 0) + ad + (num(profit.returnUSD) ?? 0);
-  const fixed = purchase + (num(profit.firstMileUSD) ?? 0) + (num(profit.fbaFeeUSD) ?? 0) + (num(profit.otherUSD) ?? 0);
+  const variable = (num(profit.referralUSD) ?? num(profit.commissionUSD) ?? 0) + ad + (num(profit.returnUSD) ?? 0);
+  const fixed = purchase + (num(profit.firstMileUSD) ?? 0) + (num(profit.fbaFeeUSD) ?? 0) + (num(profit.fbaExtraUSD) ?? 0) + (num(profit.otherUSD) ?? 0);
   const purchaseUp = (price - (base + purchase * 0.2)) / price;
   const priceDownPrice = price * 0.9;
   const priceDown = (priceDownPrice - (fixed + variable * 0.9)) / priceDownPrice;
@@ -126,9 +141,139 @@ function planSection(plan) {
  * 渲染选品体检报告。
  * @param {{title:string, marketplace:string, generatedAt:string, batch:object, plan?:object, source?:string, fx?:number}} params
  */
+function renderOperatorLayer(item) {
+  const op = item?.operatorDecision;
+  if (!op) return [];
+  const lines = ['## 老运营采购闸门', '', '**当前阶段：' + op.stage + '**', op.action, ''];
+  lines.push(...table(['闸门', '状态', '缺失 / 失败证据'], op.gates.map((gate) => [
+    gate.label,
+    gate.status === 'pass' ? '通过' : (gate.status === 'fail' ? '失败' : '未知/暂停'),
+    [...gate.failures, ...gate.missing].join('；') || '—',
+  ])));
+  lines.push('', '### 闸门证据明细', '');
+  lines.push(...table(['闸门', '检查项', '状态', '当前证据', '下一步'], op.gates.flatMap((gate) => gate.checks.map((check) => [
+    gate.label,
+    check.label,
+    check.status === 'pass' ? '通过' : (check.status === 'fail' ? '失败' : '未知'),
+    check.evidence || '—',
+    check.action || '—',
+  ]))));
+  lines.push('');
+  const attack = op.attackSurface;
+  if (attack) {
+    lines.push('### 可执行切入口与广告边界', '');
+    lines.push(...table(['字段', '当前值'], [
+      ['核心关键词', attack.keyword || '未知'],
+      ['关键词月搜索量 / ABA 排名', (attack.searchVolume ?? '未知') + ' / ' + (attack.abaRank ?? '未知')],
+      ['CPC / 8% 转化率盈亏平衡 CPC', (attack.cpcUSD === null ? '未知' : money(attack.cpcUSD)) + ' / ' + (attack.breakEvenCpcAt8Pct === null ? '未知' : money(attack.breakEvenCpcAt8Pct))],
+      ['CPC 安全余量', attack.cpcHeadroomUSD === null ? '未知' : money(attack.cpcHeadroomUSD)],
+      ['关键词首页评论中位数 / 最低值', (attack.keywordPageMedianReviews ?? '未知') + ' / ' + (attack.keywordPageMinReviews ?? '未知')],
+      ['类目评论壁垒', attack.categoryReviewBarrier ?? '未知'],
+      ['目标排名路线', attack.targetRankRoute || '未知'],
+    ]));
+    lines.push('> 盈亏平衡 CPC = 当前扣广告前单件贡献 × 8% 目标转化率；只用于首轮广告边界，真实 CPC/CVR 变化后必须重算。', '');
+  }
+  // 关税 / 退货率敏感性：把「会不会亏」摊开成两把尺子。
+  const profit = item.profit || null;
+  if (profit?.dutySensitivity?.length) {
+    lines.push('### 关税敏感性（同一结构，只换 HTS 税率）', '');
+    lines.push(...table(['税率', '每件关税', '净利率', '判读'], profit.dutySensitivity.map((row) => [
+      (row.rate * 100).toFixed(1) + '%',
+      money(row.dutyUSD),
+      pct(row.netMargin, 1),
+      row.netMargin >= 0.25 ? '仍过红线' : (row.netMargin >= 0.15 ? '只能跑体量' : (row.netMargin >= 0 ? '几乎不赚' : '亏损')),
+    ])));
+    lines.push('> 关税按**申报价值（≈采购价）**计征，不是按售价；若供应商报的是含税到岸价，请直接填「每件关税USD」，避免重复计。', '');
+  }
+  if (profit?.returnSensitivity?.length) {
+    lines.push('### 退货率敏感性（5% 是假设，不是类目事实）', '');
+    lines.push(...table(['退货率', '退货损失/件', '净利率', '判读'], profit.returnSensitivity.map((row) => [
+      (row.rate * 100).toFixed(1) + '%',
+      money(row.returnUSD),
+      pct(row.netMargin, 1),
+      row.netMargin >= 0.25 ? '仍过红线' : (row.netMargin >= 0.15 ? '只能跑体量' : (row.netMargin >= 0 ? '几乎不赚' : '亏损')),
+    ])));
+    lines.push('> 退货损失 = 退款 + 退货处理费 − 残值；出库配送费与被退件货值已按每件发货计入，本表不重复扣。类目实测退货率必须替换掉默认 5%。', '');
+  }
+  const mp = item.marketProof || null;
+  if (mp) {
+    const cp = mp.competitors;
+    if (cp?.count) {
+      lines.push('### 竞品 Top N 拆解（具体在打谁）', '');
+      lines.push(...table(['ASIN', '品牌', '售价', '评论数', '评分', '月销', '上架月数', '变体', 'A+', '视频', 'Coupon', '品牌备案'], cp.rows.slice(0, 20).map((row) => [
+        row.asin || '—', row.brand || '—', money(row.priceUSD), int(row.reviews), row.rating === null ? '—' : row.rating.toFixed(1),
+        int(row.monthlySales), row.listedMonths === null ? '—' : Math.round(row.listedMonths),
+        int(row.variants), row.aPlus === null ? '—' : (row.aPlus ? '是' : '否'), row.video === null ? '—' : (row.video ? '是' : '否'),
+        row.coupon === null ? '—' : (row.coupon ? '是' : '否'), row.brandRegistered === null ? '—' : (row.brandRegistered ? '是' : '否'),
+      ])));
+      lines.push('> 汇总：售价 P25–P75 ' + money(cp.priceP25) + '–' + money(cp.priceP75) + '，中位 ' + money(cp.priceMedian)
+        + '；评论中位 ' + int(cp.reviewMedian) + '，最低 ' + int(cp.reviewMin)
+        + '；6 个月内新品 ' + (cp.newEntrants6m === null ? '未取到' : cp.newEntrants6m + ' 个')
+        + '；A+ 占比 ' + pct(cp.aPlusShare) + '，视频 ' + pct(cp.videoShare) + '，Coupon ' + pct(cp.couponShare) + '。', '');
+    }
+    const kw = mp.keywords;
+    if (kw?.count) {
+      lines.push('### 关键词结构（流量与出价边界）', '');
+      lines.push(...table(['关键词', '月搜索量', 'CPC', 'ABA', '首页评论中位数', '数据月份'], kw.rows.slice(0, 12).map((row) => [
+        row.keyword, int(row.searchVolume), row.cpcUSD === null ? '—' : money(row.cpcUSD), int(row.abaRank), int(row.topOfPageReviewMedian), row.month || '未标注',
+      ])));
+      lines.push('> 主关键词：' + (kw.primary?.keyword || '—') + '；加权 CPC ' + (kw.weightedCpc === null ? '未取到' : money(kw.weightedCpc))
+        + '；盈亏平衡 CPC ' + (kw.breakEvenCpcAt8Pct === null ? '未取到' : money(kw.breakEvenCpcAt8Pct)) + '。CPC 必须用**本站点**数据，三平台竞价不可互套。', '');
+    }
+    const rv = mp.reviews;
+    if (rv?.themes?.length) {
+      lines.push('### 差评挖掘（痛点即卖点即改良方向）', '');
+      lines.push(...table(['主题', '条数', '占差评', '原始样例', '改进动作'], rv.themes.slice(0, 8).map((row) => [
+        row.label, String(row.count), row.share === null ? '—' : pct(row.share), row.quote || '—', row.fix,
+      ])));
+      lines.push('> 差评样本 ' + rv.negativeSampleSize + ' 条（原始评论 ' + rv.sampleSize + ' 条）；改进动作必须带回样品实测，不写「已优化」。', '');
+    }
+    if (mp.trend?.ready) {
+      lines.push('### 多周期趋势', '');
+      lines.push(...table(['月份', '月销', 'BSR', '均价', '新上架数'], mp.trend.series.map((row) => [
+        row.month || '—', int(row.units), int(row.bsr), money(row.priceUSD), int(row.newListings),
+      ])));
+      lines.push('> ' + mp.trend.months + ' 个月：销量 ' + (mp.trend.direction || '—')
+        + '，价格变化 ' + (mp.trend.priceChange === null ? '未取到' : (mp.trend.priceChange * 100).toFixed(1) + '%')
+        + '，新上架变化 ' + (mp.trend.newEntrantTrend === null ? '未取到' : mp.trend.newEntrantTrend) + '。', '');
+    }
+  }
+  if (op.stress?.length) {
+    lines.push(...table(['利润场景', '售价', '广告', '退货', '优惠券', '单件净利', '净利率', '假设'], op.stress.map((row) => [
+      row.label, money(row.priceUSD), pct(row.adRate), pct(row.returnRate), pct(row.couponRate), money(row.netProfitUSD), pct(row.netMargin, 1), row.assumptions,
+    ])));
+    lines.push('');
+  }
+  if (op.cashFlow) {
+    lines.push('**现金流口径**：' + op.cashFlow.definition, '');
+    lines.push(...table(['首批总件数', '预付现金', '按目标月销可售天数'], op.cashFlow.ranges.map((row) => [
+      row.units, cny(row.prepaidCapitalCNY), row.inventoryDaysAtTarget.toFixed(1) + ' 天',
+    ])));
+    lines.push('');
+    if (op.cashFlow.risks.length) lines.push(...op.cashFlow.risks.map((risk) => '- ⚠ ' + risk), '');
+  }
+  lines.push('**测试协议**：' + op.testProtocol.samples + '；' + op.testProtocol.firstBatch + '。');
+  for (const check of op.testProtocol.qcChecks || []) lines.push('- QC：' + check);
+  if (op.testProtocol.returnReduction?.length) {
+    lines.push('', '**降退货杠杆**（把退货率从类目水平压下去，靠的是选对/装对，不是售后话术）：');
+    for (const item of op.testProtocol.returnReduction) lines.push('- ' + item);
+  }
+  if (op.testProtocol.launchPlan?.length) {
+    lines.push('', '**上架与冷启动（运营假设，不是数据结论）**：');
+    for (const item of op.testProtocol.launchPlan) lines.push('- ' + item);
+  }
+  lines.push('- 观察：' + op.testProtocol.observe);
+  for (const rule of op.testProtocol.kill) lines.push('- 停止线：' + rule);
+  lines.push('- 补货：' + op.testProtocol.replenish, '');
+  return lines;
+}
+
 function costDataNotes(fxInfo, freight, costProfile) {
   const lines = [];
-  if (costProfile) lines.push('> 费用按用户口径：佣金、广告、退货为售价占比；其它暂不计。不是平台官方统一费率。FBA/履约成本仍单独列示；不代表最终完整财务利润。');
+  if (costProfile) {
+    const other = Number(costProfile.otherUSD) > 0 ? '其它按 $' + Number(costProfile.otherUSD).toFixed(2) + '/件计入' : '其它费用当前未计';
+    lines.push('> 费用按用户口径：佣金、广告、退货为售价占比；' + other + '。不是平台官方统一费率。FBA/履约成本仍单独列示；未提供的仓储、优惠券、销毁等费用仍不在内。');
+  }
   if (fxInfo) lines.push('> 汇率来源：' + cell(fxInfo.endpoint || '手动/默认值') + '｜接口数据日期：' + cell(fxInfo.dataDate || '未取到') + '｜抓取时间：' + cell(fxInfo.fetchedAt || '未取到') + '（最新公布值，缓存最多30分钟）');
   if (freight) lines.push('> 头程报价来源：' + cell(freight.endpoint || freight.source) + '｜报价日期：' + cell(freight.quotedAt || '未取到') + '｜抓取时间：' + cell(freight.fetchedAt || '未取到') + '｜' + cell(freight.note || ''));
   return [...lines, ''];
@@ -176,12 +321,12 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
       if (!feas) push('> **按目标净利率 ' + pct(s.targetMargin, 0) + '，当前售价与成本结构无法覆盖**（采购价为 0 也达不到）：必须提价到 ' + money(s.minPriceUSD) + ' 以上，或换材料/改包装/换供应商。', '');
       push('');
     } else {
-      push('**安全边际**：缺采购价或售价，先补 1688 报价再算。', '');
+      push('**安全边际**：缺采购价、售价或配送费（尺寸越过大号标准件时配送费未知），补齐后再算。', '');
     }
     const batchLabel = brief.decision === '不做' ? '首批（若坚持做，仅供估算）' : '首批';
     if (brief.batch && brief.batch.available) {
-      push('**' + batchLabel + '**：' + brief.batch.variantCount + ' 个变体 × ' + brief.batch.units + ' 件，资金约 ' + cny(brief.batch.capitalCNY)
-        + '（货款 ' + cny(brief.batch.goodsCNY) + ' + 头程 ' + cny(brief.batch.freightCNY) + '）；目标月销 '
+      push('**' + batchLabel + '**：只上 1 个主 SKU，整批 ' + brief.batch.units + ' 件（当前虽计划 ' + brief.batch.plannedSkuCount + ' 个 SKU，其它待实测达标后再扩），资金约 ' + cny(brief.batch.capitalCNY)
+        + '（货款 ' + cny(brief.batch.goodsCNY) + ' + 关税 ' + cny(brief.batch.dutyCNY || 0) + ' + 入仓头程 ' + cny(brief.batch.inboundCNY) + ' + 首批广告金 ' + cny(brief.batch.launchAdsCNY) + '）；目标月销 '
         + brief.batch.targetMonthlyUnits + ' 单，回本约 '
         + (brief.batch.paybackMonths === null ? '无法估算' : brief.batch.paybackMonths.toFixed(1) + ' 个月')
         + (brief.batch.overBudget ? '；**超过画像资金上限**' : '') + '。', '');
@@ -196,6 +341,7 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
     push('**改变结论的条件**：', '');
     for (const item of brief.changeMyMind) push('- ' + item);
     push('');
+    push(...renderOperatorLayer(top));
 
   // 1.2 数据可信度总览
   const confidenceCounts = {};
@@ -205,9 +351,9 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
   }
   push('### 1.2 数据可信度总览', '');
   push(...table(['可信度', '品数', '含义'], [
-    ['高', String(confidenceCounts.high || 0), '价格 / 采购价 / 净利率齐备，结论可直接采信'],
-    ['中', String(confidenceCounts.medium || 0), '缺 1 项关键数据，结论仅供参考'],
-    ['低', String(confidenceCounts.low || 0), '缺 2 项以上，只能当线索'],
+    ['高', String(confidenceCounts.high || 0), '价格 / 采购价 / 净利率齐备，仅代表财务初筛输入较完整；采购仍受证据闸门约束'],
+    ['中', String(confidenceCounts.medium || 0), '缺 1 项关键财务数据，初筛结论仅供参考'],
+    ['低', String(confidenceCounts.low || 0), '缺 2 项以上关键财务数据，只能当线索'],
   ].filter((row) => Number(row[1]) > 0)));
   push('');
   const gaps = {};
@@ -239,22 +385,24 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
     push('本批没有候选数据：先按第二节抓候选、填采集表。', '');
   }
 
-    if (brief.channels && brief.channels.length > 1) {
+    if (brief?.channels && brief.channels.length > 1) {
       push('### 1.3 渠道对照（同一个品，换渠道就是另一门生意）', '');
-      push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '判读'], brief.channels.map((row) => [
+      push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '较主渠道', '口径', '判读'], brief.channels.map((row) => [
         row.label,
         money(row.fulfillmentUSD) + '（' + row.fulfillmentLabel + '）',
         pct(row.referralRate, 0),
         pct(row.adRate, 0),
         pct(row.returnRate, 0),
         pct(row.netMargin, 1),
+        row.deltaVsPrimaryMargin === null || row.deltaVsPrimaryMargin === undefined ? '—' : ((row.deltaVsPrimaryMargin >= 0 ? '+' : '') + (row.deltaVsPrimaryMargin * 100).toFixed(1) + 'pp'),
+        row.basis,
         row.verdict,
       ])));
       push('');
       const best = brief.channels.slice().sort((a, b) => b.netMargin - a.netMargin)[0];
       const worst = brief.channels.slice().sort((a, b) => a.netMargin - b.netMargin)[0];
       push('> 当前按 **' + channel + '** 判定；在 **' + best.label + '** 净利率为 ' + pct(best.netMargin, 1) + '，在 **' + worst.label + '** 为 ' + pct(worst.netMargin, 1) + '。渠道选错，结论就反了。', '');
-      push('> 口径说明：本表按**各渠道默认费率**测算（未套用采集表里的类目退货率等实测值），与第一节的净利率可能有小幅差异；跨境运费、达人佣金均为估算值，须用你的实际账单替换。', '');
+      push('> 口径说明：主渠道行直接复用逐品主利润，因此必须与第一节一致；其他渠道仅改用该渠道的佣金/履约模型，共享采购、广告、退货和其它假设。跨境运费、达人佣金等未提供项仍须用实际账单替换。', '');
       const caveats = brief.channels.filter((row) => row.caveat);
       if (caveats.length > 0) {
         for (const row of caveats) push('> ⚠️ ' + row.label + '：' + row.caveat);
@@ -400,12 +548,14 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
   if (profitRows.length === 0) {
     push('（没有可测算的利润数据：缺采购价或售价。先跑 research_unit_cost 采 1688 真实采购价。）', '');
   } else {
-    push(...table(['ASIN', '售价', '采购', '头程', 'FBA', '佣金', '广告', '退货', '其它', '总成本', '净利', '净利率', '物流占比'], profitRows.map((item) => [
+    push(...table(['ASIN', '售价', '采购', '头程', 'FBA', 'FBA附加', '关税', '佣金', '广告', '退货', '其它', '总成本', '净利', '净利率', '物流占比'], profitRows.map((item) => [
       item.asin || '—',
       money(item.profit.priceUSD),
       money(item.profit.purchaseUSD),
       money(item.profit.firstMileUSD),
-      money(item.profit.fbaFeeUSD) + (item.profit.fbaEstimated ? '（估）' : ''),
+      money(item.profit.fbaFeeUSD) + (item.profit.fbaSizeBlocking ? '（大件未计）' : (item.profit.fbaEstimated ? '（估）' : '')),
+      item.profit.fbaExtraUSD ? money(item.profit.fbaExtraUSD) : '未计',
+      item.profit.duty?.missing ? '未计' : money(item.profit.dutyUSD),
       money(item.profit.commissionUSD),
       money(item.profit.adUSD),
       money(item.profit.returnUSD),
@@ -415,6 +565,11 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
       pct(item.profit.netMargin, 1),
       pct(item.profit.logisticsRatio),
     ])));
+    push('');
+    const missingDuty = profitRows.filter((item) => item.profit.duty?.missing);
+    const blockedFee = profitRows.filter((item) => item.profit.fbaSizeBlocking);
+    if (missingDuty.length > 0) push('> ⚠ ' + missingDuty.length + ' 个候选未取到 HTS 税率：上表净利率是**未计关税**口径，不能直接拿去谈供应链；关税敏感性见第一节。', '');
+    if (blockedFee.length > 0) push('> ⚠ ' + blockedFee.length + ' 个候选尺寸越过大号标准件上限，FBA 配送费未计、净利率为空：这不是「数据没填」，是**费率结构变了**，必须用费用预览器按实测包装复算。', '');
     push('');
     const senseRows = profitRows.map((item) => {
       const s = sensitivity(item.profit);
@@ -437,6 +592,9 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
   push('- **图片**：1688 图片不要直接用（工厂自述「实拍」不可信），上架前自查素材版权。');
   push('- **专利**：外观 / 实用新型 / 发明专利用 WIPO、Google Patents、商标局逐项检索；「外观结构差异」不是免责结论，需专业检索。');
   push('- **认证**：CPC / EN71 / UL / FDA 等先确认证书与测试报告拿得到，再定品。');
+  push('- **FTO**：软关（缓冲阻尼）、快装结构是专利密集区；记录检索日期、数据库（WIPO/USPTO/商标局）与逐项结论，命中即做规避设计。');
+  push('- **材质**：201 不锈钢含锰、耐蚀性弱，厨房/卫浴等潮湿场景易起锈点；要么改 304，要么页面明确使用环境，别把「不锈钢」当万能卖点。');
+  push('- **产品责任险**：承重/安装类五金一旦脱落可能索赔，上架前确认保单与免赔额；美国站另核 Prop 65 警示要求。');
   push('- **变体**：新卖家不超过 3 个变体；补货「多补少发」，后期做包装优化。');
   push('- **物流**：首批可走美森快船（30–40 天）；轻小/热销/季节性可空运（10–15 天）或快递。');
   push('- **杀猪盘**：网红带货突然爆红、周期短、工厂做局推高再等专利 TRO 的产品，直接放弃。');
@@ -487,15 +645,20 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
   if (traceRows.length === 0) {
     push('（没有可测算的利润数据：缺采购价或售价，净利率记为「未知」。）', '');
   } else {
-    push(...table(['ASIN', '售价', '采购¥（可售单位）', '包装对齐', '件重g', 'FBA$', '广告%', '退货%', '佣金%', '头程$', '其它$', '净利率'], traceRows.map((item) => [
+    push(...table(['ASIN', '售价', '采购¥（可售单位）', '包装对齐', '单位口径', '件重g', '尺寸分段', 'FBA$', '关税', '广告%', '退货%', '佣金%', '头程$', '其它$', '净利率'], traceRows.map((item) => [
       item.asin || '—',
       money(item.inputs?.priceUSD ?? item.priceUSD),
       item.inputs?.purchaseCNY === null || item.inputs?.purchaseCNY === undefined ? '—' : '¥' + Number(item.inputs.purchaseCNY).toFixed(2),
       item.inputs?.packAligned
         ? '¥' + Number(item.inputs.unitPriceCNY).toFixed(2) + '/个 × ' + item.inputs.packUnits + ' 件'
         : (item.inputs?.purchaseCNY ? '直接给可售单位成本' : '—'),
+      item.profit.unitBasis?.ambiguous
+        ? '冲突：' + (item.profit.unitBasis.saleUnit || '—') + '≠' + (item.profit.unitBasis.purchaseUnit || '—')
+        : [item.profit.unitBasis?.saleUnit, item.profit.unitBasis?.packUnits ? '×' + item.profit.unitBasis.packUnits : null].filter(Boolean).join(' ') || '未标注',
       item.inputs?.weightG === null || item.inputs?.weightG === undefined ? '—' : Math.round(item.inputs.weightG),
+      (item.profit.fbaSizeLabel || '未取到') + (item.profit.fbaSizeBlocking ? '（配送费未计）' : ''),
       money(item.profit.fbaFeeUSD) + (item.profit.fbaEstimated ? '（估）' : ''),
+      item.profit.duty?.missing ? '未取到' : ((item.profit.duty?.rate === null || item.profit.duty?.rate === undefined ? '—' : (item.profit.duty.rate * 100).toFixed(1) + '%') + ' ' + money(item.profit.dutyUSD)),
       pct(item.inputs?.adPct),
       pct(item.inputs?.returnPct),
       pct(item.inputs?.commissionPct),
@@ -504,7 +667,7 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
       pct(item.profit.netMargin, 1),
     ])));
     push('');
-    push('> 公式：净利率 =（售价 − 采购 − 头程 − FBA − 佣金 − 广告 − 退货 − 其它）÷ 售价。采购价按汇率折算；FBA 未填时按件重档位估算（标「估」）；广告 / 退货 / 佣金未填时用默认 10% / 5% / 15%。', '');
+    push('> 公式：净利率 =（售价 − 采购 − 头程 − FBA − 关税 − 佣金 − 广告 − 退货 − 其它）÷ 售价。采购价按汇率折算；FBA 未填时按件重档位估算（标「估」）；广告 / 退货 / 佣金未填时用默认 10% / 5% / 15%。', '');
     push('> **包装对齐**：1688 入口价常常是**单件价**，而 Amazon 卖的是**一个可售单位**（如 20 个装）。「包装对齐」列给出折算依据（单件价 × 件数 = 可售单位成本）；未对齐会把采购成本低估 10~100 倍。', '');
   }
   push('### 8.5 待复核项', '');
@@ -576,7 +739,9 @@ export function renderDataReport({ title = '选品', marketplace = 'US', generat
   if (brief) {
     push('## 1 决策单', '');
     const rows = [
-      ['结论', brief.decision],
+      ['旧版判定', brief.decision],
+      ['采购阶段', top.operatorDecision?.stage || '—'],
+      ['下一步', top.operatorDecision?.action || '—'],
       ['资金与能力', brief.profile.label],
       ['首要候选', top.asin ? top.asin + ' ' + (top.name || '') : '—'],
       ['致命项', top.vetoes.length ? top.vetoes.map((v) => v.label).join('；') : '无'],
@@ -599,13 +764,15 @@ export function renderDataReport({ title = '选品', marketplace = 'US', generat
     }
     if (brief.batch && brief.batch.available) {
       push('## 3 首批', '');
-      push(...table(['变体数', '件数', '资金合计', '货款', '头程', '目标月销', '回本月数'], [[
-        String(brief.batch.variantCount), String(brief.batch.units), cny(brief.batch.capitalCNY),
-        cny(brief.batch.goodsCNY), cny(brief.batch.freightCNY), String(brief.batch.targetMonthlyUnits),
+      push(...table(['计划 SKU 数', '整批总件数', '每 SKU 约', '资金合计', '货款', '关税', '入仓头程', '首批广告金', '目标月销', '回本月数'], [[
+        String(brief.batch.plannedSkuCount), String(brief.batch.units), String(brief.batch.unitsPerSku), cny(brief.batch.capitalCNY),
+        cny(brief.batch.goodsCNY), cny(brief.batch.dutyCNY || 0), cny(brief.batch.inboundCNY), cny(brief.batch.launchAdsCNY), String(brief.batch.targetMonthlyUnits),
         brief.batch.paybackMonths === null ? '—' : brief.batch.paybackMonths.toFixed(1),
       ]]));
+      push('> 件数是整批总数，不乘 SKU 数；FBA 配送费成交后扣款，不计为预付库存资金。样品阶段建议 3 家供应商、每家 2–3 件。', '');
       push('');
     }
+    push(...renderOperatorLayer(top));
   }
 
   push('## 4 分档', '');
@@ -640,11 +807,11 @@ export function renderDataReport({ title = '选品', marketplace = 'US', generat
 
   if (brief && brief.channels && brief.channels.length > 1) {
     push('## 6 渠道对照', '');
-    push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '单件净利¥', '单件总成本¥'], brief.channels.map((row) => [
+    push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '较主渠道', '单件净利¥', '口径'], brief.channels.map((row) => [
       row.label, money(row.fulfillmentUSD) + '（' + row.fulfillmentLabel + '）',
       pct(row.referralRate, 0), pct(row.adRate, 0), pct(row.returnRate, 0), pct(row.netMargin, 1),
-      row.netProfitCNY === null || row.netProfitCNY === undefined ? '—' : cny(row.netProfitCNY),
-      row.totalCostCNY === null || row.totalCostCNY === undefined ? '—' : cny(row.totalCostCNY),
+      row.deltaVsPrimaryMargin === null || row.deltaVsPrimaryMargin === undefined ? '—' : ((row.deltaVsPrimaryMargin >= 0 ? '+' : '') + (row.deltaVsPrimaryMargin * 100).toFixed(1) + 'pp'),
+      row.netProfitCNY === null || row.netProfitCNY === undefined ? '—' : cny(row.netProfitCNY), row.basis,
     ])));
     push('');
   }
@@ -759,25 +926,29 @@ export function renderDataReport({ title = '选品', marketplace = 'US', generat
 /** 选品明细 CSV（含计算列；列名保持中文，方便直接回填模板）。 */
 export function renderSelectionCsv(batch) {
   const headers = [
-    '档位', 'ASIN', '商品名称', '售价USD', '净利率', 'KPI命中率', '可判定项数',
-    '否决项', '待复核项', '差异化方向', '采购价CNY', '总成本USD', '净利USD', '物流占比',
-    '商品链接', '1688链接', '采集时间', '来源标注',
+    '档位', '决策阶段', 'ASIN', '商品名称', '售价USD', '净利率', 'KPI命中率', '可判定项数',
+    '否决项', '待复核项', '差异化方向', '采购价CNY', '采购成本USD', '总成本USD', '净利USD', '物流占比',
+    '计划SKU数', '竞品变体数', '商品链接', '1688链接', '采集时间', '来源标注',
   ];
   const rows = (batch?.results || []).map((item) => [
     item.tier,
+    item.operatorDecision?.stage || '',
     item.asin,
     item.name,
-    item.priceUSD ?? '',
+    item.priceUSD === null || item.priceUSD === undefined ? '' : Number(item.priceUSD).toFixed(2),
     item.margin === null ? '' : (item.margin * 100).toFixed(2) + '%',
     (item.hitRate * 100).toFixed(0) + '%',
     item.judgedCount,
     item.vetoes.map((v) => v.label).join('；'),
     item.unknown.join('；'),
     (item.differentiation || []).map((d) => d.axis + '·' + d.direction).join('；'),
-    item.profit ? item.profit.purchaseUSD.toFixed(2) : '',
-    item.profit ? item.profit.totalCostUSD.toFixed(2) : '',
-    item.profit ? item.profit.netProfitUSD.toFixed(2) : '',
-    item.profit ? (item.profit.logisticsRatio * 100).toFixed(1) + '%' : '',
+    item.inputs?.purchaseCNY === null || item.inputs?.purchaseCNY === undefined ? '' : Number(item.inputs.purchaseCNY).toFixed(2),
+    item.profit ? plain(item.profit.purchaseUSD) : '',
+    item.profit ? plain(item.profit.totalCostUSD) : '',
+    item.profit ? plain(item.profit.netProfitUSD) : '',
+    plain(item.profit?.logisticsRatio === null || item.profit?.logisticsRatio === undefined ? null : item.profit.logisticsRatio * 100, 1) + (item.profit?.logisticsRatio === null || item.profit?.logisticsRatio === undefined ? '' : '%'),
+    item.inputs?.plannedSkuCount ?? '',
+    item.inputs?.competitorVariants ?? item.inputs?.variants ?? '',
     item.provenance?.listingUrl || '',
     item.provenance?.offerUrl || '',
     item.provenance?.collectedAt || '',

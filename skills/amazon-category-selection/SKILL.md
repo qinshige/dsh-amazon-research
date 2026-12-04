@@ -24,6 +24,7 @@ description: 亚马逊品类级选品与类目市场调研（SellerSprite 取数
 | 「帮我查专利 / 商标 / 认证结论」 | **超出口径**：只提示「类目层面存在需人工核验的合规风险」，不做法律定性，不给「安全/侵权」结论。 |
 | 「实时销量 / 今天卖了多少」 | 数据源是月度粒度且有延迟；只报**数据月份**与抓取时间，不把月度数据说成实时。 |
 | 「直接告诉我哪个品能爆」 | 只能给类目机会与进入条件；爆款判断需要单品/供应链/运营信息，超出数据能力。 |
+| 「这个品关税多少 / FBA 费多少 / 会不会亏」 | **超出类目边界**：关税（HTS/301）、FBA 尺寸分段、销售单位口径、退货处置都按 SKU 计，必须用 `research_product_select`（action=screen）在单品层算；类目报告的利润空间只是价格带级估算。 |
 | 「预测明年这个类目增长多少」 | 没有预测模型；只做「历史月份趋势 + 新品占比」的现状描述，明确标注不是预测。 |
 
 > 触发判断：只要用户问的是**类目/细分市场/类目机会**（「XX 类目能不能做」「帮我分析 XX 市场」「找个蓝海类目」），走本技能。单一 ASIN、单一关键词排名、广告诊断，不走本技能。
@@ -108,13 +109,13 @@ description: 亚马逊品类级选品与类目市场调研（SellerSprite 取数
 
 **成本（按 `provider` 分两档）**：
 
-- `provider:'sellersprite'`（默认）：一次调用内部会走 **约 9~11 次**数据源调用（`product_node` 1 + `market_research` 1 + 分布 6 + `product_research` 1，失败重试可能更多），**消耗数据服务额度**。
+- `provider:'sellersprite'`（默认，MCP v2）：一次调用内部走 **6 次**数据源调用（`category_search` 1 + `category_report_detail` / `category_trend` / `category_top_list` / `category_demand_report` / `asin_list` 5），**消耗数据服务额度**；实际计费次数看每次返回的 `billing.chargedUnits`（实测一次完整跑 3~4 次计费）。
 - `provider:'sellersprite-web'`：插件内部记 **3 次页面读取**（选市场 → 类目报告 → 查竞品），**不消耗 MCP 额度**，但**占用卖家精灵网页端的查询次数**（实际计次以网页端为准）。
 
 **调用前必须告诉用户次数与计费方式**，例如：
 
 ```text
-这一步会跑 1 次类目选品，内部约 9~11 次卖家精灵调用，按你的数据源额度计费（单价以面板设置为准）。继续吗？
+这一步会跑 1 次类目选品，内部 6 次卖家精灵 v2 调用（实际计费以 billing 为准，通常 3~4 次），按你的数据源额度计费。继续吗？
 ```
 
 网页登录态口径：
@@ -123,7 +124,7 @@ description: 亚马逊品类级选品与类目市场调研（SellerSprite 取数
 这一步会跑 1 次类目选品，走你 Chrome 里已登录的卖家精灵网页版：内部读 3 个页面（选市场/类目报告/查竞品），不消耗 MCP 额度，但会占用卖家精灵网页端的查询次数。继续吗？
 ```
 
-**歧义处理**：返回的 `candidates` 是节点候选（`nodeIdPath/label/products`）。如果用户给的类目词有歧义（如 "phones" 同时命中手机与配件），把前几个候选列给用户确认，选定后带 `nodeIdPath` **重跑一次**——重跑同样约 9~11 次调用，必须再次告知，不要默默重跑。
+**歧义处理**：返回的 `candidates` 是节点候选（`nodeIdPath/label/products`）。如果用户给的类目词有歧义（如 "phones" 同时命中手机与配件），把前几个候选列给用户确认，选定后带 `nodeIdPath` **重跑一次**——重跑同样 6 次调用（省掉 category_search 则 5 次），必须再次告知，不要默默重跑。
 
 ### 3.3 `research_runs`（免费，只读本地）
 
@@ -192,7 +193,7 @@ description: 亚马逊品类级选品与类目市场调研（SellerSprite 取数
 
 | `provider` | 链路 | 调用量与费用 | 取数内容 | 产物差异 |
 | --- | --- | --- | --- | --- |
-| `'sellersprite'`（默认） | 卖家精灵官方 MCP | 内部约 **9~11 次**调用，**消耗 MCP 额度** | 节点解析 → 市场大盘 → **6 个 `market_*` 分布工具**（价格带/品牌/评分/评分数/上架时间/卖家国别）→ Top 商品 | 分布是**类目全量口径**；`distributions.sellerType/product/demandTrend` 仍为空（v0.1 未抓） |
+| `'sellersprite'`（默认） | 卖家精灵官方 MCP **v2**（v1 已于 2026-12-08 下线） | 内部 **6 次**调用，**消耗 MCP 额度**（计费以 billing 为准） | `category_search` 节点 → `category_report_detail` 大盘 → `category_trend` 一次拿 9 类分布 → `category_top_list` 品牌 TopN → `category_demand_report` 退货率/需求 → `asin_list` 头部商品 | 分布是 **TopN=100 样本**口径（报告第五节标注）；`product`（商品级分布）仍为空 |
 | `'sellersprite-web'` | 用户 Chrome 里已登录的卖家精灵网页版 | **3 次页面读取**（选市场 → 类目报告 → 查竞品），**不消耗 MCP 额度**，占用**网页端查询次数** | 选市场页（细分市场列表）→ 类目报告页（类目大盘）→ 查竞品页（Top 商品明细） | **没有 `market_*` 分布工具**：价格带/评论数/评分/上架时间分布由 **Top N 样本推导**；品牌/卖家集中度取页面 **Top3 占比**；`distributions.sellerCountry/sellerType/product/demandTrend` 为空 |
 
 - 网页版链路的 `manifest.provider` = `sellersprite-web`，解读时按 6.5 节的特有口径读；两条链路的 run **不可并列排名**。
@@ -234,7 +235,7 @@ tables/         # market.csv / brands.csv / price_bands.csv / top_products.csv
 1. **禁止编造** ASIN、商品标题、销量、销售额、价格、评分、评论数、BSR、集中度、上架时间、退货率、增长率。没有就是没有。
 2. **缺数据标「未取到」**：字段缺失/为 null/空数组/整列为 0 时写「未取到」或「数据缺口」，不得用 0 或行业常识代替。0 与「未取到」是两件事。
 3. **结论必须带出处**：每条关键结论标注**数据来源（SellerSprite / runId）+ 数据月份 + 抓取时间**；报告头部统一写一次，正文引用表格/字段名。
-4. **付费先告知**：`research_category_select` 前说明「约 9~11 次内部调用」，`mcp_call` 前说明「第几次、共几次」；用户拒绝/未回应时不要自行加跑。
+4. **付费先告知**：`research_category_select` 前说明「6 次内部调用（计费以 billing 为准）」，`mcp_call` 前说明「第几次、共几次」；用户拒绝/未回应时不要自行加跑。
 5. **不跨口径拼数**：不同站点、不同月份、不同样本上限、不同 topNum 的集中度不能混着比；跨 run 只做方向对照并标注口径差异。
 6. **不做实时承诺**：数据是月度粒度、可能有延迟；不要写「当前销量」「今天价格」。
 7. **比例与百分数分清**：集中度/新品占比等是 0~1 小数，卖家结构/退货率已是百分数；写进报告前统一换算并标注单位（见 `references/sellersprite-market-guide.md`）。

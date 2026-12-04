@@ -100,12 +100,13 @@ export function suggestDifferentiation(candidate = {}) {
       '重做首图与 A+、提炼 3 个差异卖点，先把自然转化拉起来再放广告');
   }
 
-  // 10) 变体空间 —— SKU 组合（新卖家 ≤ 3）
-  const variants = get('variants');
-  if (variants && variants.status === '达标') {
-    add(6, AXIS.EXTERNAL, '颜色 / 尺寸 / SKU 组合（≤ 3 个）',
-      '当前变体数 ' + variants.value + '，仍有组合空间',
-      '首批发 2–3 个变体测点击，跑出主推色/尺寸后再补');
+  // 10) 我方 SKU 计划与竞品变体结构必须分开；首批默认只测 1 个主 SKU。
+  const plannedSkus = get('plannedSkuCount');
+  const competitorVariants = get('competitorVariants');
+  if (plannedSkus && plannedSkus.status === '达标') {
+    add(6, AXIS.EXTERNAL, '颜色 / 尺寸 / SKU 组合（首批 1 个主 SKU）',
+      '我方计划 SKU ' + plannedSkus.value + '；竞品变体 ' + (competitorVariants?.value || '未知'),
+      '样品阶段可并行对比，但首批只上 1 个主 SKU、总量 50–100 件；跑够点击/订单后再决定扩 SKU');
   }
 
   // 11) 认证前置 —— 合规也是差异化

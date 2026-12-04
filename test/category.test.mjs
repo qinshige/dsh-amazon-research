@@ -5,83 +5,84 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { selectCategory } from '../host/category.js';
 
-/** 模拟 Sellersprite MCP 返回：形状按上游 reference/market_research.md 实测字段构造 */
+/** 模拟卖家精灵 MCP v2 返回：形状按 2026-12 实测响应构造（category_search/report_detail/trend/top_list/asin_list） */
 function makeProviders() {
   const calls = [];
   return {
     calls,
     async call(provider, tool, args) {
       calls.push({ provider, tool, args });
-      if (tool === 'product_node') {
-        return { code: 200, data: { items: [{ nodeIdPath: '11091801:11974521:8882489011', nodeLabelPath: 'Cell Phones & Accessories:Cell Phones', products: 8885 }] } };
+      if (tool === 'category_search') {
+        return { items: [{ categoryId: '11091801:11974521:8882489011', name: 'Cell Phones & Accessories:Cell Phones', productCount: 8885 }], page: { cursor: 0, hasMore: false, size: 100 } };
       }
-      if (tool === 'market_research') {
+      if (tool === 'category_report_detail') {
         return {
-          code: 200,
-          data: {
-            items: [
-              {
-                nodeIdPath: '11091801:11974521:8882489011',
-                nodeLabelPath: 'Cell Phones & Accessories:Cell Phones',
-                totalProducts: 8885,
-                totalUnits: 120000,
-                totalRevenue: 9000000,
-                avgPrice: 75,
-                avgUnits: 1200,
-                avgRevenue: 90000,
-                avgRating: 4.2,
-                avgRatings: 850,
-                avgBsr: 5000,
-                top3ProductCrn: 0.35,
-                top3BrandCrn: 0.62,
-                top3SellerCrn: 0.28,
-                fbaProportion: 95,
-                fbmProportion: 5,
-                amazonSelfProportion: 8,
-                returnRatio: 6,
-                l1NewRatio: 0.03,
-                l3NewRatio: 0.06,
-                l6NewRatio: 0.1,
-                l12NewRatio: 0.18,
-              },
-            ],
-          },
+          productCount: 8885,
+          totalUnits: 120000,
+          totalSales: 120000,
+          totalRevenue: 9000000,
+          avgPrice: 75,
+          avgSales: 1200,
+          avgRevenue: 90000,
+          avgRating: 4.2,
+          avgReviews: 850,
+          avgBsr: 5000,
+          brandConcentration: 0.62,
+          sellerConcentration: 0.28,
+          newCount: 12,
+          newSalesRatio: 0.03,
+          name: 'Cell Phones',
+          dataMonth: null,
+          periodStart: '2026-11-05',
+          periodEnd: '2026-12-04',
         };
       }
-      if (tool === 'market_brand_concentration') {
+      if (tool === 'category_trend') {
         return {
-          code: 200,
-          data: [
-            { brand: 'Apple', products: 120, newProducts: 4, avgPrice: 900, ratings: 8000, rating: 4.5, totalUnits: 42000, totalRevenue: 38000000, totalUnitsRatio: 0.35 },
-            { brand: 'Samsung', products: 90, newProducts: 6, avgPrice: 500, ratings: 5000, rating: 4.3, totalUnits: 32000, totalRevenue: 16000000, totalUnitsRatio: 0.2667 },
-            { brand: 'Motorola', products: 60, newProducts: 3, avgPrice: 200, ratings: 3000, rating: 4.1, totalUnits: 18000, totalRevenue: 3600000, totalUnitsRatio: 0.15 },
+          dataMonth: '202610',
+          metrics: [
+            { metric: 'industrySales', buckets: [{ key: '202609', label: '202609', sales: 110000, revenue: 8300000 }, { key: '202610', label: '202610', sales: 120000, revenue: 9000000 }] },
+            { metric: 'price', buckets: [{ label: '0-150', products: 300, sales: 40000, revenue: 3000000, salesShare: 0.3333, productShare: 0.3 }] },
+            { metric: 'ratingValue', buckets: [{ label: '4.0-4.3', products: 400, sales: 60000, salesShare: 0.5, productShare: 0.4 }] },
+            { metric: 'ratingsCount', buckets: [{ label: '1-50', products: 500, sales: 50000, salesShare: 0.42, productShare: 0.45 }] },
+            { metric: 'shelfTime', buckets: [{ label: '1个月', productShare: 0.03 }, { label: '3个月', productShare: 0.03 }, { label: '半年', productShare: 0.04 }, { label: '1年', productShare: 0.08 }] },
+            { metric: 'sellerType', buckets: [{ label: 'FBA', productShare: 0.95 }, { label: 'FBM', productShare: 0.05 }] },
+            { metric: 'sellerNation', buckets: [{ label: '中国', productShare: 0.6, salesShare: 0.67 }] },
+            { metric: 'apVideo', buckets: [{ label: '有A+有视频', productShare: 0.5 }, { label: '无A+无视频', productShare: 0.5 }] },
+          ],
+          periodStart: '2026-11-05',
+          periodEnd: '2026-12-04',
+        };
+      }
+      if (tool === 'category_top_list') {
+        return {
+          dataMonth: '202610',
+          dimension: args && args.dimension,
+          items: [
+            { brand: 'Apple', products: 120, sales: 42000, revenue: 38000000, revenueShare: 0.35, salesShare: 0.35, newProducts: 4, avgPrice: 900, rating: 4.5, reviews: 8000 },
+            { brand: 'Samsung', products: 90, sales: 32000, revenue: 16000000, revenueShare: 0.2667, salesShare: 0.2667, newProducts: 6, avgPrice: 500, rating: 4.3, reviews: 5000 },
+            { brand: 'Motorola', products: 60, sales: 18000, revenue: 3600000, revenueShare: 0.15, salesShare: 0.15, newProducts: 3, avgPrice: 200, rating: 4.1, reviews: 3000 },
           ],
         };
       }
-      if (tool === 'market_price_distribution') {
-        return { code: 200, data: [{ label: '0-150', products: 300, units: 40000, revenue: 3000000, unitsRatio: 0.3333 }] };
-      }
-      if (tool === 'market_rating_distribution') {
-        return { code: 200, data: [{ label: '4.0-4.5', products: 400, units: 60000, unitsRatio: 0.5 }] };
-      }
-      if (tool === 'market_ratings_count_distribution') {
-        return { code: 200, data: [{ label: '0-50', products: 500, units: 50000, unitsRatio: 0.42 }] };
-      }
-      if (tool === 'market_listing_date_distribution') {
-        return { code: 200, data: [{ label: '6个月内', products: 100, units: 12000, unitsRatio: 0.1 }] };
-      }
-      if (tool === 'market_seller_country_distribution') {
-        return { code: 200, data: [{ country: 'CN', products: 600, units: 80000, unitsRatio: 0.67 }] };
-      }
-      if (tool === 'product_research') {
+      if (tool === 'category_demand_report') {
         return {
-          code: 200,
-          data: {
-            items: [
-              { asin: 'B0001', title: 'Phone A', price: 299, rating: 4.4, ratings: 1200, brand: 'Apple', units: 9000, revenue: 2691000 },
-              { asin: 'B0002', title: 'Phone B', price: 199, rating: 4.1, ratings: 800, brand: 'Samsung', units: 6000, revenue: 1194000 },
-            ],
-          },
+          asinCount: 12000,
+          days: 365,
+          dataStatus: 'OK',
+          ratioComparison: { returnRatio: 9.68, avgReturnRatio: 9.5, searchToPurchaseRatio: 11.27 },
+          goodsTrendItems: [{ date: '2026-10-01', glanceViews: 1495537, unitSold: 63900 }],
+          popularKeywordItems: [{ keyword: 'cell phone', searchVolume: 1200000 }],
+          lastUpdatedTime: '2026-11-20T16:00:00Z',
+        };
+      }
+      if (tool === 'asin_list') {
+        return {
+          items: [
+            { asin: 'B0001', title: 'Phone A', price: 299, rating: 4.4, reviewCount: 1200, brand: 'Apple', sellerName: 'Apple Store', monthlySales: 9000, monthlyRevenue: 2691000, availableDate: '2021-03-01' },
+            { asin: 'B0002', title: 'Phone B', price: 199, rating: 4.1, reviewCount: 800, brand: 'Samsung', sellerName: 'Samsung US', monthlySales: 6000, monthlyRevenue: 1194000, availableDate: '2022-06-15' },
+          ],
+          page: { cursor: 0, hasMore: false, size: 20 },
         };
       }
       throw new Error('未预期的工具: ' + tool);
@@ -118,10 +119,14 @@ test('selectCategory 完成取数、评分与报告落盘', async () => {
     assert.ok(Array.isArray(scores.dimensions) && scores.dimensions.length === 5);
 
     const tools = providers.calls.map((c) => c.tool);
-    assert.ok(tools.includes('product_node'));
-    assert.ok(tools.includes('market_research'));
-    assert.ok(tools.includes('market_brand_concentration'));
-    assert.ok(result.usage.calls >= 8);
+    assert.ok(tools.includes('category_search'));
+    assert.ok(tools.includes('category_report_detail'));
+    assert.ok(tools.includes('category_trend'));
+    assert.ok(tools.includes('category_top_list'));
+    assert.ok(tools.includes('asin_list'));
+    assert.ok(tools.includes('category_demand_report'));
+    assert.equal(result.usage.calls, 6);
+    assert.equal(result.market.structure.returnRatio, 9.68);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

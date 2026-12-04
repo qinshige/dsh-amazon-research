@@ -14,6 +14,7 @@ import { assessDataConfidence, buildEvidenceChain } from '../host/selection/evid
 import { decide, evaluateProfileFit } from '../host/selection/profiles.js';
 import { buildDecisionBrief, compareChannels } from '../host/selection/brief.js';
 import { sensitivity } from '../host/selection/report.js';
+import { buildOperatorDecision, buildStressScenarios } from '../host/selection/operator.js';
 import { scoreMarket } from '../host/scoring.js';
 import { renderCategoryReport } from '../host/report.js';
 
@@ -35,6 +36,7 @@ const baseRow = {
   趋势: '上升',
   季节性: '平稳',
   变体数: 2,
+  计划SKU数: 2,
   专利风险: '无',
   易碎: '否',
   供应商数: 2,
@@ -78,9 +80,11 @@ test('一票否决：大类目（< 3 级）淘汰', () => {
   assert.ok(result.vetoes.some((v) => v.code === 'CATEGORY_DEPTH'));
 });
 
-test('一票否决：变体 > 3 与专利风险', () => {
-  const many = evaluateCandidate({ ...baseRow, 变体数: 5 });
-  assert.ok(many.vetoes.some((v) => v.code === 'VARIANTS'));
+test('一票否决：我方计划 SKU > 3；竞品变体只作竞争结构参考', () => {
+  const competitorMany = evaluateCandidate({ ...baseRow, 变体数: 20, 计划SKU数: 2 });
+  assert.equal(competitorMany.vetoes.some((v) => v.code === 'PLANNED_SKUS'), false);
+  const many = evaluateCandidate({ ...baseRow, 变体数: 2, 计划SKU数: 5 });
+  assert.ok(many.vetoes.some((v) => v.code === 'PLANNED_SKUS'));
   const patent = evaluateCandidate({ ...baseRow, 专利风险: '疑似侵权' });
   assert.ok(patent.vetoes.some((v) => v.code === 'PATENT'));
   assert.equal(patent.tier, '淘汰');
@@ -107,9 +111,9 @@ test('缺净利率：待复核，不硬给档位', () => {
 });
 
 test('批量汇总：分档统计与共性短板', () => {
-  const batch = evaluateBatch([baseRow, { ...baseRow, ASIN: 'B0BAD', 变体数: 9 }]);
+  const batch = evaluateBatch([baseRow, { ...baseRow, ASIN: 'B0BAD', 变体数: 9, 计划SKU数: 5 }]);
   assert.equal(batch.summary.tiers['一档'], 1);
-  assert.equal(batch.summary.tiers['淘汰'], 1, '变体 > 3 仍应逐品淘汰');
+  assert.equal(batch.summary.tiers['淘汰'], 1, '我方计划 SKU > 3 应逐品淘汰');
   assert.ok(batch.summary.commonGaps.length > 0);
 });
 
@@ -176,7 +180,7 @@ test('体检落盘：report.md 含四途径、十维、否决、差异化与追�
     const out = await screenCandidates({ liveFx: false, freightPerKgCNY: 18,
       rows: [
         { ...baseRow, 链接: 'https://www.amazon.com/dp/B0TEST0001', '1688链接': 'https://detail.1688.com/offer/1.html', '采集时间': '2026-11-16T12:00:00Z', 来源: 'BS 榜' },
-        { ...baseRow, ASIN: 'B0BAD', 变体数: 9 },
+        { ...baseRow, ASIN: 'B0BAD', 变体数: 9, 计划SKU数: 5 },
       ],
       outputRoot: dir,
       title: 'Vases 测试',
@@ -296,13 +300,13 @@ test('分段分析：按销量切段，每段给利润与可做性', () => {
 });
 
 test('否决依据链：每条否决带数值、阈值、来源、可信度', () => {
-  const candidate = evaluateCandidate({ ...baseRow, 变体数: 9 });
+  const candidate = evaluateCandidate({ ...baseRow, 变体数: 9, 计划SKU数: 5 });
   assert.ok(candidate.vetoes.length > 0);
-  const veto = candidate.vetoes.find((v) => v.code === 'VARIANTS');
+  const veto = candidate.vetoes.find((v) => v.code === 'PLANNED_SKUS');
   assert.ok(veto.evidence, '否决必须带依据');
-  assert.equal(veto.evidence.value, '9');
+  assert.equal(veto.evidence.value, '5');
   assert.ok(veto.evidence.threshold.includes('3'));
-  assert.ok(veto.evidence.source.includes('详情页'));
+  assert.ok(veto.evidence.source.includes('采购/库存计划'));
   assert.ok(veto.evidence.confidence);
   const chain = buildEvidenceChain({ candidate });
   assert.ok(chain.vetoes.length > 0);
@@ -316,15 +320,16 @@ test('浏览器字段证据进入否决依据链与 provenance，而不冒充截
   const candidate = evaluateCandidate({
     ...baseRow,
     变体数: 9,
+    计划SKU数: 5,
     pageContract: { sourceUrl: 'https://example.test/item', capturedAt, screenshotCaptured: false },
     fieldEvidence: {
-      variants: { sourceUrl: 'https://example.test/item', capturedAt, confidence: 'direct', screenshotCaptured: false },
+      plannedSkuCount: { sourceUrl: 'https://example.test/item', capturedAt, confidence: 'direct', screenshotCaptured: false },
     },
   });
-  const veto = candidate.vetoes.find((item) => item.code === 'VARIANTS');
+  const veto = candidate.vetoes.find((item) => item.code === 'PLANNED_SKUS');
   assert.match(veto.evidence.source, /https:\/\/example\.test\/item/);
   assert.equal(candidate.provenance.pageContract.screenshotCaptured, false);
-  assert.equal(candidate.provenance.fieldEvidence.variants.screenshotCaptured, false);
+  assert.equal(candidate.provenance.fieldEvidence.plannedSkuCount.screenshotCaptured, false);
   assert.equal(candidate.evidenceChain.pageContract.sourceUrl, 'https://example.test/item');
 });
 
@@ -500,7 +505,7 @@ test('报告：保守档有附录教练层，进阶没有', async () => {
 test('数据版报告（默认）：只有表与数字，不含四途径/教练层/术语/免责声明等叙述', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'dsr-data-'));
   try {
-    const out = await screenCandidates({ liveFx: false, freightPerKgCNY: 18, rows: [baseRow, { ...baseRow, ASIN: 'B0BAD', 变体数: 9 }], outputRoot: dir, title: '数据版' });
+    const out = await screenCandidates({ liveFx: false, freightPerKgCNY: 18, rows: [baseRow, { ...baseRow, ASIN: 'B0BAD', 变体数: 9, 计划SKU数: 5 }], outputRoot: dir, title: '数据版' });
     assert.equal(out.reportStyle, 'data');
     const md = await readFile(join(out.dir, 'report.md'), 'utf8');
     // 必须有的数据块
@@ -569,7 +574,8 @@ test('别名兜底：空 BSR 时取卖家精灵 BSR，空 月销 时取卖家精
   assert.equal(c.bsrRank, 28298);
   assert.equal(c.monthlySales, 406);
   assert.equal(c.fbaFeeUSD, 4.64);
-  assert.equal(c.variants, 3);
+  assert.equal(c.competitorVariants, 3);
+  assert.equal(c.plannedSkuCount, null);
   assert.equal(c.refGrossMargin, 0.52);
 });
 
@@ -595,4 +601,185 @@ test('分段分析：没有实测采购价时用卖家精灵毛利率兜底，�
   assert.equal(head.refGrossCount, 10);
   assert.match(head.verdict, /参考毛利率/);
   assert.ok(head.avgUnits > 0);
+});
+
+test('老运营层：基准场景与主利润完全对账，压力场景更保守', () => {
+  const candidate = evaluateCandidate({ ...baseRow, 长cm: 18, 宽cm: 12, 高cm: 4, '1688链接': 'https://detail.1688.com/offer/1.html' });
+  const scenarios = buildStressScenarios(candidate);
+  const base = scenarios.find((item) => item.id === 'base');
+  const stress = scenarios.find((item) => item.id === 'stress');
+  assert.equal(base.netProfitUSD, candidate.profit.netProfitUSD);
+  assert.equal(base.netMargin, candidate.profit.netMargin);
+  assert.ok(stress.netMargin < base.netMargin);
+  assert.ok(stress.priceUSD < base.priceUSD);
+});
+
+test('老运营层：证据闸门控制需求、样品、小批量、补货阶段', () => {
+  const raw = {
+    ...baseRow,
+    计划SKU数: 1,
+    长cm: 18,
+    宽cm: 12,
+    高cm: 4,
+    '1688链接': 'https://detail.1688.com/offer/1.html',
+    核心关键词: 'picture hanging strips',
+    关键词月搜索量: 12000,
+    CPC: 0.9,
+    关键词首页评论中位数: 340,
+    关键词首页最低评论数: 28,
+    目标排名路线: '先打长尾精准广告位，再冲核心词自然位前 20',
+    报价日期: '2026-11-20',
+    精确SKU规格: '60 pairs / 120 strips',
+    报价已进详情核验: '已核验',
+    已打样供应商数: 3,
+    QC测试状态: '通过',
+    包装尺寸重量已实测: '完成',
+    Amazon费用已复算: '完成',
+    FTO检索状态: '无风险',
+    合规复核状态: '通过',
+    总交期天: 25,
+    MOQ: 50,
+    质量测试报告: '已取得（承重 + 盐雾 48h）',
+    包装抗压测试: '通过',
+    账期: '30 天',
+    HTS编码: '8302.42',
+    基础关税: 3.9,
+    '301关税': 25,
+    销售单位: '套',
+    采购单位: '套',
+    竞品清单: [
+      { asin: 'B0C1', priceUSD: 27.99, reviews: 320, rating: 4.3, 上架时间: '2025-02-01', aPlus: true },
+      { asin: 'B0C2', priceUSD: 31.5, reviews: 120, rating: 4.5, 上架时间: '2025-07-01', video: true },
+      { asin: 'B0C3', priceUSD: 25.99, reviews: 780, rating: 4.1, 上架时间: '2023-09-01' },
+      { asin: 'B0C4', priceUSD: 33.0, reviews: 65, rating: 4.6, 上架时间: '2025-09-01', coupon: true },
+      { asin: 'B0C5', priceUSD: 29.0, reviews: 210, rating: 4.4, 上架时间: '2024-12-01' },
+    ],
+    差评主题: [{ 主题: '噪音/异响', 条数: 12, 原话: 'rattles when closing', 可解决: true }],
+    趋势数据: [
+      { month: '2026-08', 月销量: 4200, 售价: 30.5 },
+      { month: '2026-09', 月销量: 4600, 售价: 30.1 },
+      { month: '2026-10', 月销量: 5100, 售价: 29.99 },
+    ],
+    'FTO检索': {
+      检索日期: '2026-11-20',
+      数据库: 'WIPO/USPTO/商标局',
+      外观专利: '无阻断',
+      实用新型: '无阻断',
+      商标: '无阻断',
+      图片版权: '无阻断',
+      结论: '通过',
+    },
+  };
+  const candidate = evaluateCandidate(raw);
+  const options = { profile: { id: 'beginner' }, targetMonthlyUnits: 100, freight: { source: 'manual', note: '货代报价' } };
+  const beforeTest = buildOperatorDecision(candidate, raw, options);
+  assert.equal(beforeTest.stage, '小批量测试候选');
+  assert.equal(beforeTest.gates.find((item) => item.id === 'market-test').status, 'unknown');
+  assert.equal(beforeTest.attackSurface.keyword, 'picture hanging strips');
+  assert.equal(beforeTest.attackSurface.breakEvenCpcAt8Pct, beforeTest.attackSurface.preAdContributionUSD * 0.08);
+  assert.equal(beforeTest.attackSurface.cpcHeadroomUSD, beforeTest.attackSurface.breakEvenCpcAt8Pct - 0.9);
+  const estimatedFreight = buildOperatorDecision(candidate, { ...raw, 头程报价状态: '估算' }, options);
+  assert.equal(estimatedFreight.gates.find((item) => item.id === 'logistics').status, 'unknown');
+  const afterTest = buildOperatorDecision(candidate, {
+    ...raw,
+    测试展示量: 1200,
+    测试有效点击: 80,
+    测试订单数: 20,
+    测试退货数: 1,
+  }, options);
+  assert.equal(afterTest.stage, '可补货候选');
+  assert.equal(afterTest.gates.find((item) => item.id === 'market-test').status, 'pass');
+  const failedMarket = buildOperatorDecision(candidate, {
+    ...raw,
+    测试展示量: 1200,
+    测试有效点击: 80,
+    测试订单数: 5,
+    测试退货数: 1,
+  }, options);
+  assert.equal(failedMarket.gates.find((item) => item.id === 'market-test').status, 'fail');
+  assert.equal(failedMarket.stage, '停止/淘汰');
+  const failedMarketWithUnknownEntry = buildOperatorDecision(candidate, { ...raw, 核心关键词: '', 测试展示量: 1200, 测试有效点击: 80, 测试订单数: 5, 测试退货数: 1 }, options);
+  assert.equal(failedMarketWithUnknownEntry.gates.find((item) => item.id === 'entry').status, 'unknown');
+  assert.equal(failedMarketWithUnknownEntry.stage, '停止/淘汰');
+  const failedQc = buildOperatorDecision(candidate, { ...raw, QC测试状态: '未通过' }, options);
+  assert.equal(failedQc.gates.find((item) => item.id === 'sample').status, 'fail');
+  assert.equal(failedQc.stage, '停止/淘汰');
+  const noDemandRaw = { ...raw, Top100月销: '', ABA排名: '', 趋势: '', BSR排名: '', 评论数: '', QC测试状态: '未通过' };
+  const noDemandCandidate = evaluateCandidate(noDemandRaw);
+  const failedBeforeDemand = buildOperatorDecision(noDemandCandidate, noDemandRaw, options);
+  assert.equal(failedBeforeDemand.gates.find((item) => item.id === 'demand').status, 'unknown');
+  assert.equal(failedBeforeDemand.stage, '停止/淘汰');
+});
+
+test('尺寸诚信：异常体积重阻断包装物流门槛且不静默改单位', () => {
+  const raw = {
+    ...baseRow,
+    长cm: 56,
+    宽cm: 36,
+    高cm: 15,
+    包装尺寸重量已实测: '完成',
+    Amazon费用已复算: '完成',
+  };
+  const candidate = evaluateCandidate(raw);
+  const dimension = candidate.checks.find((item) => item.key === 'dimensionIntegrity');
+  assert.equal(dimension.status, '警戒');
+  assert.match(dimension.note, /不自动改单位|复测/);
+  const operator = buildOperatorDecision(candidate, raw, { freight: { source: 'manual', note: '货代报价' } });
+  assert.equal(operator.gates.find((item) => item.id === 'logistics').status, 'unknown');
+  assert.match(operator.gates.find((item) => item.id === 'logistics').missing.join('；'), /尺寸数据无异常/);
+});
+
+test('现金占用：首批只计预付项目，不把成交后 FBA 配送费预付', () => {
+  const raw = { ...baseRow, 总交期天: 20, MOQ: 50 };
+  const candidate = evaluateCandidate(raw);
+  const operator = buildOperatorDecision(candidate, raw, { targetMonthlyUnits: 100 });
+  const brief = buildDecisionBrief({ candidate, profile: 'beginner', targetMonthlyUnits: 100 });
+  const expectedPerUnit = candidate.inputs.purchaseCNY
+    + (candidate.profit.firstMileUSD + candidate.profit.otherUSD + candidate.profit.adUSD) * candidate.profit.costFx;
+  assert.equal(operator.cashFlow.ranges[0].prepaidCapitalCNY, Number((expectedPerUnit * 50).toFixed(2)));
+  assert.equal(brief.batch.launchSkuCount, 1);
+  assert.equal(brief.batch.unitsPerSku, brief.batch.units);
+  assert.match(operator.cashFlow.definition, /不把成交后扣的 FBA/);
+});
+
+test('流水线：重复 ASIN 排序后仍按源行索引绑定证据，不串行', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsr-source-index-'));
+  try {
+    const rows = [
+      { ...baseRow, QC测试状态: '未通过', 采购价CNY: 10 },
+      { ...baseRow, QC测试状态: '通过', 采购价CNY: 40 },
+    ];
+    const out = await screenCandidates({ liveFx: false, freightPerKgCNY: 18, rows, outputRoot: dir, title: '源行索引回归' });
+    const provenance = JSON.parse(await readFile(join(out.dir, 'provenance.json'), 'utf8'));
+    const failed = provenance.results.find((item) => item.sourceIndex === 0);
+    const passed = provenance.results.find((item) => item.sourceIndex === 1);
+    const failedIndex = provenance.evidenceIndex.find((item) => item.sourceIndex === 0);
+    assert.equal(failedIndex.rawInputRef, 'inputs[0]');
+    assert.equal(failedIndex.gateStatus.sample, 'fail');
+    assert.equal(failed.operatorDecision.gates.find((item) => item.id === 'sample').status, 'fail');
+    assert.notEqual(passed.operatorDecision.gates.find((item) => item.id === 'sample').status, 'fail');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('流水线：Amazon FBA 未显式佣金时采用渠道 15%，CSV 分离人民币报价与美元成本', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsr-operator-'));
+  try {
+    const row = { ...baseRow };
+    delete row.佣金占比;
+    const out = await screenCandidates({ liveFx: false, freightPerKgCNY: 18, rows: [row], outputRoot: dir, title: '口径回归' });
+    const provenance = JSON.parse(await readFile(join(out.dir, 'provenance.json'), 'utf8'));
+    assert.equal(provenance.results[0].profit.params.referralRate, 0.15);
+    const csv = await readFile(join(out.dir, 'selection.csv'), 'utf8');
+    assert.match(csv, /采购价CNY,采购成本USD/);
+    assert.match(csv, /,22\.00,3\.28,/);
+    const report = await readFile(join(out.dir, 'report.md'), 'utf8');
+    assert.match(report, /老运营采购闸门/);
+    assert.match(report, /闸门证据明细/);
+    assert.match(report, /盈亏平衡 CPC/);
+    assert.match(report, /压力利润/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

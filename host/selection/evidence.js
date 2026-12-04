@@ -46,13 +46,16 @@ export function buildEvidenceChain({ candidate }) {
 
   for (const veto of candidate.vetoes || []) {
     const map = {
-      VARIANTS: { key: 'variants', fields: ['variants', 'variantCount'], threshold: '≤ 3 个变体', source: 'Amazon 详情页变体数', confidence: 'high' },
+      PLANNED_SKUS: { key: 'plannedSkuCount', fields: ['plannedSkuCount', '计划SKU数', '我方计划SKU数'], threshold: '我方首批计划 SKU ≤ 3', source: '我方采购/库存计划', confidence: 'high' },
+      // 仅兼容旧运行的证据读取；新版本不再以竞品 listing 变体数淘汰候选。
+      VARIANTS: { key: 'competitorVariants', fields: ['competitorVariants', 'variants', 'variantCount'], threshold: '只作竞争结构参考', source: 'Amazon 详情页竞品变体数', confidence: 'high' },
       PATENT: { key: 'patent', fields: ['patent'], threshold: '无专利/商标风险', source: '人工检索结论（需附检索号）', confidence: 'medium' },
       CATEGORY_DEPTH: { key: 'categoryDepth', fields: ['categoryPath', 'breadcrumbs'], threshold: '≥ 3 级细分类目', source: 'Amazon 详情页面包屑', confidence: 'high' },
       FRAGILE: { key: 'fragile', fields: ['fragile', 'material'], threshold: '非易碎/抛货', source: '人工判断 + 包装信息', confidence: 'low' },
       OVERSIZE: { key: 'oversize', fields: ['weightG', 'weight', 'dimensions'], threshold: '≤ 2000g', source: 'Amazon 详情页包装重量', confidence: 'high' },
       MARGIN: { key: 'netMargin', fields: ['purchaseCNY', 'price', 'priceUSD'], threshold: '> 15%', source: '1688 实测采购价 + 全成本模型', confidence: 'medium' },
       RETURNS: { key: 'returns', fields: ['returnPct', 'returns'], threshold: '≤ 10%', source: '类目/竞品退货率', confidence: 'medium' },
+      FTO: { key: 'fto', fields: ['fto', 'FTO检索'], threshold: '外观/实用新型/商标/图片版权均无阻断', source: 'WIPO / USPTO / 商标局逐项检索', confidence: 'medium' },
     }[veto.code];
     const check = map ? checks.get(map.key) : null;
     const browser = map?.fields?.map((field) => fieldEvidence[field]).find(Boolean) || null;
@@ -106,7 +109,7 @@ export function assessDataConfidence(candidate) {
     gaps,
     unknownChecks: unknown,
     note: gaps.length === 0
-      ? '价格、采购价、净利率齐备，结论可直接采信'
+      ? '价格、采购价、净利率齐备：只代表财务初筛输入完整，采购仍受尺寸/关税/单位/FTO/市场证据闸门约束'
       : '缺：' + gaps.join('、') + ' —— 结论只能当参考',
   };
 }

@@ -24,7 +24,7 @@ import { registerRoutes } from './host/routes.js';
 import { resetBrowserCache } from './host/web/chrome.js';
 
 export const name = 'dsh-amazon-research';
-export const version = '0.9.0';
+export const version = '0.10.0';
 
 /** 工具是硬依赖；缺了它插件没有意义。 */
 export const inject = ['tools'];
@@ -42,8 +42,8 @@ const GUIDANCE_TEXT = [
   '### Amazon 美国及原有非沙特站点',
   '先加载 amazon-category-selection（类目）或 amazon-product-selection（单品）技能。research_provider_status 确认 Sellersprite 配置；密钥未配置时到「选品研究→设置」填写 Secret Key。',
   'research_category_select(platform=amazon, marketplace=US, category或nodeIdPath, limit, 可选unitCost)保留原类目研究；调用前说明预计9–11次数据服务额度。原92分制：normalized=total/92*100，评级≥80优秀/≥60良好/≥40一般/<40较差；同时报告score/max及归一化值。',
-  'research_product_select(platform=amazon, marketplace=US, action=plan)保留四途径、九策略、十维及差异化；screen使用候选ASIN原模板、profile和targetMonthlyUnits，不使用沙特candidates模板。原collect与research_unit_cost供应链/FBA测算仅用于Amazon，不套用沙特公式。',
-  'Amazon成本使用用户指定costProfile/freightMode/freightPerKgCNY；缺失真实报价写未取到，汇率记录来源日期。原默认广告10%、退货5%、佣金6%、其他0为用户假设而非官方费率。',
+  'research_product_select(platform=amazon, marketplace=US, action=plan)保留四途径、九策略、十维及差异化；screen使用候选ASIN原模板、profile和targetMonthlyUnits，不使用沙特candidates模板。screen同时执行老运营采购闸门：需求验证→样品验证→小批量测试→可补货；任一明确失败进入停止/淘汰。未知不批准采购。原collect与research_unit_cost供应链/FBA测算仅用于Amazon，不套用沙特公式。',
+  'Amazon成本使用用户指定costProfile/freightMode/freightPerKgCNY；缺失真实报价写未取到，汇率记录来源日期。未显式传佣金时从渠道默认值取（Amazon 15%、TikTok 6%）；广告10%、退货5%、其他0为用户假设而非官方统一费率。竞品变体与我方计划SKU必须分开，只有后者影响库存复杂度。',
   'research_runs读取产物；research_page操作已登录页面，不绕过验证码；mcp_call仅用于Amazon尚未封装的数据能力，优先高层工具。所有商品数字来自实际数据，记录来源时间，不编造ASIN、销量或排名。',
   '### Trendyol.sa 沙特严格选品（以下规则仅适用于沙特）',
   '先加载 trendyol-saudi-product-selection 技能，再 research_product_select(action=plan) 读取完整输入模板。用户提供的工作流 v1 为执行依据；不得静默修改核心规则。',

@@ -220,7 +220,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
       description: [
         '品类选品（支持 Amazon / Trendyol）：取市场大盘与分布/商品数据 → 五维评分（92 分制归一化）→ 落盘 Markdown/CSV/HTML 报告。',
         '调用时机：用户说「分析 XX 品类 / 做品类选品 / 看看这个类目能不能进 / 蓝海选品」。',
-        'platform=amazon（默认）｜provider=sellersprite：走卖家精灵 MCP，约 9~11 次调用（消耗额度），调用前先向用户说明次数。',
+        'platform=amazon（默认）｜provider=sellersprite：走卖家精灵 MCP，约 6 次调用（v2：category_search + 大盘/分布/品牌/需求/商品，计费次数以返回 billing 为准），调用前先向用户说明次数。',
         'platform=amazon ｜provider=sellersprite-web：走用户 Chrome 里已登录的卖家精灵网页版，不消耗 MCP 额度但会占用网页端查询次数。',
         'platform=trendyol：走 Trendyol 网页抓取（provider=trendyol-web），无需密钥；支持 TR（土耳其，www.trendyol.com，TRY）与 SA（沙特阿拉伯，www.trendyol.sa/en，SAR），抓取前核验国家/币种；其余官网国家仅展示、尚未接通抓取；每次 pages（默认2，最多5）次搜索页 + detailTopN（默认5，最多5）次商品页，另可能打开国家选择页。',
         'Trendyol 不公布销量/销额：市场规模用「样本累计计数」代理（土耳其评论数，沙特评价数含仅评分、非文字评论）、增长潜力用「低计数商品数占比」，报告会显式标注口径差异。',
@@ -458,7 +458,8 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         '1688 采价 + 全成本落地测算：按子市场关键词搜索 1688 货源、逐条进详情页验证采购价 / 阶梯价 / 起批量 / 件重，再按「采购 + 头程 + FBA + 佣金 + 广告 + 退货 + 其它」测算单件净利与净利率。',
         '⚠️ 会打开 1688 页面并消耗网页端查询次数：每个关键词 1 次搜索页，每个进详情页验证的 offer 再加 1 次页面请求。调用前请先向用户说明会占用网页端查询次数。',
         '利润口径 = 净利率（扣完佣金 / 广告 / 退货 / 其它），与上游五维的「毛利率」口径（只扣采购成本）不可直接比较；红线：净利率 > 25% 才考虑，体量小（100-200 单）需 > 30%，物流占售价 10%-15%、>20% 提示放弃。',
-        '⚠️ 当前只支持 Amazon FBA 配送模型（FBA 配送费按件重档估算）；默认用户口径为佣金 6%、广告 10%、退货 5%、其它 0，不代表 Amazon 标准费率，请用 costProfile 按实际类目覆盖。TikTok Shop 请用 research_product_select 的 channel=tiktok-shop。',
+        '⚠️ 当前只支持 Amazon FBA 配送模型：配送费先按包装尺寸分段、再按件重取档；长边 >18in 进入大件/超大件时不给费率、不产出净利率，要求用费用预览器按实测包装复算。默认用户口径为佣金 6%、广告 10%、退货 5%、其它 0，不代表 Amazon 标准费率，请用 costProfile 按实际类目覆盖。TikTok Shop 请用 research_product_select 的 channel=tiktok-shop。',
+        '关税不在采价阶段自动求值：有 HTS 税率时请用 research_product_select screen 的 HTS编码/基础关税/301关税 字段，净利率才包含关税。',
         '调用时机：用户要做「全成本落地测算 / 净利率口径的利润维度评分」，或问「这个品到底赚不赚钱」时。',
         '输出 { ok, offers, profit, warnings, fetchedAt }；采购价只取 1688 页面真实文本（未进详情页的只给搜索页卡片价并标注），抓不到就写「未取到」，不做估算填充。',
       ].join('\n'),
@@ -594,6 +595,19 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
               onePieceDropship: detail?.onePieceDropship ?? null,
               monthlySales: detail?.monthlySales ?? row?.monthlySales ?? null,
               priceTiers: Array.isArray(detail?.priceTiers) ? detail.priceTiers : [],
+              // 阶梯价的方向必须写死：数量越大单价越低。报告里禁止写成「阶梯价上限」。
+              priceTierNote: (() => {
+                const list = (Array.isArray(detail?.priceTiers) ? detail.priceTiers : [])
+                  .map((tier) => ({ qty: Number(tier?.qty), priceCNY: Number(tier?.priceCNY) }))
+                  .filter((tier) => Number.isFinite(tier.priceCNY) && tier.priceCNY > 0)
+                  .sort((a, b) => (a.qty || 0) - (b.qty || 0));
+                if (list.length === 0) return '未取到阶梯表：只能用起批档，不能推断大批量价';
+                const first = list[0];
+                const last = list[list.length - 1];
+                return '起批档 ¥' + first.priceCNY.toFixed(2) + (first.qty ? '（≥' + first.qty + ' 件）' : '')
+                  + (list.length > 1 ? ' → 大批量档 ¥' + last.priceCNY.toFixed(2) + (last.qty ? '（≥' + last.qty + ' 件）' : '') : '')
+                  + '；量越大单价越低，测算按起批档取价（保守）';
+              })(),
               verified: Boolean(detail),
               cardSource: search?.source ?? null,
               fetchedAt: detail?.fetchedAt ?? search?.fetchedAt ?? null,
@@ -604,9 +618,14 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
               warnings.push(sub.name + ' / offer ' + (record.offerId ?? '未取到') + '：缺售价或采购价，未产出净利测算');
               continue;
             }
+            const dimsFromText = (() => {
+              const match = String(detail?.packDimsCm ?? '').match(/(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)\s*[x×*]\s*(\d+(?:\.\d+)?)/i);
+              return match ? { lengthCm: Number(match[1]), widthCm: Number(match[2]), heightCm: Number(match[3]) } : null;
+            })();
             const calc = landedCost({
               priceCNY,
               weightG,
+              dims: dimsFromText,
               priceUSD: sub.avgPriceUSD,
               costFx: fxCfg.costFx,
               settleFx: fxCfg.settleFx,
@@ -622,6 +641,13 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
             });
             if (calc === null) {
               warnings.push(sub.name + ' / offer ' + (record.offerId ?? '未取到') + '：无法测算全成本');
+              continue;
+            }
+            if (calc.netMargin === null) {
+              const reason = calc.firstMileUSD === null
+                ? '头程运价未取到，不能按 0 补齐'
+                : '包装尺寸落在' + calc.fbaSizeLabel + '，配送费未知，需用亚马逊费用预览器按实测包装复算';
+              warnings.push(sub.name + ' / offer ' + (record.offerId ?? '未取到') + '：' + reason + '，未产出净利率');
               continue;
             }
             const judge = judgeProfit({
@@ -679,7 +705,11 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         '选品全流程（四途径 → 九策略 → 十维 → 差异化）：action=plan 出路线图，action=screen 对候选 ASIN 做十维体检、一票否决、分档与差异化建议。',
         'action=plan：按站点/类目生成站内 7 个榜单入口（Best Sellers / New Releases / Movers / Most Wished For / Gift Ideas / Deals / 热搜词）、站外与软件渠道、九种选品策略的适用性与步骤、十维采集清单。免费，不取数。',
         'action=collect：走卖家精灵「查竞品」页抓该细分类目的 Top 商品，自动生成采集表行（ASIN/售价/月销/月销售额/评分数/评分/变体数/FBA费/毛利率/上架时间/商品重量/包装尺寸 + 类目集中度/新品占比/前十评价数），可直接喂给 action=screen。走网页登录态链路，占用卖家精灵网页查询次数，不消耗 MCP 额度。',
-        'action=screen：接收采集表（rows 数组或 csv 文本，中英文列名均可），逐品输出 达标/警戒/不达标/未知、一票否决、一档/二档/三档/待复核/淘汰、全成本净利率、敏感性与差异化方向；报告开头是决策单（做/小批量测/先补数/不做、致命项、安全边际、首批资金与回本、可攻击面）+ 渠道对照（同一品在 amazon-fba / amazon-fbm / tiktok-shop 的净利率），beginner 保守档画像额外输出附录教练层。落盘 report.md / selection.csv / provenance.json（原始输入 + SHA-256 输入指纹 + 逐项判定），报告第八章给出每个 KPI 的输入列与来源。免费，不消耗数据服务额度。',
+        'action=screen：接收采集表（rows 数组或 csv 文本，中英文列名均可），保留原十维/分档/旧版判定，并新增老运营采购闸门：需求验证候选→样品验证候选→小批量测试候选→可补货候选，任一明确失败进入停止/淘汰。逐品输出证据缺口、乐观/基准/压力利润、50/100 件预付现金、样品与小批量成功/停止线；未知字段不会补零，也不会批准采购。竞品变体数只描述竞争结构，我方计划 SKU 数才影响库存复杂度。',
+        '成本口径（v0.10）：净利率 = 售价 − 采购 − 头程 − FBA − 关税 − 佣金 − 广告 − 退货 − 其它。① 关税按 HTS 申报价计征，未给税率时主表按 0 计但标「未计关税」，并输出 7.5%/25% 关税敏感性；② FBA 先按包装长宽高判尺寸分段：最长边 >15in 进大号标准件、>18in 进大件/超大件，配送费未知时净利率记「未知」而不是套小件费率；③ 退货率输出 5%/8%/10.1%/15% 敏感性，退货损失 = 退款 + 退件处理费 − 残值。',
+        '市场证据（同样进闸门）：竞品清单（≥5 条，售价/评论/上架时间/A+/视频/Coupon/品牌备案）、关键词结构（月搜索量 + CPC + 首页评论中位数）、差评挖掘（≥10 条 1–3 星或结构化主题）、多周期趋势（≥3 个月）、FTO 逐项检索（外观/实用新型/商标/图片版权 + 检索日期）。缺任一项只停在样品验证，不批准首批。',
+        '销售单位口径：销售单位（套/对/副）与采购单位（只/件）不一致时必须给「包装对齐」件数，否则标红并阻止下单——这是利润表最容易差 2–6 倍的地方。',
+        '报告同时给渠道对照；主渠道必须与逐品主利润完全对账，对照渠道使用各自佣金/履约默认值。落盘 report.md / selection.csv / provenance.json（原始输入 + SHA-256 输入指纹 + 逐项判定）。免费，不消耗数据服务额度。',
         '⚠️ 渠道决定生死：售价 $5.49 的小件在 Amazon FBA 因 $3.22 配送费必亏，在 TikTok Shop（佣金 6%、无 FBA 费）可赚。做 TK / 独立站必须传 channel=tiktok-shop。',
         '纪律：缺失字段记「未知」不计入命中率；采购价必须来自 1688 真实报价；榜单数字必须真实抓取，禁止用记忆补。',
       ].join('\n'),
@@ -698,7 +728,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
           },
           rows: {
             type: 'array',
-            description: 'screen 用：候选品数组。列名支持模板中文名（ASIN/售价USD/采购价CNY/品牌集中度%/前10评价数…）或英文名',
+            description: 'screen 用：候选品数组。除十维字段外，可传：① 成本口径 HTS编码/基础关税/301关税/每件关税USD、长宽高cm、销售单位/采购单位/包装对齐、退货处理费USD/退货残值率；② 市场证据数组 竞品清单/关键词结构/评论明细或差评主题/趋势数据/FTO检索；③ 关键词平铺列 核心关键词/关键词月搜索量/CPC/关键词首页评论中位数/目标排名路线；④ 1688报价与精确SKU、打样/QC、包装与费用复算、头程报价状态、测试展示/点击/订单/退货。缺失保持未知，不会补零',
             items: { type: 'object', additionalProperties: true },
           },
           csv: { type: 'string', description: 'screen 用：CSV 文本（与 rows 二选一），首行表头' },
@@ -715,7 +745,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
           profile: {
             type: 'string',
             enum: ['beginner', 'operator', 'factory'],
-            description: '卖家画像：beginner 保守档（资金<10万/无供应链，默认）｜operator 进阶｜factory 工厂型。画像决定售价带/重量/变体/认证/季节/利润红线的适配判断，并输出决策单与附录教练层',
+            description: '卖家画像：beginner 保守档（资金<10万/无供应链，默认）｜operator 进阶｜factory 工厂型。画像决定售价带/重量/我方计划SKU数/认证/季节/利润红线的适配判断，并输出决策单与附录教练层',
           },
           reportStyle: { type: 'string', enum: ['data', 'full'], description: '报告版式：data（默认，只给表格与数字）｜full（完整版，含四途径/九策略/教练层/术语/免责声明）' },
           targetMonthlyUnits: { type: 'integer', minimum: 10, maximum: 100000, description: '目标月销单数，用于首批回本估算；不传用画像默认（保守档 100 / 进阶 300 / 工厂 500）' },
@@ -1152,7 +1182,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         type: 'object',
         properties: {
           provider: { type: 'string', enum: ['sellersprite', 'sorftime'], description: '数据源' },
-          tool: { type: 'string', description: '工具名，如 "market_brand_concentration"、"asin_detail"' },
+          tool: { type: 'string', description: '工具名（MCP v2，参数平铺、无需 request 包裹），如 "category_top_list"、"asin_detail"、"asin_review_list"、"keyword_batch_info"；不确定能力是否存在时先用 "external_search"（免费）列目录外能力；完整清单见 skills/amazon-category-selection/references/sellersprite-market-guide.md 第 4 节' },
           args: { type: 'object', additionalProperties: true, description: '工具参数对象，原样转发给 MCP' },
           saveToFile: { type: 'boolean', description: '响应过大时是否落盘为 JSON（默认 true）' },
         },

@@ -15,7 +15,12 @@ test('missing freight stays unknown, including alternate modes', async () => {
   assert.equal(freight.source, 'missing');
   assert.equal(freight.perKgCNY, null);
   assert.ok(freightTable(freight).every(x => x.perKgCNY === null));
-  assert.equal(landedCost({priceUSD:20, priceCNY:10, weightG:100, freight}), null);
+  // 缺报价不猜头程：仍然给结构（尺寸/单位/关税），但总成本与净利率为 null。
+  const noQuote = landedCost({priceUSD:20, priceCNY:10, weightG:100, freight});
+  assert.notEqual(noQuote, null);
+  assert.equal(noQuote.firstMileUSD, null);
+  assert.equal(noQuote.netMargin, null);
+  assert.ok(noQuote.missingCosts.includes('firstMile'));
   assert.ok(landedCost({priceUSD:20, priceCNY:10, weightG:100, freight, firstMileUSD:2}));
 });
 test('manual sea/air quote overrides API without network', async () => {
@@ -47,20 +52,29 @@ test('user profile has safe defaults and distinct sea/air costs', () => {
   assert.equal(sea.firstMileUSD,2); assert.equal(air.firstMileUSD,6);
   assert.equal(sea.referralUSD,1.2); assert.equal(sea.adUSD,2); assert.equal(sea.returnUSD,1); assert.equal(sea.otherUSD,0);
   assert.equal(sea.netProfitUSD,11.8); assert.equal(air.netProfitUSD,7.8);
-  assert.equal(landedCost({...params,weightG:null,freight:resolveFreight({perKgCNY:14})}),null);
+  const noWeight = landedCost({...params,weightG:null,freight:resolveFreight({perKgCNY:14})});
+  assert.equal(noWeight.firstMileUSD, null);
+  assert.equal(noWeight.netMargin, null);
 });
-test('KPI and channel comparison use the same user cost profile and FX', () => {
+test('KPI 复用用户主渠道口径，渠道对照改用各渠道佣金且共享广告/退货', () => {
   const opts={costFx:7,settleFx:7,profile:resolveCostProfile(),freight:resolveFreight({perKgCNY:14})};
   const c=evaluateCandidate({ASIN:'B0TEST',售价USD:20,采购价CNY:14,重量g:1000,FBA配送费USD:0},opts);
   assert.equal(c.profit.commissionUSD,1.2); assert.equal(c.profit.firstMileUSD,2); assert.equal(c.profit.costFx,7);
-  assert.ok(compareChannels(c,opts).every(x=>x.referralRate===.06 && x.adRate===.1 && x.returnRate===.05));
+  const channels=compareChannels(c,opts);
+  assert.equal(channels.find(x=>x.channel==='amazon-fba').referralRate,.06, '主渠道必须与主利润精确对账');
+  assert.equal(channels.find(x=>x.channel==='amazon-fbm').referralRate,.15);
+  assert.equal(channels.find(x=>x.channel==='tiktok-shop').referralRate,.06);
+  assert.ok(channels.every(x=>x.adRate===.1 && x.returnRate===.05));
 });
 test('screen persists missing freight and user profile without inventing profit', async () => {
   const dir=await mkdtemp(join(tmpdir(),'freight-screen-'));
   try {
     const out=await screenCandidates({rows:[{ASIN:'B0TEST',售价USD:20,采购价CNY:14,重量g:100}],outputRoot:dir,liveFx:false,costFx:7,settleFx:7});
     const prov=JSON.parse(await readFile(join(out.dir,'provenance.json'),'utf8'));
-    assert.equal(prov.freight.source,'missing'); assert.equal(prov.costProfile.referralRate,.06); assert.equal(prov.results[0].profit,null);
+    assert.equal(prov.freight.source,'missing'); assert.equal(prov.costProfile.referralRate,.15);
+    // 不编利润：净利率为 null；但结构信息（尺寸/单位/关税）必须保留，否则看不见「这是大件」
+    assert.equal(prov.results[0].profit.netMargin, null);
+    assert.ok(prov.results[0].profit.missingCosts.includes('firstMile'));
     const report=await readFile(join(out.dir,'report.md'),'utf8');
     assert.match(report,/未取到/); assert.doesNotMatch(report,/¥null|内置估算表/);
   } finally { await rm(dir,{recursive:true,force:true}); }

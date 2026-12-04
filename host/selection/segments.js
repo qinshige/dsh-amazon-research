@@ -24,7 +24,12 @@ export const SEGMENTS = Object.freeze([
 ]);
 
 function num(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value !== 'string') return null;
+  const cleaned = value.trim().replace(/[,$¥\s]/g, '').replace(/%$/, '');
+  if (!cleaned || /^(na|n\/a|none|-|—|未取到|tbd)$/i.test(cleaned)) return null;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 /** 百分比归一：50 / 0.5 → 0.5；>1.5 视为百分数。 */
@@ -100,6 +105,14 @@ export function analyzeSegments({ rows = [], channel = 'amazon-fba', fx = 6.7, c
         channel,
         priceCNY: costCNY,
         weightG: num(row['重量g'] ?? row.weightG),
+        dims: {
+          lengthCm: num(row['长cm'] ?? row.lengthCm),
+          widthCm: num(row['宽cm'] ?? row.widthCm),
+          heightCm: num(row['高cm'] ?? row.heightCm),
+        },
+        htsCode: row['HTS编码'] ?? row.htsCode,
+        baseDutyPct: num(row['基础关税%'] ?? row['基础关税'] ?? row.baseDutyPct),
+        section301Pct: num(row['301关税%'] ?? row['301关税'] ?? row.section301Pct),
         priceUSD: price,
         adRate: num(row['广告占比'] ?? row.adPct) ?? undefined,
         returnRate: num(row['退货率'] ?? row.returnPct) ?? undefined,
@@ -109,7 +122,8 @@ export function analyzeSegments({ rows = [], channel = 'amazon-fba', fx = 6.7, c
         profile: costProfile || undefined,
         freight: freight || undefined,
       });
-      if (!calc) continue;
+      // 尺寸越过大号标准件时配送费未知，净利率为 null：不能进分段均值，否则分段利润会比主表乐观。
+      if (!calc || calc.netMargin === null) continue;
       margins.push(calc.netMargin);
       pricedCount.count += 1;
     }
