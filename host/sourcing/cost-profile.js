@@ -15,6 +15,8 @@
 export const DEFAULT_COST_PROFILE = Object.freeze({
   /** 平台佣金 */
   referralRate: 0.06,
+  /** 达人佣金（TikTok 联盟营销；Amazon 渠道为 0） */
+  affiliateRate: 0,
   /** 广告占比 */
   adRate: 0.10,
   /** 退货损耗 */
@@ -49,19 +51,20 @@ function nonNegative(value, fallback) {
 /**
  * 归一化成本口径。
  * @param {object} input
- * @returns {{referralRate:number, adRate:number, returnRate:number, otherUSD:number, freightMode:string, source:string}}
+ * @returns {{referralRate:number, affiliateRate:number, adRate:number, returnRate:number, otherUSD:number, freightMode:string, source:string}}
  */
 export function resolveCostProfile(input = {}) {
   const src = input && typeof input === 'object' ? input : {};
   const def = DEFAULT_COST_PROFILE;
   const profile = {
     referralRate: ratio(src.referralRate, def.referralRate),
+    affiliateRate: ratio(src.affiliateRate, def.affiliateRate),
     adRate: ratio(src.adRate, def.adRate),
     returnRate: ratio(src.returnRate, def.returnRate),
     otherUSD: nonNegative(src.otherUSD, def.otherUSD),
     freightMode: ['sea', 'air', 'express'].includes(src.freightMode) ? src.freightMode : def.freightMode,
   };
-  const provided = ['referralRate', 'adRate', 'returnRate', 'otherUSD', 'freightMode'].filter((key) => src[key] !== undefined && src[key] !== null);
+  const provided = ['referralRate', 'affiliateRate', 'adRate', 'returnRate', 'otherUSD', 'freightMode'].filter((key) => src[key] !== undefined && src[key] !== null);
   profile.source = provided.length === 0 ? 'default' : (provided.length === 5 ? 'full' : 'partial');
   profile.provided = provided;
   return profile;
@@ -70,6 +73,7 @@ export function resolveCostProfile(input = {}) {
 /** 一行说明（写进报告与 notes）。 */
 export function costProfileNote(profile) {
   return '佣金 ' + (profile.referralRate * 100).toFixed(0) + '%'
+    + (profile.affiliateRate > 0 ? '｜达人 ' + (profile.affiliateRate * 100).toFixed(0) + '%' : '')
     + '｜广告 ' + (profile.adRate * 100).toFixed(0) + '%'
     + '｜退货 ' + (profile.returnRate * 100).toFixed(0) + '%'
     + '｜其它 ' + (profile.otherUSD > 0 ? '$' + profile.otherUSD.toFixed(2) : '不计')

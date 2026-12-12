@@ -83,6 +83,37 @@ export const CHANNEL_MODELS = Object.freeze({
       '无 Amazon 仓储费与长期仓储费',
     ],
   }),
+  'tiktok-fbt': Object.freeze({
+    id: 'tiktok-fbt',
+    label: 'TikTok Shop 美区 FBT（仓配备货）',
+    platform: 'tiktok',
+    /** 履约方式：fbt = TikTok FBT 仓配，尾程按美区 2026 实测费率档（cost-model FBT_FEE_TIERS） */
+    fulfillment: 'fbt',
+    /** 平台佣金 6%（用户测算口径，非官方费率声明） */
+    referralRate: 0.06,
+    /** 达人佣金：TK 联盟营销口径 10%（用户口径，可按实际合作率覆盖） */
+    affiliateRate: 0.10,
+    /** 广告占比：按用户口径 10% */
+    adRate: 0.10,
+    /** 退货损耗：按用户口径 5% */
+    returnRate: 0.05,
+    otherUSD: 0,
+    /**
+     * 头程兜底费率（¥/kg）：雄达美森海派测算口径（知识库《TikTok美区FBT备货》「海运12元/kg」）。
+     * 实际计费按 freight-rules.js 规则：最低 12kg/票、体积重÷6000。
+     */
+    firstMilePerKgCNY: 12,
+    fulfillmentBaseUSD: 0,
+    fulfillmentPerKgUSD: 0,
+    priceBand: { min: 8, max: 25 },
+    notes: [
+      '平台佣金 6%（用户测算口径，非官方费率声明）',
+      '达人佣金 10%（TK 联盟营销口径，按实际合作率覆盖）',
+      '头程：雄达美森海派（1688 → 上海集货仓 → FBT 仓），最低计费 12kg/票、体积重÷6000（DDP 包税）——规则见 host/sourcing/freight-rules.js',
+      'FBT 尾程配送费按美区 2026 实测费率档：单件订单 ≤4oz $4.28 / 4–8oz $4.52 / 8–12oz $4.70 / 1–2lb $5.71（>2lb 档表未列按下限估）；多件订单 2 件 $2.91/件、3 件 $2.36、4 件以上 $1.93；仓储 60 天免费；退货处理费 $0.35–$1.00/件',
+      '广告 10%、退货 5%（用户口径）；无 Amazon 仓储费与长期仓储费',
+    ],
+  }),
 });
 
 export const DEFAULT_CHANNEL = 'amazon-fba';

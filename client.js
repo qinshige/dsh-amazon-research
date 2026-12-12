@@ -1441,7 +1441,7 @@ window.__ModuleLoader__.load({
         return ['Arts, Crafts & Sewing', 'Sewing'];
       }
       if ((run.kind || '') === 'selection') {
-        const channel = pickString(run.channel, (/tiktok-shop/i.test(title) ? 'tiktok-shop' : ''), (/amazon-fba/i.test(title) ? 'amazon-fba' : ''));
+        const channel = pickString(run.channel, title.includes('tiktok-fbt') ? 'tiktok-fbt' : title.includes('tiktok-shop') ? 'tiktok-shop' : title.includes('amazon-fba') ? 'amazon-fba' : '');
         return [t('runs.productSelection'), pickString(run.category, channel, t('runs.uncategorized'))];
       }
       return [t('runs.uncategorized'), pickString(run.category, title, t('runs.general'))];

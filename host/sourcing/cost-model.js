@@ -1,4 +1,5 @@
 import { resolveChannel } from './channels.js';
+import { getFreightRules, firstMileFeeCNY } from './freight-rules.js';
 
 /**
  * dsh-amazon-research · host/sourcing/cost-model.js
@@ -91,6 +92,21 @@ export const FBA_FEE_TIERS = Object.freeze([
   Object.freeze({ key: 'small_12oz', label: '小号标准件 8–12oz', maxOz: 12, feeUSD: 3.55 }),
   Object.freeze({ key: 'small_16oz', label: '小号标准件 12–16oz', maxOz: 16, feeUSD: 3.77 }),
   Object.freeze({ key: 'large_standard', label: '大号标准件 >16oz', maxOz: Infinity, feeUSD: 5.3 }),
+]);
+
+/**
+ * TikTok Shop 美区 FBT 履约费档位（**实测 2026 费率**，单件订单口径）。
+ * 来源：ttcalc.shop《TikTok Shop FBT Fees 2026》/ howcalculate.com《TikTok FBT 2026 Fees》
+ * （2026-12-07 检索核对）。多件订单有折扣：2 件（4–8oz）$2.91/件、3 件 $2.36/件、
+ * 4 件以上 $1.93/件；仓储 60 天免费；退货处理费 $0.35–$1.00/件。
+ * >2lb 档费率表未列，按 1–2lb 档 $5.71 作下限估并标 mustVerify。
+ */
+export const FBT_FEE_TIERS = Object.freeze([
+  Object.freeze({ key: 'fbt_4oz', label: 'FBT ≤4oz', maxOz: 4, feeUSD: 4.28, estimated: false }),
+  Object.freeze({ key: 'fbt_8oz', label: 'FBT 4–8oz', maxOz: 8, feeUSD: 4.52, estimated: false }),
+  Object.freeze({ key: 'fbt_12oz', label: 'FBT 8–12oz', maxOz: 12, feeUSD: 4.7, estimated: false }),
+  Object.freeze({ key: 'fbt_2lb', label: 'FBT 1–2lb', maxOz: 32, feeUSD: 5.71, estimated: false }),
+  Object.freeze({ key: 'fbt_over2lb', label: 'FBT >2lb（费率表未列，按 1–2lb 档下限估）', maxOz: Infinity, feeUSD: 5.71, estimated: true }),
 ]);
 
 /** 把任意值安全转成有限数字。 */
@@ -410,6 +426,24 @@ function resolveFulfillment(channel, { givenFeeUSD, weightG, assumedWeightG, dim
       mustVerify: false,
     };
   }
+  if (channel.fulfillment === 'fbt') {
+    // TikTok FBT 仓配：按美区 2026 实测费率档（单件订单），不再代理 FBA 费率。
+    const oz = weightG !== null && weightG > 0 ? weightG / 28.3495 : null;
+    const tier = FBT_FEE_TIERS.find((item) => oz !== null && oz <= item.maxOz) ?? FBT_FEE_TIERS[FBT_FEE_TIERS.length - 1];
+    return {
+      feeUSD: tier ? tier.feeUSD : null,
+      label: tier ? tier.label + '（TikTok FBT 美区 2026 费率档）' : '未取到',
+      estimated: tier ? tier.estimated : true,
+      reason: tier.estimated
+        ? 'FBT >2lb 档费率表未列，按 1–2lb 档 $5.71 作下限估，实际费率更高，需以 TikTok 商家后台账单替换'
+        : 'TikTok FBT 美区 2026 实测费率档（单件订单；多件订单 2 件起 $2.91/件、3 件 $2.36、4 件以上 $1.93）',
+      oz,
+      weightG,
+      size: classifyFbaSize({ weightG, dims }),
+      blocking: false,
+      mustVerify: tier ? tier.estimated : true,
+    };
+  }
   return estimateFbaFeeDetailed({ weightG, dims });
 }
 
@@ -428,13 +462,17 @@ function resolveFulfillment(channel, { givenFeeUSD, weightG, assumedWeightG, dim
  *   { referralRate, adRate, returnRate, otherUSD, freightMode }，优先级高于渠道默认值
  * @param {number} [params.referralRate=0.15] 平台佣金
  * @param {number|null} [params.fbaFeeUSD=null] 给定则用（实测值），否则按重量档估算
+ * @param {number} [params.affiliateRate=0] 达人佣金（TikTok 联盟营销；渠道模型默认 10%，Amazon 为 0）
+ * @param {object} [params.freightRules] 头程货代规则（host/sourcing/freight-rules.js）：{ profile, shipmentUnits }
+ *   给了就按「计费重 = max(实际重量, 体积重÷6000)、每票最低 12kg」算头程并按发货件数摊到单件
+ * @param {number|null} [params.oversizeFeeUSD=null] 超规纸箱附加费（每件摊销 USD；按箱规用 oversizeFeeCNY 算出后传入）
  * @param {number} [params.adRate=0.10] 广告
  * @param {number} [params.returnRate=0.05] 退货损耗
  * @param {number} [params.otherUSD=0] 仓储/其它（用户口径：暂不计）
  * @param {number} params.priceUSD 售价（Amazon 侧，USD）
  * @param {object} [params.sources] 每个参数的来源标注（'实测值' / '估算值'）
- * @param {string} [params.channel] 销售渠道 id：amazon-fba / amazon-fbm / tiktok-shop（默认 amazon-fba）
- * @param {string} [params.channel] 销售渠道 id：amazon-fba / amazon-fbm / tiktok-shop（默认 amazon-fba）
+ * @param {string} [params.channel] 销售渠道 id：amazon-fba / amazon-fbm / tiktok-shop / tiktok-fbt（默认 amazon-fba）
+ * @param {string} [params.channel] 销售渠道 id：amazon-fba / amazon-fbm / tiktok-shop / tiktok-fbt（默认 amazon-fba）
  * @param {string[]} [params.notes] 额外备注
  * @returns {object|null} 测算结果；售价或采购价不可用时返回 null
  */
@@ -466,6 +504,8 @@ export function landedCost(params = {}) {
   const adRate = rateOr(source.adRate, profile ? profile.adRate : channel.adRate);
   const returnRate = rateOr(source.returnRate, profile ? profile.returnRate : channel.returnRate);
   const otherUSD = nonNegativeOr(source.otherUSD, profile ? profile.otherUSD : channel.otherUSD);
+  // 达人佣金：TK 联盟营销口径（Amazon 渠道为 0）；显式参数 > 口径档 > 渠道默认
+  const affiliateRate = rateOr(source.affiliateRate, profile ? profile.affiliateRate : (channel.affiliateRate ?? 0));
 
   const weightGrams = num(source.weightG);
   const hasWeight = weightGrams !== null && weightGrams > 0;
@@ -490,7 +530,24 @@ export function landedCost(params = {}) {
   // 尺寸分段越过标准件上限时，配送费保持 null：不用小件费率去凑一个虚假净利率。
   const fbaFeeUSD = fba.feeUSD === null || fba.feeUSD === undefined ? null : num(fba.feeUSD);
   const fbaKnown = fbaFeeUSD !== null;
-  const firstMileUSD = hasGivenFirstMile ? givenFirstMileUSD : (freightMissing ? null : (assumedWeightG / 1000) * firstMilePerKgCNY / costFx);
+  // 货代计费规则（雄达美森等）：给了规则就按「计费重 = max(实际重量, 体积重÷6000)、每票最低 12kg」
+  // 算头程并按发货件数摊到单件——货代原话：做毛利成本测算要按最低 12kg 计算，不要按实际重量。
+  const freightRulesInput = source.freightRules && typeof source.freightRules === 'object' ? source.freightRules : null;
+  // 最低计费按「整票」算：一票 = shipmentUnits 件，计费重按整票总重 × 费率再摊到单件。
+  // 传单件重量会让 >12kg 的整票被误判为「不足最低计费」，系统性低估头程、高估净利率。
+  const rulesUnits = Math.max(1, Math.round(num(freightRulesInput?.shipmentUnits) ?? 1));
+  const rulesCalc = freightRulesInput
+    ? firstMileFeeCNY({
+      profile: getFreightRules(freightRulesInput.profile),
+      perKgCNY: firstMilePerKgCNY,
+      actualWeightKg: (assumedWeightG / 1000) * rulesUnits,
+      dims,
+      shipmentUnits: rulesUnits,
+    })
+    : null;
+  const firstMileUSD = hasGivenFirstMile
+    ? givenFirstMileUSD
+    : (freightMissing ? null : (rulesCalc ? rulesCalc.perUnitCNY / costFx : (assumedWeightG / 1000) * firstMilePerKgCNY / costFx));
   const referralUSD = sellingUSD * referralRate;
   const adUSD = sellingUSD * adRate;
 
@@ -516,6 +573,11 @@ export function landedCost(params = {}) {
   const dutyUSD = duty.missing ? 0 : (duty.dutyUSD ?? 0);
   // FBA 附加费（入库配置费 + 月度仓储 + 旺季附加 + 长期仓储）按每件摊销传入；不传就是未计入，不假装为 0。
   const fbaExtraUSD = nonNegativeOr(source.fbaExtraUSD, 0);
+  // 达人佣金（TK 联盟营销）：按售价百分比计；Amazon 渠道默认 0。
+  const affiliateUSD = sellingUSD * affiliateRate;
+  // 超规纸箱附加费（雄达美森：每触发一个条件 180 元，条件可叠加）：按箱规用
+  // oversizeFeeCNY 算出整票费用后，按发货件数摊销成每件 USD 传入；不传就是未计入。
+  const oversizeFeeUSD = num(source.oversizeFeeUSD);
 
   // 销售单位口径：1688「只/件」与 Amazon「套/对/副」必须显式对齐，否则利润表会差整倍数。
   const saleUnit = typeof source.saleUnit === 'string' ? source.saleUnit.trim() : '';
@@ -526,7 +588,7 @@ export function landedCost(params = {}) {
   // 头程未知时不能给出总数：宁可 null，也不把 0 当成运费。
   const costReady = fbaKnown && firstMileUSD !== null;
   const totalCostUSD = costReady
-    ? purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + fbaExtraUSD + adUSD + returnUSD + otherUSD + dutyUSD
+    ? purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + fbaExtraUSD + adUSD + returnUSD + otherUSD + dutyUSD + affiliateUSD + (oversizeFeeUSD ?? 0)
     : null;
   const netProfitUSD = totalCostUSD === null ? null : sellingUSD - totalCostUSD;
   const grossProfitUSD = costReady ? sellingUSD - purchaseUSD - firstMileUSD - fbaFeeUSD - fbaExtraUSD - dutyUSD : null;
@@ -541,7 +603,7 @@ export function landedCost(params = {}) {
   if (duty.rate !== null && !dutyScenarioRates.includes(duty.rate)) dutyScenarioRates.push(duty.rate);
   const dutySensitivity = costReady && !unitAmbiguous
     ? dutyScenarioRates.sort((a, b) => a - b).map((rate) => {
-      const cost = purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + adUSD + returnUSD + otherUSD + purchaseUSD * rate;
+      const cost = purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + adUSD + returnUSD + otherUSD + affiliateUSD + purchaseUSD * rate;
       const profit = sellingUSD - cost;
       return { rate: round(rate, 4), dutyUSD: round(purchaseUSD * rate, 4), netMargin: round(profit / sellingUSD, 4) };
     })
@@ -552,7 +614,7 @@ export function landedCost(params = {}) {
   const returnSensitivity = costReady && !unitAmbiguous
     ? returnRates.map((rate) => {
       const ret = sellingUSD * rate + rate * returnFeePerUnitUSD - rate * returnRecoveryRate * sellingUSD;
-      const cost = purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + adUSD + ret + otherUSD + dutyUSD;
+      const cost = purchaseUSD + firstMileUSD + referralUSD + fbaFeeUSD + adUSD + ret + otherUSD + dutyUSD + affiliateUSD + (oversizeFeeUSD ?? 0);
       return { rate, returnUSD: round(ret, 4), netMargin: round((sellingUSD - cost) / sellingUSD, 4) };
     })
     : [];
@@ -573,6 +635,11 @@ export function landedCost(params = {}) {
   else if (hasGivenFirstMile) push('头程 ' + usd(firstMileUSD) + '（手动指定每件运费）');
   else if (firstMilePerKgCNY > 0) push(`头程 ¥${firstMilePerKgCNY}/kg（${freight ? freight.label + '｜时效 ' + freight.transitDays + '｜来源 ' + freight.source + (freight.fetchedAt ? '（' + freight.fetchedAt + '）' : '') : (src.firstMile ?? '估算值')}；附加费以实际报价为准）`);
   else push('头程：跨境直发渠道，运费并入履约成本，不单算');
+  if (rulesCalc) {
+    const ruleProfile = getFreightRules(freightRulesInput.profile);
+    push(`头程计费规则：${ruleProfile.label}｜计费重 ${rulesCalc.billableKg}kg ÷ ${rulesCalc.shipmentUnits} 件 × ¥${firstMilePerKgCNY}/kg = ¥${rulesCalc.perUnitCNY.toFixed(3)}/件` + (rulesCalc.minChargeApplied ? `（货物计费重不足最低计费 ${ruleProfile.minChargeKgPerShipment}kg/票，按最低收——货代规则：测算按最低 12kg 计，不要按实际重量）` : '') + '｜' + ruleProfile.chargeableRule + '｜DDP 包税');
+  }
+  if (oversizeFeeUSD !== null && oversizeFeeUSD > 0) push(`超规纸箱附加费摊销 ${usd(oversizeFeeUSD)}/件（雄达美森：每触发一个条件 180 元/票，条件可叠加；按箱规用 oversizeFeeCNY 算出整票费用后摊销）`);
   push(`平台佣金 ${pct(referralRate)}（${src.referral ?? '估算值'}，渠道默认值）`);
   const fulfillmentLabel = channel.fulfillment === 'fba' ? 'FBA 配送费' : '履约成本';
   push(`${fulfillmentLabel} ${usd(fba.feeUSD)}（${src.fba ?? (useGivenFba ? '实测值' : '估算值')}，${fba.label}${fba.reason ? '；' + fba.reason : ''}）`);
@@ -583,6 +650,7 @@ export function landedCost(params = {}) {
   }
   push(`FBA 附加费 ${usd(fbaExtraUSD)}（${src.fbaExtra ?? (fbaExtraUSD > 0 ? '实测值' : '未计入：入库配置费/月度仓储/旺季附加费未提供')}）`);
   push(`广告 ${pct(adRate)}（${src.ad ?? '估算值'}，经验默认值：新卖家按 12%–15% 更稳）`);
+  if (affiliateRate > 0) push(`达人佣金 ${pct(affiliateRate)}（${src.affiliate ?? '渠道默认值'}，TK 联盟营销口径；Amazon 渠道为 0）`);
   push(duty.missing
     ? '关税：未取到 HTS 税率，主表按 0 计——净利率是「未计关税」口径，不能当最终利润；见关税敏感性'
     : `关税：${duty.htsCode || '未填 HTS'}，合计税率 ${pct(duty.rate ?? 0)}（${duty.source}），每件 ${usd(dutyUSD)}`);
@@ -593,7 +661,7 @@ export function landedCost(params = {}) {
     push(`销售单位口径：1 ${saleUnit || '可售单位'} = ${packUnits > 0 ? packUnits + ' ' + (purchaseUnit || '件') : (purchaseUnit || '采购单位')}（已对齐）`);
   }
   push(`仓储/其它 ${usd(otherUSD)}（${src.other ?? (otherUSD > 0 ? '估算值' : '用户口径：暂不计其它费用')}）`);
-  push('口径：净利率 = （售价 − 采购 − 头程 − 履约 − 佣金 − 广告 − 退货 − 其它 − 关税）÷ 售价（扣完全部科目）');
+  push('口径：净利率 = （售价 − 采购 − 头程 − 履约 − 佣金 − 达人 − 广告 − 退货 − 其它 − 关税 − 超规）÷ 售价（扣完全部科目）');
   if (Array.isArray(source.notes)) {
     for (const note of source.notes) push(note);
   }
@@ -609,6 +677,7 @@ export function landedCost(params = {}) {
     referralUSD: round(referralUSD, 4),
     fbaFeeUSD: nullSafe(fbaFeeUSD),
     adUSD: round(adUSD, 4),
+    affiliateUSD: round(affiliateUSD, 4),
     returnUSD: round(returnUSD, 4),
     otherUSD: round(otherUSD, 4),
     dutyUSD: round(dutyUSD, 4),
@@ -674,9 +743,11 @@ export function landedCost(params = {}) {
       firstMilePerKgCNY,
       referralRate,
       adRate,
+      affiliateRate,
       returnRate,
       otherUSD,
       dutyUSD,
+      oversizeFeeUSD,
     },
     sources: {
       purchase: src.purchase ?? '实测值',
@@ -686,6 +757,7 @@ export function landedCost(params = {}) {
       referral: src.referral ?? '估算值',
       fba: src.fba ?? (useGivenFba ? '实测值' : '估算值'),
       ad: src.ad ?? '估算值',
+      affiliate: src.affiliate ?? (affiliateRate > 0 ? '渠道默认值' : '不适用'),
       return: src.return ?? '估算值',
       other: src.other ?? '估算值',
       fbaExtra: src.fbaExtra ?? (fbaExtraUSD > 0 ? '实测值' : '未计入'),

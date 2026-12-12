@@ -66,6 +66,7 @@ export function compareChannels(candidate, { fx = 6.7, costFx = null, settleFx =
       const comparisonProfile = {
         ...(profile || {}),
         referralRate: channel.referralRate,
+        affiliateRate: channel.affiliateRate ?? profile?.affiliateRate ?? 0,
         adRate: inputs.adPct ?? primary?.params?.adRate ?? profile?.adRate ?? channel.adRate,
         returnRate: inputs.returnPct ?? primary?.params?.returnRate ?? profile?.returnRate ?? channel.returnRate,
         otherUSD: inputs.otherUSD ?? primary?.params?.otherUSD ?? profile?.otherUSD ?? channel.otherUSD,
@@ -99,6 +100,7 @@ export function compareChannels(candidate, { fx = 6.7, costFx = null, settleFx =
       fulfillmentUSD: calc.fbaFeeUSD,
       fulfillmentLabel: calc.fbaLabel,
       referralRate: calc.params.referralRate,
+      affiliateRate: calc.params.affiliateRate,
       adRate: calc.params.adRate,
       returnRate: calc.params.returnRate,
       netMargin: calc.netMargin,
@@ -115,7 +117,10 @@ export function compareChannels(candidate, { fx = 6.7, costFx = null, settleFx =
         : (calc.netMargin > 0.30 ? '优秀' : (calc.netMargin > 0.25 ? '可做' : (calc.netMargin > 0.15 ? '只能跑体量' : (calc.netMargin > 0 ? '几乎不赚' : '亏损')))),
       caveat: channel.id === 'amazon-fbm'
         ? '自发货：买家运费与退货处理需自行承担（若包邮请把运费加回成本），本行净利率未含，实际会低于此值'
-        : (channel.id === 'tiktok-shop' ? '跨境运费为估算值，达人佣金/退货率按经验默认' : ''),
+        : (channel.id === 'tiktok-shop' ? '跨境运费为估算值，达人佣金/退货率按经验默认'
+          : (channel.id === 'tiktok-fbt'
+            ? '头程按雄达美森规则估算（最低 12kg/票、体积重÷6000）；FBT 尾程按美区 2026 实测费率档（≤4oz $4.28 / 4–8oz $4.52 / 8–12oz $4.70 / 1–2lb $5.71，>2lb 按下限估）；达人佣金 10% 为用户口径——实际以货代报价与 FBT 费率表替换'
+            : '')),
     });
   }
   return rows;

@@ -438,7 +438,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         '1688 采价 + 全成本落地测算：按子市场关键词搜索 1688 货源、逐条进详情页验证采购价 / 阶梯价 / 起批量 / 件重，再按「采购 + 头程 + FBA + 佣金 + 广告 + 退货 + 其它」测算单件净利与净利率。',
         '⚠️ 会打开 1688 页面并消耗网页端查询次数：每个关键词 1 次搜索页，每个进详情页验证的 offer 再加 1 次页面请求。调用前请先向用户说明会占用网页端查询次数。',
         '利润口径 = 净利率（扣完佣金 / 广告 / 退货 / 其它），与上游五维的「毛利率」口径（只扣采购成本）不可直接比较；红线：净利率 > 25% 才考虑，体量小（100-200 单）需 > 30%，物流占售价 10%-15%、>20% 提示放弃。',
-        '⚠️ 当前只支持 Amazon FBA 配送模型：配送费先按包装尺寸分段、再按件重取档；长边 >18in 进入大件/超大件时不给费率、不产出净利率，要求用费用预览器按实测包装复算。默认用户口径为佣金 6%、广告 10%、退货 5%、其它 0，不代表 Amazon 标准费率，请用 costProfile 按实际类目覆盖。TikTok Shop 请用 research_product_select 的 channel=tiktok-shop。',
+        '⚠️ 配送模型按渠道取：Amazon FBA 先按包装尺寸分段、再按件重取档；长边 >18in 进入大件/超大件时不给费率、不产出净利率，要求用费用预览器按实测包装复算。TikTok Shop 两档：tiktok-shop（跨境直发，佣金 6%）｜tiktok-fbt（美区 FBT 仓配：平台佣金 6% + 达人佣金 10% + 头程雄达美森海派（最低计费 12kg/票、体积重÷6000，规则见 host/sourcing/freight-rules.js）+ FBT 尾程按尺寸分段估算）。默认用户口径为佣金 6%、广告 10%、退货 5%、其它 0，不代表平台标准费率，请用 costProfile 按实际类目覆盖。',
         '关税不在采价阶段自动求值：有 HTS 税率时请用 research_product_select screen 的 HTS编码/基础关税/301关税 字段，净利率才包含关税。',
         '调用时机：用户要做「全成本落地测算 / 净利率口径的利润维度评分」，或问「这个品到底赚不赚钱」时。',
         '输出 { ok, offers, profit, warnings, fetchedAt }；采购价只取 1688 页面真实文本（未进详情页的只给搜索页卡片价并标注），抓不到就写「未取到」，不做估算填充。',
@@ -693,7 +693,7 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
         '市场证据（同样进闸门）：竞品清单（≥5 条，售价/评论/上架时间/A+/视频/Coupon/品牌备案）、关键词结构（月搜索量 + CPC + 首页评论中位数）、差评挖掘（≥10 条 1–3 星或结构化主题）、多周期趋势（≥3 个月）、FTO 逐项检索（外观/实用新型/商标/图片版权 + 检索日期）。缺任一项只停在样品验证，不批准首批。',
         '销售单位口径：销售单位（套/对/副）与采购单位（只/件）不一致时必须给「包装对齐」件数，否则标红并阻止下单——这是利润表最容易差 2–6 倍的地方。',
         '报告同时给渠道对照；主渠道必须与逐品主利润完全对账，对照渠道使用各自佣金/履约默认值。落盘 report.md / selection.csv / provenance.json（原始输入 + SHA-256 输入指纹 + 逐项判定）。免费，不消耗数据服务额度。',
-        '⚠️ 渠道决定生死：售价 $5.49 的小件在 Amazon FBA 因 $3.22 配送费必亏，在 TikTok Shop（佣金 6%、无 FBA 费）可赚。做 TK / 独立站必须传 channel=tiktok-shop。',
+        '⚠️ 渠道决定生死：售价 $5.49 的小件在 Amazon FBA 因 $3.22 配送费必亏，在 TikTok Shop（佣金 6%、无 FBA 费）可赚。做 TK / 独立站必须传 channel=tiktok-shop（跨境直发）或 channel=tiktok-fbt（美区 FBT 仓配备货，含达人佣金与雄达美森头程规则）。',
         '纪律：缺失字段记「未知」不计入命中率；采购价必须来自 1688 真实报价；榜单数字必须真实抓取，禁止用记忆补。',
       ].join('\n'),
       parameters: {
@@ -722,8 +722,8 @@ function createLegacyTools({ ctx, dataDir, secrets, providers, version }) {
           source: { type: 'string', description: '候选来源标注，如「BS 榜 / 竞品店铺 / 手动采集」' },
           channel: {
             type: 'string',
-            enum: ['amazon-fba', 'amazon-fbm', 'tiktok-shop'],
-            description: '销售渠道，决定利润模型：amazon-fba（FBA 配送费按件重档）｜amazon-fbm（自发货，无平台配送费）｜tiktok-shop（佣金 6%、无 FBA 费、跨境直发物流）。默认 amazon-fba。同一品换渠道结论可能相反，报告会给出渠道对照',
+            enum: ['amazon-fba', 'amazon-fbm', 'tiktok-shop', 'tiktok-fbt'],
+            description: '销售渠道，决定利润模型：amazon-fba（FBA 配送费按件重档）｜amazon-fbm（自发货，无平台配送费）｜tiktok-shop（佣金 6%、无 FBA 费、跨境直发物流）｜tiktok-fbt（TikTok 美区 FBT 仓配：佣金 6% + 达人佣金 10% + 头程雄达美森海派（最低 12kg/票、体积重÷6000）+ FBT 尾程按尺寸分段估算）。默认 amazon-fba。同一品换渠道结论可能相反，报告会给出渠道对照',
           },
           profile: {
             type: 'string',

@@ -387,10 +387,11 @@ export function renderSelectionReport({ title = '选品', marketplace = 'US', ge
 
     if (brief?.channels && brief.channels.length > 1) {
       push('### 1.3 渠道对照（同一个品，换渠道就是另一门生意）', '');
-      push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '较主渠道', '口径', '判读'], brief.channels.map((row) => [
+      push(...table(['渠道', '履约成本', '佣金', '达人', '广告', '退货', '净利率', '较主渠道', '口径', '判读'], brief.channels.map((row) => [
         row.label,
         money(row.fulfillmentUSD) + '（' + row.fulfillmentLabel + '）',
         pct(row.referralRate, 0),
+        pct(row.affiliateRate, 0),
         pct(row.adRate, 0),
         pct(row.returnRate, 0),
         pct(row.netMargin, 1),
@@ -807,9 +808,9 @@ export function renderDataReport({ title = '选品', marketplace = 'US', generat
 
   if (brief && brief.channels && brief.channels.length > 1) {
     push('## 6 渠道对照', '');
-    push(...table(['渠道', '履约成本', '佣金', '广告', '退货', '净利率', '较主渠道', '单件净利¥', '口径'], brief.channels.map((row) => [
+    push(...table(['渠道', '履约成本', '佣金', '达人', '广告', '退货', '净利率', '较主渠道', '单件净利¥', '口径'], brief.channels.map((row) => [
       row.label, money(row.fulfillmentUSD) + '（' + row.fulfillmentLabel + '）',
-      pct(row.referralRate, 0), pct(row.adRate, 0), pct(row.returnRate, 0), pct(row.netMargin, 1),
+      pct(row.referralRate, 0), pct(row.affiliateRate, 0), pct(row.adRate, 0), pct(row.returnRate, 0), pct(row.netMargin, 1),
       row.deltaVsPrimaryMargin === null || row.deltaVsPrimaryMargin === undefined ? '—' : ((row.deltaVsPrimaryMargin >= 0 ? '+' : '') + (row.deltaVsPrimaryMargin * 100).toFixed(1) + 'pp'),
       row.netProfitCNY === null || row.netProfitCNY === undefined ? '—' : cny(row.netProfitCNY), row.basis,
     ])));

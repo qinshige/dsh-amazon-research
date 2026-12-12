@@ -390,13 +390,17 @@ test('渠道对照：同一品在 FBA 亏、TikTok Shop 能跑', () => {
   assert.ok(fba.margin < 0, 'Amazon FBA 在 $5.49 应为负');
   assert.ok(tk.margin > 0, 'TikTok Shop 应为正');
   const rows = compareChannels(fba, { fx: 7.1 });
-  assert.equal(rows.length, 3);
+  assert.equal(rows.length, 4);
   const fbaRow = rows.find((item) => item.channel === 'amazon-fba');
   const tkRow = rows.find((item) => item.channel === 'tiktok-shop');
+  const fbtRow = rows.find((item) => item.channel === 'tiktok-fbt');
   assert.ok(fbaRow.fulfillmentUSD > 3, 'FBA 履约费应 > $3');
   assert.ok(tkRow.referralRate < fbaRow.referralRate, 'TK 佣金应低于 Amazon');
   assert.ok(tkRow.netMargin > fbaRow.netMargin);
   assert.ok(rows.find((item) => item.channel === 'amazon-fbm').caveat.includes('买家运费'));
+  assert.ok(fbtRow, '应按渠道对照输出 tiktok-fbt 行');
+  assert.ok(fbtRow.referralRate < fbaRow.referralRate, 'FBT 佣金应低于 Amazon');
+  assert.ok(fbtRow.affiliateRate > 0, 'FBT 渠道应含达人佣金率');
 });
 
 test('画像价格带随渠道变化：$9.99 在 Amazon 不合格、在 TK 合格', () => {
