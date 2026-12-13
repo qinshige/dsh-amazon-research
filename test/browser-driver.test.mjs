@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as chrome from '../host/web/chrome.js';
 import * as cdp from '../host/web/cdp.js';
+import * as apple from '../host/web/applescript.js';
 import { readConfig, writeConfig } from '../host/paths.js';
 import { normalizeTarget } from '../host/web/page-capabilities.js';
 
@@ -12,12 +13,15 @@ async function withDataDir(fn) {
   const dir = await mkdtemp(join(tmpdir(), 'dsr-browser-'));
   const previous = process.env.DSH_AMAZON_DATA_DIR;
   process.env.DSH_AMAZON_DATA_DIR = dir;
+  // 回落 AppleScript 是被测行为，断言不能跟着宿主机 OS 变
+  apple.setPlatformForTest('darwin');
   chrome.resetBrowserCache();
   try {
     await fn(dir);
   } finally {
     if (previous === undefined) delete process.env.DSH_AMAZON_DATA_DIR;
     else process.env.DSH_AMAZON_DATA_DIR = previous;
+    apple.setPlatformForTest('');
     chrome.resetBrowserCache();
     cdp.setCdpFetch(null);
     cdp.setCdpConnect(null);
